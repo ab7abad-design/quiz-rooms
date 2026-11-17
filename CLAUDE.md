@@ -35,6 +35,11 @@ cd app
 flutter analyze
 flutter test
 flutter run -d chrome --dart-define-from-file=config/dev.json
+
+# database (from repo root; no Docker on this machine)
+supabase db push --remote --dry-run   # then without --dry-run, with --yes
+bash supabase/tests/run-remote.sh     # pgTAP tests, always rolled back
+supabase db advisors --remote
 ```
 
 Phone: TECNO CM7 over USB. First Android builds are slow (machine has 7.8 GB RAM; gradle heap capped at 3 GB in `app/android/gradle.properties`).
