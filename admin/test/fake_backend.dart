@@ -1,0 +1,132 @@
+import 'dart:async';
+
+import 'package:quiz_rooms_admin/backend/admin_backend.dart';
+
+/// In-memory [AdminBackend] for widget tests. Records every write.
+class FakeBackend implements AdminBackend {
+  FakeBackend({
+    this.user,
+    this.permissions = const [],
+    this.isOwner = false,
+    Map<String, List<DbRow>>? tables,
+  }) : tables = tables ?? {};
+
+  AdminUser? user;
+  List<String> permissions;
+  bool isOwner;
+  final Map<String, List<DbRow>> tables;
+  final List<String> writes = [];
+  final List<(String, Uri)> sentLinks = [];
+  final Map<String, Object? Function(Map<String, Object?>)> functions = {};
+  final _users = StreamController<AdminUser?>.broadcast();
+  int _ids = 0;
+
+  void signIn(AdminUser u) {
+    user = u;
+    _users.add(u);
+  }
+
+  @override
+  String get name => 'Fake';
+
+  @override
+  Future<void> init() async {}
+
+  @override
+  AdminUser? get currentUser => user;
+
+  @override
+  Stream<AdminUser?> get userChanges => _users.stream;
+
+  @override
+  Future<void> sendSignInLink(String email, Uri redirectTo) async {
+    sentLinks.add((email, redirectTo));
+  }
+
+  @override
+  Future<void> signOut() async {
+    user = null;
+    _users.add(null);
+  }
+
+  bool _matches(DbRow row, Map<String, Object?> where) =>
+      where.entries.every((e) => row[e.key] == e.value);
+
+  @override
+  Future<List<DbRow>> fetch(
+    String table, {
+    String columns = '*',
+    Map<String, Object?> where = const {},
+    List<OrderBy> orderBy = const [],
+    int? limit,
+  }) async {
+    final rows = [
+      for (final r in tables[table] ?? const <DbRow>[])
+        if (_matches(r, where)) Map<String, dynamic>.of(r),
+    ];
+    return limit == null ? rows : rows.take(limit).toList();
+  }
+
+  @override
+  Future<DbRow> insert(String table, DbRow values) async {
+    writes.add('insert $table $values');
+    final row = {'id': 'id-${_ids++}', ...values};
+    (tables[table] ??= []).add(row);
+    return row;
+  }
+
+  @override
+  Future<void> upsert(
+    String table,
+    List<DbRow> values, {
+    required String onConflict,
+  }) async {
+    writes.add('upsert $table $values');
+    final keys = onConflict.split(',');
+    final rows = tables[table] ??= [];
+    for (final v in values) {
+      final i = rows.indexWhere((r) => keys.every((k) => r[k] == v[k]));
+      if (i < 0) {
+        rows.add(v);
+      } else {
+        rows[i] = {...rows[i], ...v};
+      }
+    }
+  }
+
+  @override
+  Future<void> update(
+    String table,
+    Map<String, Object?> where,
+    DbRow values,
+  ) async {
+    writes.add('update $table $where $values');
+    final rows = tables[table] ?? [];
+    for (var i = 0; i < rows.length; i++) {
+      if (_matches(rows[i], where)) rows[i] = {...rows[i], ...values};
+    }
+  }
+
+  @override
+  Future<void> remove(String table, Map<String, Object?> where) async {
+    writes.add('remove $table $where');
+    tables[table]?.removeWhere((r) => _matches(r, where));
+  }
+
+  @override
+  Future<Object?> callFunction(
+    String function, [
+    Map<String, Object?> params = const {},
+  ]) async {
+    switch (function) {
+      case 'my_permissions':
+        return permissions;
+      case 'is_owner':
+        return isOwner;
+    }
+    final f = functions[function];
+    if (f == null) throw BackendFailure('no fake for $function');
+    writes.add('call $function $params');
+    return f(params);
+  }
+}

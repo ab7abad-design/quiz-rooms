@@ -1,0 +1,779 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get appTitle => 'لوحة تحكم غرف المسابقات';
+
+  @override
+  String get configMissing =>
+      'ملف الإعدادات ناقص. شغّل اللوحة مع config/dev.json';
+
+  @override
+  String startupFailed(String error) {
+    return 'تعذّر التشغيل: $error';
+  }
+
+  @override
+  String get loading => 'جارٍ التحميل';
+
+  @override
+  String get retry => 'أعد المحاولة';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get saved => 'تم الحفظ';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get confirm => 'تأكيد';
+
+  @override
+  String get create => 'إنشاء';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get search => 'بحث';
+
+  @override
+  String get nothingFound => 'لا توجد نتائج';
+
+  @override
+  String get enabled => 'مفعّل';
+
+  @override
+  String get disabled => 'موقوف';
+
+  @override
+  String get yes => 'نعم';
+
+  @override
+  String get no => 'لا';
+
+  @override
+  String get none => 'بدون';
+
+  @override
+  String get key => 'المفتاح';
+
+  @override
+  String get keyHelp =>
+      'بالإنجليزية الصغيرة وأرقام و _ ، ولا يتغير بعد الإنشاء';
+
+  @override
+  String get keyInvalid => 'المفتاح أو الاسم غير صالح';
+
+  @override
+  String get nameAr => 'الاسم بالعربية';
+
+  @override
+  String get descriptionAr => 'الوصف بالعربية';
+
+  @override
+  String get badgeAr => 'نص الشارة';
+
+  @override
+  String get sortOrder => 'الترتيب';
+
+  @override
+  String get params => 'الأرقام والخيارات';
+
+  @override
+  String get noParams => 'لا توجد أرقام لهذا العنصر';
+
+  @override
+  String get fixInvalidFields => 'صحّح الحقول غير الصالحة قبل الحفظ';
+
+  @override
+  String get invalidInt => 'اكتب عدداً صحيحاً (0 أو أكثر)';
+
+  @override
+  String get invalidNumber => 'اكتب رقماً (0 أو أكثر)';
+
+  @override
+  String get invalidJson => 'الصيغة غير صالحة';
+
+  @override
+  String get invalidVersion => 'رقم الإصدار يجب أن يكون مثل 1.2.3';
+
+  @override
+  String get errorNotAllowed => 'ليست لديك صلاحية لهذا الإجراء';
+
+  @override
+  String get errorDuplicate => 'هذا موجود مسبقاً';
+
+  @override
+  String errorServer(String message) {
+    return 'حدث خطأ في الخادم: $message';
+  }
+
+  @override
+  String get unknownUser => 'غير معروف';
+
+  @override
+  String get guestUser => 'زائر';
+
+  @override
+  String get changeUser => 'تغيير';
+
+  @override
+  String get findUser => 'ابحث عن حساب';
+
+  @override
+  String get findUserHelp => 'بالبريد أو الاسم أو المعرّف، 3 أحرف على الأقل';
+
+  @override
+  String get email => 'البريد الإلكتروني';
+
+  @override
+  String get invalidEmail => 'اكتب بريداً صحيحاً';
+
+  @override
+  String get loginHint => 'اكتب بريدك، وسنرسل لك رابط دخول.';
+
+  @override
+  String get loginSendLink => 'أرسل رابط الدخول';
+
+  @override
+  String loginLinkSent(String email) {
+    return 'أرسلنا رابط الدخول إلى $email. افتحه في هذا المتصفح.';
+  }
+
+  @override
+  String get loginUseAnotherEmail => 'استخدم بريداً آخر';
+
+  @override
+  String get noAccessTitle => 'لا توجد صلاحيات';
+
+  @override
+  String noAccessBody(String email) {
+    return 'الحساب $email ليس له صلاحيات في لوحة التحكم. اطلب من المالك إعطاءك دوراً.';
+  }
+
+  @override
+  String get signOut => 'تسجيل الخروج';
+
+  @override
+  String signedInAsOwner(String email) {
+    return '$email · المالك';
+  }
+
+  @override
+  String get noSectionsYet => 'أقسامك تُضاف في المراحل القادمة.';
+
+  @override
+  String get groupGame => 'اللعب';
+
+  @override
+  String get groupAccounts => 'الحسابات';
+
+  @override
+  String get groupGeneral => 'عام';
+
+  @override
+  String get groupStaff => 'المشرفون';
+
+  @override
+  String get sectionModes => 'الأنماط';
+
+  @override
+  String get sectionRules => 'القوانين والنقاط';
+
+  @override
+  String get sectionLifelines => 'وسائل المساعدة';
+
+  @override
+  String get sectionTransitions => 'الشاشات الانتقالية';
+
+  @override
+  String get sectionTiers => 'المستويات';
+
+  @override
+  String get sectionProducts => 'خطط المتجر';
+
+  @override
+  String get sectionGrants => 'المنح اليدوي';
+
+  @override
+  String get sectionSettings => 'الإعدادات';
+
+  @override
+  String get sectionTexts => 'النصوص';
+
+  @override
+  String get sectionRoles => 'الأدوار';
+
+  @override
+  String get sectionMembers => 'المشرفون';
+
+  @override
+  String get sectionAudit => 'سجل الأعمال';
+
+  @override
+  String get settingsSubtitle =>
+      'كل رقم وإعداد في التطبيق. الأرقام عدّادات حرة، والمؤقتات بالملّي ثانية.';
+
+  @override
+  String get settingsSectionTimers => 'المؤقتات';
+
+  @override
+  String get settingsSectionRooms => 'الغرف';
+
+  @override
+  String get settingsSectionAnswers => 'الإجابات';
+
+  @override
+  String get settingsSectionChat => 'الدردشة';
+
+  @override
+  String get settingsSectionRetention => 'مدة حفظ البيانات';
+
+  @override
+  String get settingsSectionAccounts => 'الحسابات';
+
+  @override
+  String get settingsSectionSubscriptions => 'الاشتراكات';
+
+  @override
+  String get settingsSectionAds => 'الإعلانات المكافئة';
+
+  @override
+  String get settingsSectionMedia => 'الصور والفيديو';
+
+  @override
+  String get settingsSectionStaff => 'المشرفون';
+
+  @override
+  String get appVersionsTitle => 'إجبار التحديث';
+
+  @override
+  String get appVersionsSubtitle =>
+      'من يملك نسخة أقدم من «أقل نسخة» يُطلب منه التحديث قبل اللعب.';
+
+  @override
+  String get minVersion => 'أقل نسخة';
+
+  @override
+  String get latestVersion => 'أحدث نسخة';
+
+  @override
+  String get storeUrl => 'رابط المتجر';
+
+  @override
+  String textsSubtitle(int count) {
+    return 'عدد النصوص: $count. كل كلمة يعرضها التطبيق من هنا.';
+  }
+
+  @override
+  String get textAdd => 'إضافة نص';
+
+  @override
+  String get textEdit => 'تعديل نص';
+
+  @override
+  String get textKey => 'مفتاح النص';
+
+  @override
+  String get textKeyHelp => 'مثل home.tab.games';
+
+  @override
+  String get textKeyInvalid =>
+      'المفتاح يجب أن يكون مثل section.name بأحرف إنجليزية صغيرة';
+
+  @override
+  String get textValue => 'النص';
+
+  @override
+  String get textPlaceholdersHelp =>
+      'الكلمات بين الأقواس المعقوفة يملؤها التطبيق، فلا تغيّرها';
+
+  @override
+  String get textNote => 'ملاحظة (اختيارية)';
+
+  @override
+  String get textDeleteTitle => 'حذف النص؟';
+
+  @override
+  String textDeleteBody(String key) {
+    return 'سيُحذف النص «$key». إذا كان التطبيق يستخدمه سيظهر مكانه المفتاح.';
+  }
+
+  @override
+  String textKeyIs(String key) {
+    return 'مفتاح النص: $key';
+  }
+
+  @override
+  String get modesSubtitle =>
+      'كل نمط يجمع أشكالاً وأنواع نقاط وإضافات ووسائل موجودة.';
+
+  @override
+  String get modeCreate => 'نمط جديد';
+
+  @override
+  String get backToModes => 'كل الأنماط';
+
+  @override
+  String get modeBasics => 'الأساسيات';
+
+  @override
+  String modeKeyLabel(String key) {
+    return 'المفتاح: $key';
+  }
+
+  @override
+  String get delivery => 'طريقة الطرح';
+
+  @override
+  String get teamDelivery => 'طريقة الطرح في وضع الفرق';
+
+  @override
+  String get deliveryAll => 'على الجميع';
+
+  @override
+  String get deliveryBoard => 'لوحة بالدور';
+
+  @override
+  String get deliveryTeamRotation => 'تناوب الفرق';
+
+  @override
+  String get ruleMode => 'القانون';
+
+  @override
+  String get ruleModeDraw => 'قرعة لكل سؤال';
+
+  @override
+  String get ruleModeFixed => 'ثابت';
+
+  @override
+  String get separateBank => 'بنك أسئلة منفصل';
+
+  @override
+  String get separateBankHelp =>
+      'عند التفعيل يستخدم النمط تصنيفاته الخاصة بدل الشجرة المشتركة';
+
+  @override
+  String get creatorOptions => 'ما يستطيع منشئ الغرفة تغييره';
+
+  @override
+  String get optCategories => 'التصنيفات';
+
+  @override
+  String get optQuestionTime => 'وقت السؤال';
+
+  @override
+  String get optRounds => 'عدد الجولات';
+
+  @override
+  String get optCategoryCount => 'عدد الفئات';
+
+  @override
+  String get optMaxPlayers => 'عدد المشاركين';
+
+  @override
+  String get optLifelines => 'وسائل المساعدة';
+
+  @override
+  String get optPrivate => 'غرفة خاصة';
+
+  @override
+  String get optTeams => 'وضع الفرق';
+
+  @override
+  String get modeParams => 'خيارات النمط';
+
+  @override
+  String get modeComponents => 'مكوّنات النمط';
+
+  @override
+  String get modeComponentsHelp =>
+      'الوزن = فرصة المكوّن في القرعة مقارنة بغيره';
+
+  @override
+  String get weight => 'الوزن';
+
+  @override
+  String get kindFormats => 'الأشكال';
+
+  @override
+  String get kindScoring => 'أنواع النقاط';
+
+  @override
+  String get kindAddons => 'الإضافات';
+
+  @override
+  String get kindLifelines => 'الوسائل';
+
+  @override
+  String get boardLevels => 'مستويات لوحة الفئات';
+
+  @override
+  String get boardLevelsHelp =>
+      'عدد ما يراه كل مستوى حساب يُضبط في قسم المستويات';
+
+  @override
+  String levelN(int level) {
+    return 'المستوى $level';
+  }
+
+  @override
+  String get points => 'النقاط';
+
+  @override
+  String get levelAdd => 'إضافة مستوى';
+
+  @override
+  String get levelDeleteTitle => 'حذف المستوى؟';
+
+  @override
+  String levelDeleteBody(int level) {
+    return 'سيُحذف المستوى $level من لوحة الفئات.';
+  }
+
+  @override
+  String get compatibility => 'التوافق';
+
+  @override
+  String get formatsSubtitle =>
+      'أشكال الأسئلة ونقاطها الأساسية. الشكل الموقوف لا يدخل القرعة.';
+
+  @override
+  String get scoringSubtitle => 'طريقة توزيع النقاط على من أجاب صحيحاً.';
+
+  @override
+  String get addonsSubtitle =>
+      'إضافات تدخل القرعة فوق الشكل. فرصة القرعة من 0 إلى 1.';
+
+  @override
+  String get drawChance => 'فرصة القرعة';
+
+  @override
+  String get compatibilitySubtitle =>
+      'أي نوع نقاط وأي إضافة يصلح مع كل شكل. مرّر المؤشر على المربع لقراءة الملاحظة.';
+
+  @override
+  String get lifelinesSubtitle =>
+      'اسم كل وسيلة ووصفها ومرات استخدامها وأرقامها والأشكال التي تعمل معها.';
+
+  @override
+  String get usesPerMatch => 'مرات الاستخدام في المباراة';
+
+  @override
+  String get affectsOthers => 'تؤثر على لاعبين آخرين';
+
+  @override
+  String get worksWithFormats => 'تعمل مع';
+
+  @override
+  String get transitionsSubtitle =>
+      'الحركات بين الشاشات. نصوصها في قسم النصوص بالمفتاح المكتوب.';
+
+  @override
+  String get durationMs => 'المدة (ملّي ثانية)';
+
+  @override
+  String get animation => 'الحركة';
+
+  @override
+  String get sound => 'الصوت';
+
+  @override
+  String get tiersSubtitle =>
+      'اضغط على أي قيمة لتعديلها. الميزة الجديدة تظهر في كل المستويات بقيمتها الافتراضية.';
+
+  @override
+  String get feature => 'الميزة';
+
+  @override
+  String get featureAdd => 'ميزة جديدة';
+
+  @override
+  String get featureKeyHelp => 'مثل max_teams، ويقرؤه التطبيق';
+
+  @override
+  String get tierAdd => 'مستوى جديد';
+
+  @override
+  String get tierEdit => 'تعديل المستوى';
+
+  @override
+  String get tierRank => 'الأولوية';
+
+  @override
+  String get tierRankHelp => 'الأعلى يغلب إذا كان لدى اللاعب أكثر من منحة';
+
+  @override
+  String defaultValue(String value) {
+    return '$value (افتراضي)';
+  }
+
+  @override
+  String get defaultValueLabel => 'القيمة الافتراضية';
+
+  @override
+  String get typeNumber => 'رقم';
+
+  @override
+  String get typeYesNo => 'نعم / لا';
+
+  @override
+  String get productsSubtitle =>
+      'السعر الفعلي يُضبط في Google Play وApp Store. هنا رقم المنتج والسعر المشطوب والخصم والشارة.';
+
+  @override
+  String get productsEmpty =>
+      'لا توجد خطط بعد. تُربط بالمتجر في خطوة الاشتراكات.';
+
+  @override
+  String get productAdd => 'خطة جديدة';
+
+  @override
+  String get productEdit => 'تعديل الخطة';
+
+  @override
+  String get tier => 'المستوى';
+
+  @override
+  String get store => 'المتجر';
+
+  @override
+  String get storeGoogle => 'Google Play';
+
+  @override
+  String get storeApple => 'App Store';
+
+  @override
+  String get plan => 'الخطة';
+
+  @override
+  String get planHelp => 'daily أو monthly أو yearly';
+
+  @override
+  String get productId => 'رقم المنتج في المتجر';
+
+  @override
+  String get durationDays => 'المدة بالأيام';
+
+  @override
+  String get durationDaysHelp => 'اتركها فارغة للاشتراك المتجدد';
+
+  @override
+  String strikePrice(String currency) {
+    return 'السعر المشطوب ($currency)';
+  }
+
+  @override
+  String get discountPct => 'نسبة الخصم %';
+
+  @override
+  String get badgeTextKey => 'مفتاح نص الشارة';
+
+  @override
+  String get badgeTextKeyHelp =>
+      'مثل upgrade.badge.best_value، ونصه في قسم النصوص';
+
+  @override
+  String get renewing => 'متجدد';
+
+  @override
+  String get grantsSubtitle =>
+      'امنح أي حساب أي مستوى بدون دفع، لمدة أو دائماً، واسحبه متى شئت.';
+
+  @override
+  String get recentGrants => 'آخر المنح';
+
+  @override
+  String get userGrants => 'منح هذا الحساب';
+
+  @override
+  String get noGrants => 'لا توجد منح';
+
+  @override
+  String get grant => 'منح';
+
+  @override
+  String grantTitle(String user) {
+    return 'منح مستوى لـ $user';
+  }
+
+  @override
+  String get days => 'عدد الأيام';
+
+  @override
+  String get daysForeverHelp => 'اتركه فارغاً للمنح الدائم';
+
+  @override
+  String get forever => 'دائم';
+
+  @override
+  String grantLine(String source, String from, String to, String revoked) {
+    return '$source · من $from إلى $to $revoked';
+  }
+
+  @override
+  String revokedOn(String date) {
+    return '· سُحب في $date';
+  }
+
+  @override
+  String get sourcePurchase => 'شراء';
+
+  @override
+  String get sourceAdmin => 'منح يدوي';
+
+  @override
+  String get sourceTrial => 'تجربة';
+
+  @override
+  String get revoke => 'سحب';
+
+  @override
+  String get revokeTitle => 'سحب المنحة؟';
+
+  @override
+  String get revokeBody => 'يرجع اللاعب لمستواه السابق فوراً.';
+
+  @override
+  String get rolesSubtitle =>
+      'أنشئ دوراً واختر صلاحياته، ثم أعطه لأي حساب من قسم المشرفين.';
+
+  @override
+  String get rolesEmpty => 'لا توجد أدوار بعد';
+
+  @override
+  String get roleAdd => 'دور جديد';
+
+  @override
+  String get roleEdit => 'تعديل الدور';
+
+  @override
+  String get role => 'الدور';
+
+  @override
+  String get permissions => 'الصلاحيات';
+
+  @override
+  String permissionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صلاحية',
+      few: '$count صلاحيات',
+      two: 'صلاحيتان',
+      one: 'صلاحية واحدة',
+      zero: 'بدون صلاحيات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ownerDefaultPermission => 'للمالك افتراضياً، أعطها بحذر';
+
+  @override
+  String get showBadge => 'تظهر شارة بجانب اسمه في الدردشة';
+
+  @override
+  String get roleDeleteTitle => 'حذف الدور؟';
+
+  @override
+  String roleDeleteBody(String role) {
+    return 'سيُحذف الدور «$role» ويفقد كل من يحمله صلاحياته.';
+  }
+
+  @override
+  String get membersSubtitle =>
+      'من يحمل كل دور. السحب يوقف الصلاحيات فوراً ويبقى في السجل.';
+
+  @override
+  String get membersEmpty => 'لا يوجد مشرفون بعد';
+
+  @override
+  String get createRoleFirst => 'أنشئ دوراً أولاً من قسم الأدوار.';
+
+  @override
+  String get memberAdd => 'تعيين مشرف';
+
+  @override
+  String get assign => 'تعيين';
+
+  @override
+  String get memberRevokeTitle => 'سحب الدور؟';
+
+  @override
+  String memberRevokeBody(String user, String role) {
+    return 'سيفقد $user دور «$role».';
+  }
+
+  @override
+  String get ownersTitle => 'الملّاك';
+
+  @override
+  String get ownerAdd => 'إضافة مالك';
+
+  @override
+  String ownerAddConfirm(String user) {
+    return 'سيحصل $user على كل الصلاحيات، ومنها إضافة الملّاك وحذفهم. متأكد؟';
+  }
+
+  @override
+  String get ownerRemove => 'إزالة مالك';
+
+  @override
+  String ownerRemoveConfirm(String user) {
+    return 'سيفقد $user صلاحيات المالك. لا يمكن إزالة آخر مالك.';
+  }
+
+  @override
+  String auditSubtitle(int count) {
+    return 'آخر $count إجراء. افتح أي سطر لترى ما تغيّر.';
+  }
+
+  @override
+  String get auditEmpty => 'لا توجد إجراءات مسجّلة';
+
+  @override
+  String get filterByTable => 'تصفية باسم الجدول';
+
+  @override
+  String get actionInsert => 'إضافة';
+
+  @override
+  String get actionUpdate => 'تعديل';
+
+  @override
+  String get actionDelete => 'حذف';
+
+  @override
+  String get actionRevert => 'تراجع';
+
+  @override
+  String get revert => 'تراجع';
+
+  @override
+  String get revertTitle => 'التراجع عن هذا الإجراء؟';
+
+  @override
+  String get revertBody =>
+      'يرجع الصف لقيمته قبل الإجراء، ويُسجّل التراجع نفسه.';
+
+  @override
+  String revertedBy(String user) {
+    return 'تراجع عنه $user';
+  }
+
+  @override
+  String get noChanges => 'لا توجد تغييرات ظاهرة';
+}

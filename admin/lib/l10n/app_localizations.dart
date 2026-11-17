@@ -1,0 +1,1508 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_ar.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[Locale('ar')];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحة تحكم غرف المسابقات'**
+  String get appTitle;
+
+  /// No description provided for @configMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف الإعدادات ناقص. شغّل اللوحة مع config/dev.json'**
+  String get configMissing;
+
+  /// No description provided for @startupFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر التشغيل: {error}'**
+  String startupFailed(String error);
+
+  /// No description provided for @loading.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التحميل'**
+  String get loading;
+
+  /// No description provided for @retry.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد المحاولة'**
+  String get retry;
+
+  /// No description provided for @save.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get save;
+
+  /// No description provided for @saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحفظ'**
+  String get saved;
+
+  /// No description provided for @cancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get cancel;
+
+  /// No description provided for @confirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get confirm;
+
+  /// No description provided for @create.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء'**
+  String get create;
+
+  /// No description provided for @delete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get delete;
+
+  /// No description provided for @search.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحث'**
+  String get search;
+
+  /// No description provided for @nothingFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد نتائج'**
+  String get nothingFound;
+
+  /// No description provided for @enabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفعّل'**
+  String get enabled;
+
+  /// No description provided for @disabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقوف'**
+  String get disabled;
+
+  /// No description provided for @yes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم'**
+  String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا'**
+  String get no;
+
+  /// No description provided for @none.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون'**
+  String get none;
+
+  /// No description provided for @key.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفتاح'**
+  String get key;
+
+  /// No description provided for @keyHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالإنجليزية الصغيرة وأرقام و _ ، ولا يتغير بعد الإنشاء'**
+  String get keyHelp;
+
+  /// No description provided for @keyInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفتاح أو الاسم غير صالح'**
+  String get keyInvalid;
+
+  /// No description provided for @nameAr.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم بالعربية'**
+  String get nameAr;
+
+  /// No description provided for @descriptionAr.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصف بالعربية'**
+  String get descriptionAr;
+
+  /// No description provided for @badgeAr.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص الشارة'**
+  String get badgeAr;
+
+  /// No description provided for @sortOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'الترتيب'**
+  String get sortOrder;
+
+  /// No description provided for @params.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأرقام والخيارات'**
+  String get params;
+
+  /// No description provided for @noParams.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أرقام لهذا العنصر'**
+  String get noParams;
+
+  /// No description provided for @fixInvalidFields.
+  ///
+  /// In ar, this message translates to:
+  /// **'صحّح الحقول غير الصالحة قبل الحفظ'**
+  String get fixInvalidFields;
+
+  /// No description provided for @invalidInt.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب عدداً صحيحاً (0 أو أكثر)'**
+  String get invalidInt;
+
+  /// No description provided for @invalidNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقماً (0 أو أكثر)'**
+  String get invalidNumber;
+
+  /// No description provided for @invalidJson.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصيغة غير صالحة'**
+  String get invalidJson;
+
+  /// No description provided for @invalidVersion.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الإصدار يجب أن يكون مثل 1.2.3'**
+  String get invalidVersion;
+
+  /// No description provided for @errorNotAllowed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليست لديك صلاحية لهذا الإجراء'**
+  String get errorNotAllowed;
+
+  /// No description provided for @errorDuplicate.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا موجود مسبقاً'**
+  String get errorDuplicate;
+
+  /// No description provided for @errorServer.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ في الخادم: {message}'**
+  String errorServer(String message);
+
+  /// No description provided for @unknownUser.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير معروف'**
+  String get unknownUser;
+
+  /// No description provided for @guestUser.
+  ///
+  /// In ar, this message translates to:
+  /// **'زائر'**
+  String get guestUser;
+
+  /// No description provided for @changeUser.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير'**
+  String get changeUser;
+
+  /// No description provided for @findUser.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن حساب'**
+  String get findUser;
+
+  /// No description provided for @findUserHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالبريد أو الاسم أو المعرّف، 3 أحرف على الأقل'**
+  String get findUserHelp;
+
+  /// No description provided for @email.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get email;
+
+  /// No description provided for @invalidEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب بريداً صحيحاً'**
+  String get invalidEmail;
+
+  /// No description provided for @loginHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب بريدك، وسنرسل لك رابط دخول.'**
+  String get loginHint;
+
+  /// No description provided for @loginSendLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل رابط الدخول'**
+  String get loginSendLink;
+
+  /// No description provided for @loginLinkSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسلنا رابط الدخول إلى {email}. افتحه في هذا المتصفح.'**
+  String loginLinkSent(String email);
+
+  /// No description provided for @loginUseAnotherEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم بريداً آخر'**
+  String get loginUseAnotherEmail;
+
+  /// No description provided for @noAccessTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد صلاحيات'**
+  String get noAccessTitle;
+
+  /// No description provided for @noAccessBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب {email} ليس له صلاحيات في لوحة التحكم. اطلب من المالك إعطاءك دوراً.'**
+  String noAccessBody(String email);
+
+  /// No description provided for @signOut.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج'**
+  String get signOut;
+
+  /// No description provided for @signedInAsOwner.
+  ///
+  /// In ar, this message translates to:
+  /// **'{email} · المالك'**
+  String signedInAsOwner(String email);
+
+  /// No description provided for @noSectionsYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقسامك تُضاف في المراحل القادمة.'**
+  String get noSectionsYet;
+
+  /// No description provided for @groupGame.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللعب'**
+  String get groupGame;
+
+  /// No description provided for @groupAccounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحسابات'**
+  String get groupAccounts;
+
+  /// No description provided for @groupGeneral.
+  ///
+  /// In ar, this message translates to:
+  /// **'عام'**
+  String get groupGeneral;
+
+  /// No description provided for @groupStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'المشرفون'**
+  String get groupStaff;
+
+  /// No description provided for @sectionModes.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأنماط'**
+  String get sectionModes;
+
+  /// No description provided for @sectionRules.
+  ///
+  /// In ar, this message translates to:
+  /// **'القوانين والنقاط'**
+  String get sectionRules;
+
+  /// No description provided for @sectionLifelines.
+  ///
+  /// In ar, this message translates to:
+  /// **'وسائل المساعدة'**
+  String get sectionLifelines;
+
+  /// No description provided for @sectionTransitions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشاشات الانتقالية'**
+  String get sectionTransitions;
+
+  /// No description provided for @sectionTiers.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستويات'**
+  String get sectionTiers;
+
+  /// No description provided for @sectionProducts.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطط المتجر'**
+  String get sectionProducts;
+
+  /// No description provided for @sectionGrants.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنح اليدوي'**
+  String get sectionGrants;
+
+  /// No description provided for @sectionSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get sectionSettings;
+
+  /// No description provided for @sectionTexts.
+  ///
+  /// In ar, this message translates to:
+  /// **'النصوص'**
+  String get sectionTexts;
+
+  /// No description provided for @sectionRoles.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأدوار'**
+  String get sectionRoles;
+
+  /// No description provided for @sectionMembers.
+  ///
+  /// In ar, this message translates to:
+  /// **'المشرفون'**
+  String get sectionMembers;
+
+  /// No description provided for @sectionAudit.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل الأعمال'**
+  String get sectionAudit;
+
+  /// No description provided for @settingsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل رقم وإعداد في التطبيق. الأرقام عدّادات حرة، والمؤقتات بالملّي ثانية.'**
+  String get settingsSubtitle;
+
+  /// No description provided for @settingsSectionTimers.
+  ///
+  /// In ar, this message translates to:
+  /// **'المؤقتات'**
+  String get settingsSectionTimers;
+
+  /// No description provided for @settingsSectionRooms.
+  ///
+  /// In ar, this message translates to:
+  /// **'الغرف'**
+  String get settingsSectionRooms;
+
+  /// No description provided for @settingsSectionAnswers.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجابات'**
+  String get settingsSectionAnswers;
+
+  /// No description provided for @settingsSectionChat.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدردشة'**
+  String get settingsSectionChat;
+
+  /// No description provided for @settingsSectionRetention.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدة حفظ البيانات'**
+  String get settingsSectionRetention;
+
+  /// No description provided for @settingsSectionAccounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحسابات'**
+  String get settingsSectionAccounts;
+
+  /// No description provided for @settingsSectionSubscriptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاشتراكات'**
+  String get settingsSectionSubscriptions;
+
+  /// No description provided for @settingsSectionAds.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعلانات المكافئة'**
+  String get settingsSectionAds;
+
+  /// No description provided for @settingsSectionMedia.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصور والفيديو'**
+  String get settingsSectionMedia;
+
+  /// No description provided for @settingsSectionStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'المشرفون'**
+  String get settingsSectionStaff;
+
+  /// No description provided for @appVersionsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجبار التحديث'**
+  String get appVersionsTitle;
+
+  /// No description provided for @appVersionsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'من يملك نسخة أقدم من «أقل نسخة» يُطلب منه التحديث قبل اللعب.'**
+  String get appVersionsSubtitle;
+
+  /// No description provided for @minVersion.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل نسخة'**
+  String get minVersion;
+
+  /// No description provided for @latestVersion.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحدث نسخة'**
+  String get latestVersion;
+
+  /// No description provided for @storeUrl.
+  ///
+  /// In ar, this message translates to:
+  /// **'رابط المتجر'**
+  String get storeUrl;
+
+  /// No description provided for @textsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد النصوص: {count}. كل كلمة يعرضها التطبيق من هنا.'**
+  String textsSubtitle(int count);
+
+  /// No description provided for @textAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة نص'**
+  String get textAdd;
+
+  /// No description provided for @textEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل نص'**
+  String get textEdit;
+
+  /// No description provided for @textKey.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتاح النص'**
+  String get textKey;
+
+  /// No description provided for @textKeyHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثل home.tab.games'**
+  String get textKeyHelp;
+
+  /// No description provided for @textKeyInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفتاح يجب أن يكون مثل section.name بأحرف إنجليزية صغيرة'**
+  String get textKeyInvalid;
+
+  /// No description provided for @textValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'النص'**
+  String get textValue;
+
+  /// No description provided for @textPlaceholdersHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكلمات بين الأقواس المعقوفة يملؤها التطبيق، فلا تغيّرها'**
+  String get textPlaceholdersHelp;
+
+  /// No description provided for @textNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة (اختيارية)'**
+  String get textNote;
+
+  /// No description provided for @textDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف النص؟'**
+  String get textDeleteTitle;
+
+  /// No description provided for @textDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف النص «{key}». إذا كان التطبيق يستخدمه سيظهر مكانه المفتاح.'**
+  String textDeleteBody(String key);
+
+  /// No description provided for @textKeyIs.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتاح النص: {key}'**
+  String textKeyIs(String key);
+
+  /// No description provided for @modesSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل نمط يجمع أشكالاً وأنواع نقاط وإضافات ووسائل موجودة.'**
+  String get modesSubtitle;
+
+  /// No description provided for @modeCreate.
+  ///
+  /// In ar, this message translates to:
+  /// **'نمط جديد'**
+  String get modeCreate;
+
+  /// No description provided for @backToModes.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الأنماط'**
+  String get backToModes;
+
+  /// No description provided for @modeBasics.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأساسيات'**
+  String get modeBasics;
+
+  /// No description provided for @modeKeyLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفتاح: {key}'**
+  String modeKeyLabel(String key);
+
+  /// No description provided for @delivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الطرح'**
+  String get delivery;
+
+  /// No description provided for @teamDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الطرح في وضع الفرق'**
+  String get teamDelivery;
+
+  /// No description provided for @deliveryAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'على الجميع'**
+  String get deliveryAll;
+
+  /// No description provided for @deliveryBoard.
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحة بالدور'**
+  String get deliveryBoard;
+
+  /// No description provided for @deliveryTeamRotation.
+  ///
+  /// In ar, this message translates to:
+  /// **'تناوب الفرق'**
+  String get deliveryTeamRotation;
+
+  /// No description provided for @ruleMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'القانون'**
+  String get ruleMode;
+
+  /// No description provided for @ruleModeDraw.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرعة لكل سؤال'**
+  String get ruleModeDraw;
+
+  /// No description provided for @ruleModeFixed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثابت'**
+  String get ruleModeFixed;
+
+  /// No description provided for @separateBank.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنك أسئلة منفصل'**
+  String get separateBank;
+
+  /// No description provided for @separateBankHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند التفعيل يستخدم النمط تصنيفاته الخاصة بدل الشجرة المشتركة'**
+  String get separateBankHelp;
+
+  /// No description provided for @creatorOptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما يستطيع منشئ الغرفة تغييره'**
+  String get creatorOptions;
+
+  /// No description provided for @optCategories.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصنيفات'**
+  String get optCategories;
+
+  /// No description provided for @optQuestionTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت السؤال'**
+  String get optQuestionTime;
+
+  /// No description provided for @optRounds.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الجولات'**
+  String get optRounds;
+
+  /// No description provided for @optCategoryCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الفئات'**
+  String get optCategoryCount;
+
+  /// No description provided for @optMaxPlayers.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد المشاركين'**
+  String get optMaxPlayers;
+
+  /// No description provided for @optLifelines.
+  ///
+  /// In ar, this message translates to:
+  /// **'وسائل المساعدة'**
+  String get optLifelines;
+
+  /// No description provided for @optPrivate.
+  ///
+  /// In ar, this message translates to:
+  /// **'غرفة خاصة'**
+  String get optPrivate;
+
+  /// No description provided for @optTeams.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع الفرق'**
+  String get optTeams;
+
+  /// No description provided for @modeParams.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات النمط'**
+  String get modeParams;
+
+  /// No description provided for @modeComponents.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكوّنات النمط'**
+  String get modeComponents;
+
+  /// No description provided for @modeComponentsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوزن = فرصة المكوّن في القرعة مقارنة بغيره'**
+  String get modeComponentsHelp;
+
+  /// No description provided for @weight.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوزن'**
+  String get weight;
+
+  /// No description provided for @kindFormats.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأشكال'**
+  String get kindFormats;
+
+  /// No description provided for @kindScoring.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنواع النقاط'**
+  String get kindScoring;
+
+  /// No description provided for @kindAddons.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإضافات'**
+  String get kindAddons;
+
+  /// No description provided for @kindLifelines.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوسائل'**
+  String get kindLifelines;
+
+  /// No description provided for @boardLevels.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستويات لوحة الفئات'**
+  String get boardLevels;
+
+  /// No description provided for @boardLevelsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد ما يراه كل مستوى حساب يُضبط في قسم المستويات'**
+  String get boardLevelsHelp;
+
+  /// No description provided for @levelN.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستوى {level}'**
+  String levelN(int level);
+
+  /// No description provided for @points.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقاط'**
+  String get points;
+
+  /// No description provided for @levelAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مستوى'**
+  String get levelAdd;
+
+  /// No description provided for @levelDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المستوى؟'**
+  String get levelDeleteTitle;
+
+  /// No description provided for @levelDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف المستوى {level} من لوحة الفئات.'**
+  String levelDeleteBody(int level);
+
+  /// No description provided for @compatibility.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوافق'**
+  String get compatibility;
+
+  /// No description provided for @formatsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أشكال الأسئلة ونقاطها الأساسية. الشكل الموقوف لا يدخل القرعة.'**
+  String get formatsSubtitle;
+
+  /// No description provided for @scoringSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة توزيع النقاط على من أجاب صحيحاً.'**
+  String get scoringSubtitle;
+
+  /// No description provided for @addonsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافات تدخل القرعة فوق الشكل. فرصة القرعة من 0 إلى 1.'**
+  String get addonsSubtitle;
+
+  /// No description provided for @drawChance.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرصة القرعة'**
+  String get drawChance;
+
+  /// No description provided for @compatibilitySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي نوع نقاط وأي إضافة يصلح مع كل شكل. مرّر المؤشر على المربع لقراءة الملاحظة.'**
+  String get compatibilitySubtitle;
+
+  /// No description provided for @lifelinesSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم كل وسيلة ووصفها ومرات استخدامها وأرقامها والأشكال التي تعمل معها.'**
+  String get lifelinesSubtitle;
+
+  /// No description provided for @usesPerMatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرات الاستخدام في المباراة'**
+  String get usesPerMatch;
+
+  /// No description provided for @affectsOthers.
+  ///
+  /// In ar, this message translates to:
+  /// **'تؤثر على لاعبين آخرين'**
+  String get affectsOthers;
+
+  /// No description provided for @worksWithFormats.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعمل مع'**
+  String get worksWithFormats;
+
+  /// No description provided for @transitionsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحركات بين الشاشات. نصوصها في قسم النصوص بالمفتاح المكتوب.'**
+  String get transitionsSubtitle;
+
+  /// No description provided for @durationMs.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدة (ملّي ثانية)'**
+  String get durationMs;
+
+  /// No description provided for @animation.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحركة'**
+  String get animation;
+
+  /// No description provided for @sound.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصوت'**
+  String get sound;
+
+  /// No description provided for @tiersSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على أي قيمة لتعديلها. الميزة الجديدة تظهر في كل المستويات بقيمتها الافتراضية.'**
+  String get tiersSubtitle;
+
+  /// No description provided for @feature.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميزة'**
+  String get feature;
+
+  /// No description provided for @featureAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميزة جديدة'**
+  String get featureAdd;
+
+  /// No description provided for @featureKeyHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثل max_teams، ويقرؤه التطبيق'**
+  String get featureKeyHelp;
+
+  /// No description provided for @tierAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستوى جديد'**
+  String get tierAdd;
+
+  /// No description provided for @tierEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل المستوى'**
+  String get tierEdit;
+
+  /// No description provided for @tierRank.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأولوية'**
+  String get tierRank;
+
+  /// No description provided for @tierRankHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأعلى يغلب إذا كان لدى اللاعب أكثر من منحة'**
+  String get tierRankHelp;
+
+  /// No description provided for @defaultValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{value} (افتراضي)'**
+  String defaultValue(String value);
+
+  /// No description provided for @defaultValueLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'القيمة الافتراضية'**
+  String get defaultValueLabel;
+
+  /// No description provided for @typeNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم'**
+  String get typeNumber;
+
+  /// No description provided for @typeYesNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم / لا'**
+  String get typeYesNo;
+
+  /// No description provided for @productsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر الفعلي يُضبط في Google Play وApp Store. هنا رقم المنتج والسعر المشطوب والخصم والشارة.'**
+  String get productsSubtitle;
+
+  /// No description provided for @productsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد خطط بعد. تُربط بالمتجر في خطوة الاشتراكات.'**
+  String get productsEmpty;
+
+  /// No description provided for @productAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطة جديدة'**
+  String get productAdd;
+
+  /// No description provided for @productEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الخطة'**
+  String get productEdit;
+
+  /// No description provided for @tier.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستوى'**
+  String get tier;
+
+  /// No description provided for @store.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتجر'**
+  String get store;
+
+  /// No description provided for @storeGoogle.
+  ///
+  /// In ar, this message translates to:
+  /// **'Google Play'**
+  String get storeGoogle;
+
+  /// No description provided for @storeApple.
+  ///
+  /// In ar, this message translates to:
+  /// **'App Store'**
+  String get storeApple;
+
+  /// No description provided for @plan.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطة'**
+  String get plan;
+
+  /// No description provided for @planHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'daily أو monthly أو yearly'**
+  String get planHelp;
+
+  /// No description provided for @productId.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم المنتج في المتجر'**
+  String get productId;
+
+  /// No description provided for @durationDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدة بالأيام'**
+  String get durationDays;
+
+  /// No description provided for @durationDaysHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتركها فارغة للاشتراك المتجدد'**
+  String get durationDaysHelp;
+
+  /// No description provided for @strikePrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر المشطوب ({currency})'**
+  String strikePrice(String currency);
+
+  /// No description provided for @discountPct.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسبة الخصم %'**
+  String get discountPct;
+
+  /// No description provided for @badgeTextKey.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتاح نص الشارة'**
+  String get badgeTextKey;
+
+  /// No description provided for @badgeTextKeyHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثل upgrade.badge.best_value، ونصه في قسم النصوص'**
+  String get badgeTextKeyHelp;
+
+  /// No description provided for @renewing.
+  ///
+  /// In ar, this message translates to:
+  /// **'متجدد'**
+  String get renewing;
+
+  /// No description provided for @grantsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'امنح أي حساب أي مستوى بدون دفع، لمدة أو دائماً، واسحبه متى شئت.'**
+  String get grantsSubtitle;
+
+  /// No description provided for @recentGrants.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر المنح'**
+  String get recentGrants;
+
+  /// No description provided for @userGrants.
+  ///
+  /// In ar, this message translates to:
+  /// **'منح هذا الحساب'**
+  String get userGrants;
+
+  /// No description provided for @noGrants.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد منح'**
+  String get noGrants;
+
+  /// No description provided for @grant.
+  ///
+  /// In ar, this message translates to:
+  /// **'منح'**
+  String get grant;
+
+  /// No description provided for @grantTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'منح مستوى لـ {user}'**
+  String grantTitle(String user);
+
+  /// No description provided for @days.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الأيام'**
+  String get days;
+
+  /// No description provided for @daysForeverHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتركه فارغاً للمنح الدائم'**
+  String get daysForeverHelp;
+
+  /// No description provided for @forever.
+  ///
+  /// In ar, this message translates to:
+  /// **'دائم'**
+  String get forever;
+
+  /// No description provided for @grantLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{source} · من {from} إلى {to} {revoked}'**
+  String grantLine(String source, String from, String to, String revoked);
+
+  /// No description provided for @revokedOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'· سُحب في {date}'**
+  String revokedOn(String date);
+
+  /// No description provided for @sourcePurchase.
+  ///
+  /// In ar, this message translates to:
+  /// **'شراء'**
+  String get sourcePurchase;
+
+  /// No description provided for @sourceAdmin.
+  ///
+  /// In ar, this message translates to:
+  /// **'منح يدوي'**
+  String get sourceAdmin;
+
+  /// No description provided for @sourceTrial.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجربة'**
+  String get sourceTrial;
+
+  /// No description provided for @revoke.
+  ///
+  /// In ar, this message translates to:
+  /// **'سحب'**
+  String get revoke;
+
+  /// No description provided for @revokeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سحب المنحة؟'**
+  String get revokeTitle;
+
+  /// No description provided for @revokeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجع اللاعب لمستواه السابق فوراً.'**
+  String get revokeBody;
+
+  /// No description provided for @rolesSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ دوراً واختر صلاحياته، ثم أعطه لأي حساب من قسم المشرفين.'**
+  String get rolesSubtitle;
+
+  /// No description provided for @rolesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أدوار بعد'**
+  String get rolesEmpty;
+
+  /// No description provided for @roleAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'دور جديد'**
+  String get roleAdd;
+
+  /// No description provided for @roleEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الدور'**
+  String get roleEdit;
+
+  /// No description provided for @role.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدور'**
+  String get role;
+
+  /// No description provided for @permissions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاحيات'**
+  String get permissions;
+
+  /// No description provided for @permissionsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{بدون صلاحيات} =1{صلاحية واحدة} =2{صلاحيتان} few{{count} صلاحيات} other{{count} صلاحية}}'**
+  String permissionsCount(int count);
+
+  /// No description provided for @ownerDefaultPermission.
+  ///
+  /// In ar, this message translates to:
+  /// **'للمالك افتراضياً، أعطها بحذر'**
+  String get ownerDefaultPermission;
+
+  /// No description provided for @showBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر شارة بجانب اسمه في الدردشة'**
+  String get showBadge;
+
+  /// No description provided for @roleDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الدور؟'**
+  String get roleDeleteTitle;
+
+  /// No description provided for @roleDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف الدور «{role}» ويفقد كل من يحمله صلاحياته.'**
+  String roleDeleteBody(String role);
+
+  /// No description provided for @membersSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'من يحمل كل دور. السحب يوقف الصلاحيات فوراً ويبقى في السجل.'**
+  String get membersSubtitle;
+
+  /// No description provided for @membersEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد مشرفون بعد'**
+  String get membersEmpty;
+
+  /// No description provided for @createRoleFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ دوراً أولاً من قسم الأدوار.'**
+  String get createRoleFirst;
+
+  /// No description provided for @memberAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعيين مشرف'**
+  String get memberAdd;
+
+  /// No description provided for @assign.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعيين'**
+  String get assign;
+
+  /// No description provided for @memberRevokeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سحب الدور؟'**
+  String get memberRevokeTitle;
+
+  /// No description provided for @memberRevokeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيفقد {user} دور «{role}».'**
+  String memberRevokeBody(String user, String role);
+
+  /// No description provided for @ownersTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملّاك'**
+  String get ownersTitle;
+
+  /// No description provided for @ownerAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مالك'**
+  String get ownerAdd;
+
+  /// No description provided for @ownerAddConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيحصل {user} على كل الصلاحيات، ومنها إضافة الملّاك وحذفهم. متأكد؟'**
+  String ownerAddConfirm(String user);
+
+  /// No description provided for @ownerRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة مالك'**
+  String get ownerRemove;
+
+  /// No description provided for @ownerRemoveConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيفقد {user} صلاحيات المالك. لا يمكن إزالة آخر مالك.'**
+  String ownerRemoveConfirm(String user);
+
+  /// No description provided for @auditSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر {count} إجراء. افتح أي سطر لترى ما تغيّر.'**
+  String auditSubtitle(int count);
+
+  /// No description provided for @auditEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد إجراءات مسجّلة'**
+  String get auditEmpty;
+
+  /// No description provided for @filterByTable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفية باسم الجدول'**
+  String get filterByTable;
+
+  /// No description provided for @actionInsert.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get actionInsert;
+
+  /// No description provided for @actionUpdate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get actionUpdate;
+
+  /// No description provided for @actionDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get actionDelete;
+
+  /// No description provided for @actionRevert.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get actionRevert;
+
+  /// No description provided for @revert.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get revert;
+
+  /// No description provided for @revertTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التراجع عن هذا الإجراء؟'**
+  String get revertTitle;
+
+  /// No description provided for @revertBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجع الصف لقيمته قبل الإجراء، ويُسجّل التراجع نفسه.'**
+  String get revertBody;
+
+  /// No description provided for @revertedBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع عنه {user}'**
+  String revertedBy(String user);
+
+  /// No description provided for @noChanges.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تغييرات ظاهرة'**
+  String get noChanges;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['ar'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

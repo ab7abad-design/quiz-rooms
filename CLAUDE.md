@@ -36,6 +36,9 @@ flutter analyze
 flutter test
 flutter run -d chrome --dart-define-from-file=config/dev.json
 
+# admin dashboard (port 3000: the email sign-in link returns there)
+cd admin && flutter test && flutter run -d chrome --web-port 3000 --dart-define-from-file=config/dev.json
+
 # database (from repo root; no Docker on this machine)
 supabase db push --remote --dry-run   # then without --dry-run, with --yes
 bash supabase/tests/run-remote.sh     # pgTAP tests, always rolled back

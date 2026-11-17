@@ -1,0 +1,27 @@
+name: quiz_rooms_admin
+description: Admin dashboard for quiz-rooms (Flutter web).
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  material_ui: ^1.11.1
+  supabase_flutter: ^2.18.3
+  brand:
+    path: ../packages/brand
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true

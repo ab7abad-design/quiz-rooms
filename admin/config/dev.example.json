@@ -1,0 +1,5 @@
+{
+  "BACKEND_PROVIDER": "supabase",
+  "BACKEND_URL": "https://YOUR-PROJECT-REF.supabase.co",
+  "BACKEND_PUBLIC_KEY": "sb_publishable_..."
+}

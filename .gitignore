@@ -25,3 +25,5 @@ pubspec_overrides.yaml
 *.iml
 .DS_Store
 Thumbs.db
+admin/config/*.json
+!admin/config/*.example.json
