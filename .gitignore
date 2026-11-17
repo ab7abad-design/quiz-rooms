@@ -1,0 +1,27 @@
+# Secrets — never upload
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+key.properties
+google-services.json
+GoogleService-Info.plist
+supabase/.temp/
+supabase/.branches/
+app/config/*.json
+!app/config/*.example.json
+
+# Dart / Flutter
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec_overrides.yaml
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
