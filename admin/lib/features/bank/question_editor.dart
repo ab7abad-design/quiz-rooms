@@ -96,6 +96,106 @@ class _Loaded {
   }
 }
 
+/// Type an answer and see whether the server accepts it, using the same
+/// matching the game uses (normalisation + allowed spelling mistakes).
+/// Checks the saved answers, so edits must be saved first.
+class _TryAnswer extends StatefulWidget {
+  const _TryAnswer({required this.questionId});
+
+  static const formats = {'typed', 'bluff', 'top_ten'};
+
+  final String questionId;
+
+  @override
+  State<_TryAnswer> createState() => _TryAnswerState();
+}
+
+class _TryAnswerState extends State<_TryAnswer> {
+  final _input = TextEditingController();
+  DbRow? _result;
+  bool _tried = false;
+
+  @override
+  void dispose() {
+    _input.dispose();
+    super.dispose();
+  }
+
+  Future<void> _try() async {
+    if (_input.text.trim().isEmpty) return;
+    try {
+      final rows = await context.backend.callFunction('admin_try_answer', {
+        'question': widget.questionId,
+        'input': _input.text,
+      });
+      final list = rows as List? ?? const [];
+      setState(() {
+        _tried = true;
+        _result = list.isEmpty
+            ? null
+            : (list.first as Map).cast<String, dynamic>();
+      });
+    } catch (e) {
+      if (mounted) showErrorSnack(context, e);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final r = _result;
+    final accepted = r?['matched'] == true;
+    final color = accepted
+        ? theme.extension<BrandExtras>()!.success
+        : theme.colorScheme.error;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _input,
+                onSubmitted: (_) => _try(),
+                decoration: InputDecoration(labelText: l10n.tryAnswerInput),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            FilledButton.tonal(onPressed: _try, child: Text(l10n.tryAnswer)),
+          ],
+        ),
+        if (_tried) ...[
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Icon(accepted ? Icons.check_circle : Icons.cancel, color: color),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  r == null
+                      ? l10n.tryAnswerNoMatch
+                      : accepted
+                      ? l10n.tryAnswerAccepted(
+                          r['answer_text'] as String,
+                          r['distance'] as int,
+                        )
+                      : l10n.tryAnswerRejected(
+                          r['answer_text'] as String,
+                          r['distance'] as int,
+                          r['allowed'] as int,
+                        ),
+                  style: theme.textTheme.bodyLarge?.copyWith(color: color),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 /// Text fields of one answer row.
 class _AnswerRow {
   _AnswerRow(AnswerDraft d)
@@ -420,6 +520,15 @@ class _EditorBodyState extends State<_EditorBody> {
               _answersFields(context),
               subtitle: _answersHelp(l10n),
             ),
+            if (_TryAnswer.formats.contains(_format))
+              _section(
+                context,
+                l10n.tryAnswerSection,
+                q == null
+                    ? Text(l10n.tryAnswerSaveFirst)
+                    : _TryAnswer(questionId: q['id'] as String),
+                subtitle: l10n.tryAnswerHelp,
+              ),
             _section(context, l10n.modesSection, _modeFields(context)),
             _section(context, l10n.mediaSection, _mediaFields(context)),
           ],

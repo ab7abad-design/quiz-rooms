@@ -1073,4 +1073,33 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reasonBadLevel => 'المستوى رقم 1 أو أكثر.';
+
+  @override
+  String get tryAnswerSection => 'جرّب جواباً';
+
+  @override
+  String get tryAnswerHelp =>
+      'اكتب جواباً كما قد يكتبه لاعب، وشاهد هل يقبله الخادم. نسبة الأخطاء المقبولة في الإعدادات ← الإجابات.';
+
+  @override
+  String get tryAnswerSaveFirst => 'احفظ السؤال أولاً ثم جرّب الأجوبة.';
+
+  @override
+  String get tryAnswerInput => 'جواب اللاعب';
+
+  @override
+  String get tryAnswer => 'جرّب';
+
+  @override
+  String tryAnswerAccepted(String answer, int distance) {
+    return 'مقبول: يطابق «$answer» بعدد أخطاء $distance.';
+  }
+
+  @override
+  String tryAnswerRejected(String answer, int distance, int allowed) {
+    return 'مرفوض: أقرب جواب «$answer» بعدد أخطاء $distance، والمسموح $allowed.';
+  }
+
+  @override
+  String get tryAnswerNoMatch => 'مرفوض: لا يشبه أي جواب.';
 }

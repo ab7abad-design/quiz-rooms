@@ -2007,6 +2007,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المستوى رقم 1 أو أكثر.'**
   String get reasonBadLevel;
+
+  /// No description provided for @tryAnswerSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب جواباً'**
+  String get tryAnswerSection;
+
+  /// No description provided for @tryAnswerHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب جواباً كما قد يكتبه لاعب، وشاهد هل يقبله الخادم. نسبة الأخطاء المقبولة في الإعدادات ← الإجابات.'**
+  String get tryAnswerHelp;
+
+  /// No description provided for @tryAnswerSaveFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ السؤال أولاً ثم جرّب الأجوبة.'**
+  String get tryAnswerSaveFirst;
+
+  /// No description provided for @tryAnswerInput.
+  ///
+  /// In ar, this message translates to:
+  /// **'جواب اللاعب'**
+  String get tryAnswerInput;
+
+  /// No description provided for @tryAnswer.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب'**
+  String get tryAnswer;
+
+  /// No description provided for @tryAnswerAccepted.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقبول: يطابق «{answer}» بعدد أخطاء {distance}.'**
+  String tryAnswerAccepted(String answer, int distance);
+
+  /// No description provided for @tryAnswerRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض: أقرب جواب «{answer}» بعدد أخطاء {distance}، والمسموح {allowed}.'**
+  String tryAnswerRejected(String answer, int distance, int allowed);
+
+  /// No description provided for @tryAnswerNoMatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض: لا يشبه أي جواب.'**
+  String get tryAnswerNoMatch;
 }
 
 class _AppLocalizationsDelegate

@@ -173,6 +173,44 @@ void main() {
     expect(find.byType(Radio<int>), findsNWidgets(4));
   });
 
+  testWidgets('trying an answer shows the server verdict', (tester) async {
+    final backend = bankBackend(['questions.write']);
+    backend.tables['question_answers'] = [
+      {
+        'question_id': 'q1',
+        'position': 1,
+        'text': 'الرياض',
+        'aliases': [],
+        'is_correct': true,
+      },
+    ];
+    backend.functions['admin_try_answer'] = (p) => [
+      {
+        'answer_text': 'الرياض',
+        'distance': p['input'] == 'الرياظ' ? 1 : 3,
+        'allowed': 1,
+        'matched': p['input'] == 'الرياظ',
+      },
+    ];
+    await pumpApp(tester, backend);
+    await tester.tap(find.text('ما عاصمة السعودية؟'));
+    await tester.pumpAndSettle();
+
+    final input = find.widgetWithText(TextField, 'جواب اللاعب');
+    await tester.enterText(input, 'الرياظ');
+    await tester.tap(find.widgetWithText(FilledButton, 'جرّب'));
+    await tester.pumpAndSettle();
+    expect(find.text('مقبول: يطابق «الرياض» بعدد أخطاء 1.'), findsOneWidget);
+
+    await tester.enterText(input, 'الرباط');
+    await tester.tap(find.widgetWithText(FilledButton, 'جرّب'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('مرفوض: أقرب جواب «الرياض» بعدد أخطاء 3، والمسموح 1.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a reviewer approves from the list', (tester) async {
     final backend = bankBackend(['questions.review']);
     await pumpApp(tester, backend);

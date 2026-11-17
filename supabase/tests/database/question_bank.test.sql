@@ -83,7 +83,8 @@ select throws_ok(
   format($$select admin_save_question(pg_temp.q('typed', '[{"text": "جدة"}]', array['quick'], %L))$$,
          (select id from questions where prompt = 'سؤال تجريبي' and format_key = 'typed')),
   '42501', null, 'writer cannot edit an approved question');
-select is((select sum(n)::int from admin_bank_counts()), 2, 'counts see both questions');
+select is((select sum(n)::int from admin_bank_counts()), (select count(*)::int from questions),
+          'counts cover every question');
 select pg_temp.logout();
 
 select pg_temp.login('00000000-0000-0000-0000-0000000000a4');

@@ -372,5 +372,16 @@
   "reasonUnknownFormat": "شكل غير معروف.",
   "reasonNoPrompt": "اكتب نص السؤال.",
   "reasonNoCategory": "اختر الفئة.",
-  "reasonBadLevel": "المستوى رقم 1 أو أكثر."
+  "reasonBadLevel": "المستوى رقم 1 أو أكثر.",
+
+  "tryAnswerSection": "جرّب جواباً",
+  "tryAnswerHelp": "اكتب جواباً كما قد يكتبه لاعب، وشاهد هل يقبله الخادم. نسبة الأخطاء المقبولة في الإعدادات ← الإجابات.",
+  "tryAnswerSaveFirst": "احفظ السؤال أولاً ثم جرّب الأجوبة.",
+  "tryAnswerInput": "جواب اللاعب",
+  "tryAnswer": "جرّب",
+  "tryAnswerAccepted": "مقبول: يطابق «{answer}» بعدد أخطاء {distance}.",
+  "@tryAnswerAccepted": {"placeholders": {"answer": {"type": "String"}, "distance": {"type": "int"}}},
+  "tryAnswerRejected": "مرفوض: أقرب جواب «{answer}» بعدد أخطاء {distance}، والمسموح {allowed}.",
+  "@tryAnswerRejected": {"placeholders": {"answer": {"type": "String"}, "distance": {"type": "int"}, "allowed": {"type": "int"}}},
+  "tryAnswerNoMatch": "مرفوض: لا يشبه أي جواب."
 }
