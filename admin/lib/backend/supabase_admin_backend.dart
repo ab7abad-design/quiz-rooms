@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -50,20 +51,52 @@ class SupabaseAdminBackend implements AdminBackend {
     String table, {
     String columns = '*',
     Map<String, Object?> where = const {},
+    Map<String, String> contains = const {},
     List<OrderBy> orderBy = const [],
     int? limit,
+    int offset = 0,
   }) => _guard(() async {
-    PostgrestTransformBuilder<List<DbRow>> q = _filter(
+    var filtered = _filter(
       _db.from(table).select(columns),
       where,
       required: false,
     );
+    for (final e in contains.entries) {
+      // Escape LIKE wildcards so the text is matched literally.
+      final text = e.value.replaceAllMapped(
+        RegExp(r'[%_\\]'),
+        (m) => '\\${m[0]}',
+      );
+      filtered = filtered.ilike(e.key, '%$text%');
+    }
+    PostgrestTransformBuilder<List<DbRow>> q = filtered;
     for (final o in orderBy) {
       q = q.order(o.column, ascending: o.ascending);
     }
-    if (limit != null) q = q.limit(limit);
+    if (limit != null) q = q.range(offset, offset + limit - 1);
     return await q;
   });
+
+  @override
+  Future<String> uploadFile(
+    String bucket,
+    String path,
+    List<int> bytes, {
+    required String contentType,
+  }) => _guard(() async {
+    await _db.storage
+        .from(bucket)
+        .uploadBinary(
+          path,
+          Uint8List.fromList(bytes),
+          fileOptions: FileOptions(contentType: contentType, upsert: false),
+        );
+    return fileUrl(bucket, path);
+  });
+
+  @override
+  String fileUrl(String bucket, String path) =>
+      _db.storage.from(bucket).getPublicUrl(path);
 
   @override
   Future<DbRow> insert(String table, DbRow values) =>
@@ -113,6 +146,12 @@ class SupabaseAdminBackend implements AdminBackend {
       throw BackendFailure(e.message, code: e.code);
     } on AuthException catch (e) {
       throw BackendFailure(e.message, code: e.statusCode);
+    } on StorageException catch (e) {
+      // Storage refuses with 403 when RLS blocks an upload.
+      throw BackendFailure(
+        e.message,
+        code: e.statusCode == '403' ? '42501' : e.statusCode,
+      );
     }
   }
 }

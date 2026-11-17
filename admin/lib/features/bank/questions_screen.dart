@@ -1,0 +1,488 @@
+import 'package:brand/brand.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/admin_scope.dart';
+import '../../backend/admin_backend.dart';
+import '../../l10n/app_localizations.dart';
+import '../../ui/common.dart';
+import 'question_editor.dart';
+
+/// Questions: filter by status / category / format, search, review, open
+/// the editor. Writers add; reviewers approve, reject, disable.
+class QuestionsScreen extends StatefulWidget {
+  const QuestionsScreen({super.key});
+
+  static const pageSize = 50;
+  static const statuses = ['pending', 'approved', 'rejected', 'disabled'];
+
+  @override
+  State<QuestionsScreen> createState() => _QuestionsScreenState();
+}
+
+String statusLabel(AppLocalizations l10n, String status) => switch (status) {
+  'pending' => l10n.statusPending,
+  'approved' => l10n.statusApproved,
+  'rejected' => l10n.statusRejected,
+  'disabled' => l10n.statusDisabled,
+  _ => status,
+};
+
+/// Lookup lists the question pages share (categories, formats, modes).
+class BankLookups {
+  BankLookups(
+    this.groups,
+    this.categories,
+    this.formats,
+    this.modes,
+    this.modeFormats,
+  );
+
+  final List<DbRow> groups;
+  final List<DbRow> categories;
+  final List<DbRow> formats;
+  final List<DbRow> modes;
+
+  /// format key -> ids of modes that allow it
+  final Map<String, Set<String>> modeFormats;
+
+  String categoryLabel(Object? id) {
+    final c = categories.where((c) => c['id'] == id).firstOrNull;
+    if (c == null) return '';
+    final g = groups.where((g) => g['id'] == c['group_id']).firstOrNull;
+    return '${arText(g?['name'])} › ${arText(c['name'])}';
+  }
+
+  String formatLabel(Object? key) =>
+      arText(formats.where((f) => f['key'] == key).firstOrNull?['name']);
+
+  DbRow? format(Object? key) =>
+      formats.where((f) => f['key'] == key).firstOrNull;
+
+  static Future<BankLookups> load(AdminBackend b) async {
+    final comps = await b.fetch(
+      'mode_components',
+      where: const {'component_kind': 'format', 'enabled': true},
+    );
+    final modeFormats = <String, Set<String>>{};
+    for (final c in comps) {
+      (modeFormats[c['component_key'] as String] ??= {}).add(
+        c['mode_id'] as String,
+      );
+    }
+    return BankLookups(
+      await b.fetch('question_groups', orderBy: const [OrderBy('sort')]),
+      await b.fetch('question_categories', orderBy: const [OrderBy('sort')]),
+      await b.fetch('question_formats', orderBy: const [OrderBy('sort')]),
+      await b.fetch('game_modes', orderBy: const [OrderBy('sort')]),
+      modeFormats,
+    );
+  }
+}
+
+class _QuestionsScreenState extends State<QuestionsScreen> {
+  String? _status = 'pending';
+  String? _categoryId;
+  String? _format;
+  String _search = '';
+  int _page = 0;
+  int _version = 0;
+
+  /// null = list; '' = new question; otherwise the question being edited.
+  String? _editing;
+  BankLookups? _lookups;
+
+  void _refresh() => setState(() => _version++);
+
+  Future<List<DbRow>> _loadPage(AdminBackend b) => b.fetch(
+    'questions',
+    where: {
+      'status': ?_status,
+      'category_id': ?_categoryId,
+      'format_key': ?_format,
+    },
+    contains: {if (_search.trim().isNotEmpty) 'prompt': _search.trim()},
+    orderBy: const [OrderBy('created_at', ascending: false)],
+    limit: QuestionsScreen.pageSize,
+    offset: _page * QuestionsScreen.pageSize,
+  );
+
+  Future<void> _setStatus(BuildContext context, DbRow q, String status) async {
+    final ok = await runSave(
+      context,
+      () => context.backend.update(
+        'questions',
+        {'id': q['id']},
+        {'status': status},
+      ),
+    );
+    if (ok) _refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scope = context.scope;
+    final backend = scope.backend;
+    final reviewer = scope.can('questions.review');
+
+    return AsyncLoader<BankLookups>(
+      load: () async => _lookups ??= await BankLookups.load(backend),
+      builder: (context, lookups, _) {
+        final editing = _editing;
+        if (editing != null) {
+          return QuestionEditor(
+            questionId: editing.isEmpty ? null : editing,
+            lookups: lookups,
+            defaultCategoryId: _categoryId,
+            onClose: () => setState(() {
+              _editing = null;
+              _version++;
+            }),
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PageHeader(
+              title: l10n.sectionQuestions,
+              subtitle: l10n.questionsSubtitle,
+              actions: [
+                if (scope.can('questions.write') || reviewer)
+                  FilledButton.icon(
+                    onPressed: () => setState(() => _editing = ''),
+                    icon: const Icon(Icons.add),
+                    label: Text(l10n.questionAdd),
+                  ),
+              ],
+            ),
+            _Filters(
+              lookups: lookups,
+              status: _status,
+              categoryId: _categoryId,
+              format: _format,
+              onStatus: (v) => setState(() {
+                _status = v;
+                _page = 0;
+              }),
+              onCategory: (v) => setState(() {
+                _categoryId = v;
+                _page = 0;
+              }),
+              onFormat: (v) => setState(() {
+                _format = v;
+                _page = 0;
+              }),
+              onSearch: (v) => setState(() {
+                _search = v;
+                _page = 0;
+              }),
+            ),
+            Expanded(
+              child: AsyncLoader<List<DbRow>>(
+                key: ValueKey(
+                  '$_version|$_status|$_categoryId|$_format|$_search|$_page',
+                ),
+                load: () => _loadPage(backend),
+                builder: (context, rows, _) {
+                  if (rows.isEmpty && _page == 0) {
+                    return EmptyState(
+                      message: l10n.questionsEmpty,
+                      icon: Icons.quiz,
+                    );
+                  }
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.xl,
+                      0,
+                      AppSpacing.xl,
+                      AppSpacing.xxl,
+                    ),
+                    children: [
+                      for (final q in rows)
+                        _QuestionCard(
+                          question: q,
+                          lookups: lookups,
+                          reviewer: reviewer,
+                          onOpen: () =>
+                              setState(() => _editing = q['id'] as String),
+                          onStatus: (s) => _setStatus(context, q, s),
+                        ),
+                      _Pager(
+                        page: _page,
+                        hasMore: rows.length == QuestionsScreen.pageSize,
+                        onPage: (p) => setState(() => _page = p),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _Filters extends StatelessWidget {
+  const _Filters({
+    required this.lookups,
+    required this.status,
+    required this.categoryId,
+    required this.format,
+    required this.onStatus,
+    required this.onCategory,
+    required this.onFormat,
+    required this.onSearch,
+  });
+
+  final BankLookups lookups;
+  final String? status;
+  final String? categoryId;
+  final String? format;
+  final ValueChanged<String?> onStatus;
+  final ValueChanged<String?> onCategory;
+  final ValueChanged<String?> onFormat;
+  final ValueChanged<String> onSearch;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        0,
+        AppSpacing.xl,
+        AppSpacing.md,
+      ),
+      child: Wrap(
+        spacing: AppSpacing.md,
+        runSpacing: AppSpacing.md,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          SegmentedButton<String?>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(value: null, label: Text(l10n.all)),
+              for (final s in QuestionsScreen.statuses)
+                ButtonSegment(value: s, label: Text(statusLabel(l10n, s))),
+            ],
+            selected: {status},
+            onSelectionChanged: (s) => onStatus(s.single),
+          ),
+          SizedBox(
+            width: 280,
+            child: DropdownButtonFormField<String?>(
+              isExpanded: true,
+              initialValue: categoryId,
+              decoration: InputDecoration(labelText: l10n.category),
+              items: [
+                DropdownMenuItem(value: null, child: Text(l10n.all)),
+                for (final c in lookups.categories)
+                  DropdownMenuItem(
+                    value: c['id'] as String,
+                    child: Text(
+                      lookups.categoryLabel(c['id']),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+              onChanged: onCategory,
+            ),
+          ),
+          SizedBox(
+            width: 180,
+            child: DropdownButtonFormField<String?>(
+              isExpanded: true,
+              initialValue: format,
+              decoration: InputDecoration(labelText: l10n.format),
+              items: [
+                DropdownMenuItem(value: null, child: Text(l10n.all)),
+                for (final f in lookups.formats)
+                  DropdownMenuItem(
+                    value: f['key'] as String,
+                    child: Text(arText(f['name'])),
+                  ),
+              ],
+              onChanged: onFormat,
+            ),
+          ),
+          SizedBox(
+            width: 260,
+            child: TextField(
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                labelText: l10n.searchQuestions,
+              ),
+              onSubmitted: onSearch,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuestionCard extends StatelessWidget {
+  const _QuestionCard({
+    required this.question,
+    required this.lookups,
+    required this.reviewer,
+    required this.onOpen,
+    required this.onStatus,
+  });
+
+  final DbRow question;
+  final BankLookups lookups;
+  final bool reviewer;
+  final VoidCallback onOpen;
+  final ValueChanged<String> onStatus;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final status = question['status'] as String;
+    final needsMedia =
+        question['media_id'] == null &&
+        (question['media_note'] as String?)?.isNotEmpty == true;
+    return Card(
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        onTap: onOpen,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                question['prompt'] as String,
+                style: theme.textTheme.bodyLarge,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  StatusChip(status: status),
+                  Chip(
+                    label: Text(lookups.formatLabel(question['format_key'])),
+                  ),
+                  Chip(
+                    label: Text(lookups.categoryLabel(question['category_id'])),
+                  ),
+                  Chip(label: Text(l10n.levelN(question['level'] as int))),
+                  if (question['media_id'] != null)
+                    Chip(
+                      avatar: const Icon(Icons.perm_media, size: 16),
+                      label: Text(l10n.hasMedia),
+                    ),
+                  if (needsMedia)
+                    Chip(
+                      avatar: Icon(
+                        Icons.image_not_supported,
+                        size: 16,
+                        color: theme.colorScheme.error,
+                      ),
+                      label: Text(l10n.needsMedia),
+                    ),
+                ],
+              ),
+              if (reviewer)
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Wrap(
+                    spacing: AppSpacing.sm,
+                    children: [
+                      if (status != 'approved')
+                        FilledButton.tonalIcon(
+                          onPressed: () => onStatus('approved'),
+                          icon: const Icon(Icons.check),
+                          label: Text(l10n.approve),
+                        ),
+                      if (status == 'pending')
+                        OutlinedButton.icon(
+                          onPressed: () => onStatus('rejected'),
+                          icon: const Icon(Icons.close),
+                          label: Text(l10n.reject),
+                        ),
+                      if (status == 'approved')
+                        OutlinedButton.icon(
+                          onPressed: () => onStatus('disabled'),
+                          icon: const Icon(Icons.pause_circle_outline),
+                          label: Text(l10n.disable),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Coloured status label with an icon (never colour alone).
+class StatusChip extends StatelessWidget {
+  const StatusChip({super.key, required this.status});
+
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final extras = theme.extension<BrandExtras>()!;
+    final (icon, color) = switch (status) {
+      'approved' => (Icons.check_circle, extras.success),
+      'rejected' => (Icons.cancel, theme.colorScheme.error),
+      'disabled' => (Icons.pause_circle, theme.colorScheme.outline),
+      _ => (Icons.hourglass_top, extras.accent),
+    };
+    return Chip(
+      avatar: Icon(icon, size: 16, color: color),
+      label: Text(statusLabel(context.l10n, status)),
+      side: BorderSide(color: color),
+    );
+  }
+}
+
+class _Pager extends StatelessWidget {
+  const _Pager({
+    required this.page,
+    required this.hasMore,
+    required this.onPage,
+  });
+
+  final int page;
+  final bool hasMore;
+  final ValueChanged<int> onPage;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    if (page == 0 && !hasMore) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          IconButton(
+            tooltip: l10n.previousPage,
+            onPressed: page == 0 ? null : () => onPage(page - 1),
+            // Mirrors automatically in RTL.
+            icon: const Icon(Icons.chevron_left),
+          ),
+          Text(l10n.pageN(page + 1)),
+          IconButton(
+            tooltip: l10n.nextPage,
+            onPressed: hasMore ? () => onPage(page + 1) : null,
+            icon: const Icon(Icons.chevron_right),
+          ),
+        ],
+      ),
+    );
+  }
+}

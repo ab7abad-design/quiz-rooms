@@ -71,7 +71,7 @@ class _CatalogCardState extends State<CatalogCard> {
         sort == null ||
         _params == null ||
         badNumber) {
-      showErrorSnack(context, BackendFailure(l10n.fixInvalidFields));
+      showErrorSnack(context, UserMessage(l10n.fixInvalidFields));
       return;
     }
     final ok = await runSave(

@@ -70,6 +70,7 @@ class _GrantsScreenState extends State<GrantsScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: tierKey,
                   decoration: InputDecoration(labelText: l10n.tier),
                   items: [
@@ -112,7 +113,7 @@ class _GrantsScreenState extends State<GrantsScreen> {
     final d = days.text.trim().isEmpty ? null : int.tryParse(days.text.trim());
     if (tierKey == null ||
         (days.text.trim().isNotEmpty && (d == null || d <= 0))) {
-      showErrorSnack(context, BackendFailure(l10n.fixInvalidFields));
+      showErrorSnack(context, UserMessage(l10n.fixInvalidFields));
       return;
     }
     final saved = await runSave(

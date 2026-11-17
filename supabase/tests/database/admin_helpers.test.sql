@@ -10,6 +10,8 @@ insert into auth.users (id, aud, role, email, is_anonymous, instance_id) values
   ('00000000-0000-0000-0000-0000000000a2', 'authenticated', 'authenticated', 'mod@test.local',    false, '00000000-0000-0000-0000-000000000000'),
   ('00000000-0000-0000-0000-0000000000a4', 'authenticated', 'authenticated', 'player@test.local', false, '00000000-0000-0000-0000-000000000000');
 insert into public.app_owners (user_id) values ('00000000-0000-0000-0000-0000000000a1');
+-- The test owner must be the only owner (real owners return on rollback).
+delete from public.app_owners where user_id <> '00000000-0000-0000-0000-0000000000a1';
 insert into public.staff_roles (id, name) values ('00000000-0000-0000-0000-0000000000b1', '{"ar": "مشرف دردشة"}');
 insert into public.role_permissions (role_id, permission_key) values ('00000000-0000-0000-0000-0000000000b1', 'chat.moderate');
 insert into public.staff_members (user_id, role_id) values ('00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000b1');

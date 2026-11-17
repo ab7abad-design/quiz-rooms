@@ -284,7 +284,7 @@ class _VersionTileState extends State<_VersionTile> {
             onPressed: () {
               if (!_semver.hasMatch(_min.text.trim()) ||
                   !_semver.hasMatch(_latest.text.trim())) {
-                showErrorSnack(context, BackendFailure(l10n.invalidVersion));
+                showErrorSnack(context, UserMessage(l10n.invalidVersion));
                 return;
               }
               runSave(

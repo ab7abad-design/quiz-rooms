@@ -1473,6 +1473,540 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا توجد تغييرات ظاهرة'**
   String get noChanges;
+
+  /// No description provided for @groupBank.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنك الأسئلة'**
+  String get groupBank;
+
+  /// No description provided for @sectionQuestions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسئلة'**
+  String get sectionQuestions;
+
+  /// No description provided for @sectionBank.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصنيفات والفئات'**
+  String get sectionBank;
+
+  /// No description provided for @all.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get all;
+
+  /// No description provided for @more.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get more;
+
+  /// No description provided for @rename.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة التسمية'**
+  String get rename;
+
+  /// No description provided for @moveUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحريك للأعلى'**
+  String get moveUp;
+
+  /// No description provided for @moveDown.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحريك للأسفل'**
+  String get moveDown;
+
+  /// No description provided for @group.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصنيف'**
+  String get group;
+
+  /// No description provided for @category.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفئة'**
+  String get category;
+
+  /// No description provided for @format.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشكل'**
+  String get format;
+
+  /// No description provided for @level.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستوى'**
+  String get level;
+
+  /// No description provided for @levelHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحدد خانته في لوحة الفئات'**
+  String get levelHelp;
+
+  /// No description provided for @bankSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصنيفات وفئاتها. الموقوف لا يظهر في اللعب، والفئة التي فيها أسئلة لا تُحذف.'**
+  String get bankSubtitle;
+
+  /// No description provided for @bankTree.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشجرة'**
+  String get bankTree;
+
+  /// No description provided for @bankShared.
+  ///
+  /// In ar, this message translates to:
+  /// **'المشتركة بين الأنماط'**
+  String get bankShared;
+
+  /// No description provided for @bankEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تصنيفات في هذه الشجرة'**
+  String get bankEmpty;
+
+  /// No description provided for @groupAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصنيف جديد'**
+  String get groupAdd;
+
+  /// No description provided for @groupEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فئات. أضف فئة من قائمة التصنيف.'**
+  String get groupEmpty;
+
+  /// No description provided for @groupSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'{categories} فئة · {questions} سؤال'**
+  String groupSummary(int categories, int questions);
+
+  /// No description provided for @groupNotEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'انقل فئات هذا التصنيف أو احذفها أولاً'**
+  String get groupNotEmpty;
+
+  /// No description provided for @groupDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف التصنيف؟'**
+  String get groupDeleteTitle;
+
+  /// No description provided for @groupDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف التصنيف «{name}».'**
+  String groupDeleteBody(String name);
+
+  /// No description provided for @categoryAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'فئة جديدة'**
+  String get categoryAdd;
+
+  /// No description provided for @categoryMove.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقل إلى تصنيف آخر'**
+  String get categoryMove;
+
+  /// No description provided for @categoryCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ مع أسئلتها'**
+  String get categoryCopy;
+
+  /// No description provided for @categoryCounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'معتمد {approved} · بانتظار المراجعة {pending}'**
+  String categoryCounts(int approved, int pending);
+
+  /// No description provided for @categoryNotEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'في هذه الفئة {count} سؤال. انقلها أو أوقف الفئة بدل حذفها.'**
+  String categoryNotEmpty(int count);
+
+  /// No description provided for @categoryDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الفئة؟'**
+  String get categoryDeleteTitle;
+
+  /// No description provided for @categoryDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحذف الفئة «{name}».'**
+  String categoryDeleteBody(String name);
+
+  /// No description provided for @questionsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الأسئلة وراجعها. السؤال لا يظهر في اللعب حتى يُعتمد.'**
+  String get questionsSubtitle;
+
+  /// No description provided for @questionsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أسئلة بهذه التصفية'**
+  String get questionsEmpty;
+
+  /// No description provided for @questionAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'سؤال جديد'**
+  String get questionAdd;
+
+  /// No description provided for @searchQuestions.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحث في نص السؤال'**
+  String get searchQuestions;
+
+  /// No description provided for @statusPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار المراجعة'**
+  String get statusPending;
+
+  /// No description provided for @statusApproved.
+  ///
+  /// In ar, this message translates to:
+  /// **'معتمد'**
+  String get statusApproved;
+
+  /// No description provided for @statusRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض'**
+  String get statusRejected;
+
+  /// No description provided for @statusDisabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقوف'**
+  String get statusDisabled;
+
+  /// No description provided for @approve.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتماد'**
+  String get approve;
+
+  /// No description provided for @reject.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض'**
+  String get reject;
+
+  /// No description provided for @disable.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف'**
+  String get disable;
+
+  /// No description provided for @hasMedia.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه وسائط'**
+  String get hasMedia;
+
+  /// No description provided for @needsMedia.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج صورة'**
+  String get needsMedia;
+
+  /// No description provided for @previousPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحة السابقة'**
+  String get previousPage;
+
+  /// No description provided for @nextPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحة التالية'**
+  String get nextPage;
+
+  /// No description provided for @pageN.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة {n}'**
+  String pageN(int n);
+
+  /// No description provided for @backToQuestions.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الأسئلة'**
+  String get backToQuestions;
+
+  /// No description provided for @questionLocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا السؤال تمت مراجعته، ولا يعدّله إلا المراجع.'**
+  String get questionLocked;
+
+  /// No description provided for @questionSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'السؤال'**
+  String get questionSection;
+
+  /// No description provided for @prompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص السؤال'**
+  String get prompt;
+
+  /// No description provided for @answersSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجوبة'**
+  String get answersSection;
+
+  /// No description provided for @answersHelpTopTen.
+  ///
+  /// In ar, this message translates to:
+  /// **'رتّبها من الأشهر (#1) إلى الأندر. الصيغ المقبولة تُفصل بفاصلة.'**
+  String get answersHelpTopTen;
+
+  /// No description provided for @answersHelpOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب العناصر بالترتيب الصحيح، والتطبيق يخلطها للاعبين.'**
+  String get answersHelpOrder;
+
+  /// No description provided for @answersHelpMcq.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الخيار الصحيح بالدائرة.'**
+  String get answersHelpMcq;
+
+  /// No description provided for @answersHelpTyped.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجواب الصحيح، وصيغ أخرى مقبولة. الأخطاء الإملائية البسيطة تُقبل تلقائياً.'**
+  String get answersHelpTyped;
+
+  /// No description provided for @answersHelpBluff.
+  ///
+  /// In ar, this message translates to:
+  /// **'جواب صحيح غريب حتى تنجح الأجوبة المزيفة، وصيغه الأخرى.'**
+  String get answersHelpBluff;
+
+  /// No description provided for @answer.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجواب'**
+  String get answer;
+
+  /// No description provided for @optionN.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخيار {n}'**
+  String optionN(int n);
+
+  /// No description provided for @aliases.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيغ أخرى مقبولة'**
+  String get aliases;
+
+  /// No description provided for @aliasesHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'افصل بينها بفاصلة'**
+  String get aliasesHelp;
+
+  /// No description provided for @addItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة عنصر'**
+  String get addItem;
+
+  /// No description provided for @modesSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأنماط التي يظهر فيها'**
+  String get modesSection;
+
+  /// No description provided for @noModeForFormat.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد نمط يقبل هذا الشكل. فعّله من قسم الأنماط.'**
+  String get noModeForFormat;
+
+  /// No description provided for @mediaSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة أو الفيديو أو الرموز'**
+  String get mediaSection;
+
+  /// No description provided for @noMedia.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون وسائط'**
+  String get noMedia;
+
+  /// No description provided for @mediaImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة السؤال'**
+  String get mediaImage;
+
+  /// No description provided for @mediaRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة من السؤال'**
+  String get mediaRemove;
+
+  /// No description provided for @uploadImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفع صورة'**
+  String get uploadImage;
+
+  /// No description provided for @uploadVideo.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفع فيديو'**
+  String get uploadVideo;
+
+  /// No description provided for @emojiContent.
+  ///
+  /// In ar, this message translates to:
+  /// **'رموز (إيموجي)'**
+  String get emojiContent;
+
+  /// No description provided for @useEmoji.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم الرموز'**
+  String get useEmoji;
+
+  /// No description provided for @noUploadPermission.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفع الصور والفيديو يحتاج صلاحية الوسائط.'**
+  String get noUploadPermission;
+
+  /// No description provided for @mediaNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة بالصورة المطلوبة'**
+  String get mediaNote;
+
+  /// No description provided for @mediaNoteHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا كان السؤال يحتاج صورة لم تُرفع بعد'**
+  String get mediaNoteHelp;
+
+  /// No description provided for @videoSeconds.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيديو {seconds} ثانية'**
+  String videoSeconds(String seconds);
+
+  /// No description provided for @mediaTooBig.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم الملف {size} ميغابايت، والحد {max} ميغابايت.'**
+  String mediaTooBig(String size, String max);
+
+  /// No description provided for @mediaTooLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدة الفيديو {seconds} ثانية، والحد {max} ثانية. قصّه ثم ارفعه.'**
+  String mediaTooLong(String seconds, String max);
+
+  /// No description provided for @mediaUnreadable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت قراءة الملف'**
+  String get mediaUnreadable;
+
+  /// No description provided for @questionDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف السؤال؟'**
+  String get questionDeleteTitle;
+
+  /// No description provided for @questionDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف السؤال وأجوبته نهائياً.'**
+  String get questionDeleteBody;
+
+  /// No description provided for @reasonAnswersCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الأجوبة غير صحيح: المطلوب من {min} إلى {max}.'**
+  String reasonAnswersCount(int min, int max);
+
+  /// No description provided for @reasonEmptyText.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوجد جواب فارغ.'**
+  String get reasonEmptyText;
+
+  /// No description provided for @reasonOneCorrect.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر خياراً صحيحاً واحداً.'**
+  String get reasonOneCorrect;
+
+  /// No description provided for @reasonNoModes.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر نمطاً واحداً على الأقل.'**
+  String get reasonNoModes;
+
+  /// No description provided for @reasonModeFormat.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحد الأنماط المختارة لا يقبل هذا الشكل.'**
+  String get reasonModeFormat;
+
+  /// No description provided for @reasonUnknownFormat.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكل غير معروف.'**
+  String get reasonUnknownFormat;
+
+  /// No description provided for @reasonNoPrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب نص السؤال.'**
+  String get reasonNoPrompt;
+
+  /// No description provided for @reasonNoCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الفئة.'**
+  String get reasonNoCategory;
+
+  /// No description provided for @reasonBadLevel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستوى رقم 1 أو أكثر.'**
+  String get reasonBadLevel;
 }
 
 class _AppLocalizationsDelegate

@@ -56,14 +56,28 @@ abstract class AdminBackend {
   Future<void> signOut();
 
   /// Rows of [table] whose columns equal every value in [where]
-  /// (a null value matches SQL NULL).
+  /// (a null value matches SQL NULL) and contain every text in [contains]
+  /// (case-insensitive). [offset] + [limit] page through results.
   Future<List<DbRow>> fetch(
     String table, {
     String columns = '*',
     Map<String, Object?> where = const {},
+    Map<String, String> contains = const {},
     List<OrderBy> orderBy = const [],
     int? limit,
+    int offset = 0,
   });
+
+  /// Stores a file and returns its public address.
+  Future<String> uploadFile(
+    String bucket,
+    String path,
+    List<int> bytes, {
+    required String contentType,
+  });
+
+  /// Public address of a stored file.
+  String fileUrl(String bucket, String path);
 
   /// Inserts one row and returns it as stored.
   Future<DbRow> insert(String table, DbRow values);

@@ -81,7 +81,7 @@ class _TransitionCardState extends State<_TransitionCard> {
   Future<void> _save() async {
     final l10n = context.l10n;
     if (identical(_duration, invalid)) {
-      showErrorSnack(context, BackendFailure(l10n.fixInvalidFields));
+      showErrorSnack(context, UserMessage(l10n.fixInvalidFields));
       return;
     }
     final ok = await runSave(
@@ -155,6 +155,7 @@ class _TransitionCardState extends State<_TransitionCard> {
               SizedBox(
                 width: 180,
                 child: DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _animation,
                   decoration: InputDecoration(labelText: l10n.animation),
                   items: [
@@ -167,6 +168,7 @@ class _TransitionCardState extends State<_TransitionCard> {
               SizedBox(
                 width: 180,
                 child: DropdownButtonFormField<String?>(
+                  isExpanded: true,
                   initialValue: _sound,
                   decoration: InputDecoration(labelText: l10n.sound),
                   items: [

@@ -156,6 +156,7 @@ class MembersScreen extends StatelessWidget {
                     ),
                   const SizedBox(height: AppSpacing.md),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: roleId,
                     decoration: InputDecoration(labelText: l10n.role),
                     items: [

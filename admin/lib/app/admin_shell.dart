@@ -24,7 +24,7 @@ class _AdminShellState extends State<AdminShell> {
     final l10n = context.l10n;
     final visible = [
       for (final s in allSections)
-        if (scope.can(s.permission)) s,
+        if (s.permissions.any(scope.can)) s,
     ];
     final selected = visible
         .where((s) => s.id == _selectedId)

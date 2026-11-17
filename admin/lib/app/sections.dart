@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../features/bank/bank_tree_screen.dart';
+import '../features/bank/questions_screen.dart';
 import '../features/game/lifelines_screen.dart';
 import '../features/game/modes_screen.dart';
 import '../features/game/rules_screen.dart';
@@ -18,7 +20,7 @@ import '../l10n/app_localizations.dart';
 class AdminSection {
   const AdminSection({
     required this.id,
-    required this.permission,
+    required this.permissions,
     required this.icon,
     required this.label,
     required this.group,
@@ -26,13 +28,16 @@ class AdminSection {
   });
 
   final String id;
-  final String permission;
+
+  /// The section shows if the user holds any of these.
+  final List<String> permissions;
   final IconData icon;
   final String Function(AppLocalizations l10n) label;
   final String Function(AppLocalizations l10n) group;
   final WidgetBuilder builder;
 }
 
+String _bank(AppLocalizations l) => l.groupBank;
 String _game(AppLocalizations l) => l.groupGame;
 String _accounts(AppLocalizations l) => l.groupAccounts;
 String _general(AppLocalizations l) => l.groupGeneral;
@@ -41,8 +46,24 @@ String _staff(AppLocalizations l) => l.groupStaff;
 /// Every section, in menu order. Later steps add their sections here.
 final List<AdminSection> allSections = [
   AdminSection(
+    id: 'questions',
+    permissions: ['questions.write', 'questions.review'],
+    icon: Icons.quiz,
+    label: (l) => l.sectionQuestions,
+    group: _bank,
+    builder: (_) => const QuestionsScreen(),
+  ),
+  AdminSection(
+    id: 'bank',
+    permissions: ['bank.manage'],
+    icon: Icons.account_tree,
+    label: (l) => l.sectionBank,
+    group: _bank,
+    builder: (_) => const BankTreeScreen(),
+  ),
+  AdminSection(
     id: 'modes',
-    permission: 'game.config',
+    permissions: ['game.config'],
     icon: Icons.sports_esports,
     label: (l) => l.sectionModes,
     group: _game,
@@ -50,7 +71,7 @@ final List<AdminSection> allSections = [
   ),
   AdminSection(
     id: 'rules',
-    permission: 'game.config',
+    permissions: ['game.config'],
     icon: Icons.rule,
     label: (l) => l.sectionRules,
     group: _game,
@@ -58,7 +79,7 @@ final List<AdminSection> allSections = [
   ),
   AdminSection(
     id: 'lifelines',
-    permission: 'game.config',
+    permissions: ['game.config'],
     icon: Icons.support,
     label: (l) => l.sectionLifelines,
     group: _game,
@@ -66,7 +87,7 @@ final List<AdminSection> allSections = [
   ),
   AdminSection(
     id: 'transitions',
-    permission: 'game.config',
+    permissions: ['game.config'],
     icon: Icons.animation,
     label: (l) => l.sectionTransitions,
     group: _game,
@@ -74,7 +95,7 @@ final List<AdminSection> allSections = [
   ),
   AdminSection(
     id: 'tiers',
-    permission: 'tiers.manage',
+    permissions: ['tiers.manage'],
     icon: Icons.workspace_premium,
     label: (l) => l.sectionTiers,
     group: _accounts,
@@ -82,7 +103,7 @@ final List<AdminSection> allSections = [
   ),
   AdminSection(
     id: 'products',
-    permission: 'pricing.manage',
+    permissions: ['pricing.manage'],
     icon: Icons.sell,
     label: (l) => l.sectionProducts,
     group: _accounts,
@@ -90,7 +111,7 @@ final List<AdminSection> allSections = [
   ),
   AdminSection(
     id: 'grants',
-    permission: 'tiers.grant',
+    permissions: ['tiers.grant'],
     icon: Icons.card_giftcard,
     label: (l) => l.sectionGrants,
     group: _accounts,
@@ -98,7 +119,7 @@ final List<AdminSection> allSections = [
   ),
   AdminSection(
     id: 'settings',
-    permission: 'settings.manage',
+    permissions: ['settings.manage'],
     icon: Icons.tune,
     label: (l) => l.sectionSettings,
     group: _general,
@@ -106,7 +127,7 @@ final List<AdminSection> allSections = [
   ),
   AdminSection(
     id: 'texts',
-    permission: 'texts.manage',
+    permissions: ['texts.manage'],
     icon: Icons.translate,
     label: (l) => l.sectionTexts,
     group: _general,
@@ -114,7 +135,7 @@ final List<AdminSection> allSections = [
   ),
   AdminSection(
     id: 'roles',
-    permission: 'staff.manage',
+    permissions: ['staff.manage'],
     icon: Icons.badge,
     label: (l) => l.sectionRoles,
     group: _staff,
@@ -122,7 +143,7 @@ final List<AdminSection> allSections = [
   ),
   AdminSection(
     id: 'members',
-    permission: 'staff.manage',
+    permissions: ['staff.manage'],
     icon: Icons.groups,
     label: (l) => l.sectionMembers,
     group: _staff,
@@ -130,7 +151,7 @@ final List<AdminSection> allSections = [
   ),
   AdminSection(
     id: 'audit',
-    permission: 'audit.view',
+    permissions: ['audit.view'],
     icon: Icons.history,
     label: (l) => l.sectionAudit,
     group: _staff,

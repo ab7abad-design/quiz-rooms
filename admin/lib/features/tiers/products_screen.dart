@@ -137,6 +137,7 @@ class ProductsScreen extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: tierId,
                     decoration: InputDecoration(labelText: l10n.tier),
                     items: [
@@ -150,6 +151,7 @@ class ProductsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: store,
                     decoration: InputDecoration(labelText: l10n.store),
                     items: [
@@ -228,7 +230,7 @@ class ProductsScreen extends StatelessWidget {
         (strike.text.trim().isNotEmpty && optNum(strike.text) == null) ||
         (discount.text.trim().isNotEmpty && optNum(discount.text) == null);
     if (badInput) {
-      showErrorSnack(context, BackendFailure(l10n.fixInvalidFields));
+      showErrorSnack(context, UserMessage(l10n.fixInvalidFields));
       return;
     }
     final values = <String, dynamic>{

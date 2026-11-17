@@ -184,7 +184,7 @@ class _BasicsCardState extends State<_BasicsCard> {
     final l10n = context.l10n;
     final sort = int.tryParse(_sort.text.trim());
     if (_name.text.trim().isEmpty || sort == null || _params == null) {
-      showErrorSnack(context, BackendFailure(l10n.fixInvalidFields));
+      showErrorSnack(context, UserMessage(l10n.fixInvalidFields));
       return;
     }
     final ok = await runSave(
@@ -234,6 +234,7 @@ class _BasicsCardState extends State<_BasicsCard> {
     ) => SizedBox(
       width: 260,
       child: DropdownButtonFormField<String>(
+        isExpanded: true,
         initialValue: value,
         decoration: InputDecoration(labelText: label),
         items: [
@@ -388,7 +389,7 @@ class _ComponentsCardState extends State<_ComponentsCard> {
     for (final entry in _on.entries) {
       final weight = num.tryParse(_weights[entry.key]!.text.trim());
       if (weight == null || weight < 0) {
-        showErrorSnack(context, BackendFailure(l10n.invalidNumber));
+        showErrorSnack(context, UserMessage(l10n.invalidNumber));
         return;
       }
       rows.add({

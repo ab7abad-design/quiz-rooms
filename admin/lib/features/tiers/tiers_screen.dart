@@ -254,7 +254,7 @@ class TiersScreen extends StatelessWidget {
     if (ok != true || !context.mounted) return;
     final r = int.tryParse(rank.text.trim());
     if (r == null || name.text.trim().isEmpty) {
-      showErrorSnack(context, BackendFailure(l10n.fixInvalidFields));
+      showErrorSnack(context, UserMessage(l10n.fixInvalidFields));
       return;
     }
     final saved = await runSave(
@@ -322,7 +322,7 @@ class TiersScreen extends StatelessWidget {
     );
     if (ok != true || !context.mounted) return;
     if (!keyPattern.hasMatch(key.text.trim()) || name.text.trim().isEmpty) {
-      showErrorSnack(context, BackendFailure(l10n.keyInvalid));
+      showErrorSnack(context, UserMessage(l10n.keyInvalid));
       return;
     }
     final topRank = tiers.fold<int>(
@@ -418,7 +418,7 @@ class TiersScreen extends StatelessWidget {
     if (!keyPattern.hasMatch(key.text.trim()) ||
         name.text.trim().isEmpty ||
         identical(defaultValue, invalid)) {
-      showErrorSnack(context, BackendFailure(l10n.keyInvalid));
+      showErrorSnack(context, UserMessage(l10n.keyInvalid));
       return;
     }
     final saved = await runSave(

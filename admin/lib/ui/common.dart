@@ -18,9 +18,21 @@ Map<String, dynamic> withAr(Object? json, String value) => {
   'ar': value,
 };
 
-/// Human message for a failed server call.
+/// A problem the dashboard itself found (bad input, file too big...), with
+/// a message that is already in the admin's language.
+class UserMessage implements Exception {
+  const UserMessage(this.text);
+
+  final String text;
+
+  @override
+  String toString() => text;
+}
+
+/// Human message for a failed server call or a [UserMessage].
 String errorMessage(BuildContext context, Object error) {
   final l10n = context.l10n;
+  if (error is UserMessage) return error.text;
   if (error is BackendFailure) {
     if (error.notAllowed) return l10n.errorNotAllowed;
     if (error.duplicate) return l10n.errorDuplicate;

@@ -183,7 +183,7 @@ class RolesScreen extends StatelessWidget {
     );
     if (ok != true || !context.mounted) return;
     if (name.text.trim().isEmpty) {
-      showErrorSnack(context, BackendFailure(l10n.fixInvalidFields));
+      showErrorSnack(context, UserMessage(l10n.fixInvalidFields));
       return;
     }
     final values = {

@@ -776,4 +776,301 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noChanges => 'لا توجد تغييرات ظاهرة';
+
+  @override
+  String get groupBank => 'بنك الأسئلة';
+
+  @override
+  String get sectionQuestions => 'الأسئلة';
+
+  @override
+  String get sectionBank => 'التصنيفات والفئات';
+
+  @override
+  String get all => 'الكل';
+
+  @override
+  String get more => 'المزيد';
+
+  @override
+  String get rename => 'إعادة التسمية';
+
+  @override
+  String get moveUp => 'تحريك للأعلى';
+
+  @override
+  String get moveDown => 'تحريك للأسفل';
+
+  @override
+  String get group => 'التصنيف';
+
+  @override
+  String get category => 'الفئة';
+
+  @override
+  String get format => 'الشكل';
+
+  @override
+  String get level => 'المستوى';
+
+  @override
+  String get levelHelp => 'يحدد خانته في لوحة الفئات';
+
+  @override
+  String get bankSubtitle =>
+      'التصنيفات وفئاتها. الموقوف لا يظهر في اللعب، والفئة التي فيها أسئلة لا تُحذف.';
+
+  @override
+  String get bankTree => 'الشجرة';
+
+  @override
+  String get bankShared => 'المشتركة بين الأنماط';
+
+  @override
+  String get bankEmpty => 'لا توجد تصنيفات في هذه الشجرة';
+
+  @override
+  String get groupAdd => 'تصنيف جديد';
+
+  @override
+  String get groupEmpty => 'لا توجد فئات. أضف فئة من قائمة التصنيف.';
+
+  @override
+  String groupSummary(int categories, int questions) {
+    return '$categories فئة · $questions سؤال';
+  }
+
+  @override
+  String get groupNotEmpty => 'انقل فئات هذا التصنيف أو احذفها أولاً';
+
+  @override
+  String get groupDeleteTitle => 'حذف التصنيف؟';
+
+  @override
+  String groupDeleteBody(String name) {
+    return 'سيُحذف التصنيف «$name».';
+  }
+
+  @override
+  String get categoryAdd => 'فئة جديدة';
+
+  @override
+  String get categoryMove => 'نقل إلى تصنيف آخر';
+
+  @override
+  String get categoryCopy => 'نسخ مع أسئلتها';
+
+  @override
+  String categoryCounts(int approved, int pending) {
+    return 'معتمد $approved · بانتظار المراجعة $pending';
+  }
+
+  @override
+  String categoryNotEmpty(int count) {
+    return 'في هذه الفئة $count سؤال. انقلها أو أوقف الفئة بدل حذفها.';
+  }
+
+  @override
+  String get categoryDeleteTitle => 'حذف الفئة؟';
+
+  @override
+  String categoryDeleteBody(String name) {
+    return 'ستُحذف الفئة «$name».';
+  }
+
+  @override
+  String get questionsSubtitle =>
+      'اكتب الأسئلة وراجعها. السؤال لا يظهر في اللعب حتى يُعتمد.';
+
+  @override
+  String get questionsEmpty => 'لا توجد أسئلة بهذه التصفية';
+
+  @override
+  String get questionAdd => 'سؤال جديد';
+
+  @override
+  String get searchQuestions => 'بحث في نص السؤال';
+
+  @override
+  String get statusPending => 'بانتظار المراجعة';
+
+  @override
+  String get statusApproved => 'معتمد';
+
+  @override
+  String get statusRejected => 'مرفوض';
+
+  @override
+  String get statusDisabled => 'موقوف';
+
+  @override
+  String get approve => 'اعتماد';
+
+  @override
+  String get reject => 'رفض';
+
+  @override
+  String get disable => 'إيقاف';
+
+  @override
+  String get hasMedia => 'فيه وسائط';
+
+  @override
+  String get needsMedia => 'يحتاج صورة';
+
+  @override
+  String get previousPage => 'الصفحة السابقة';
+
+  @override
+  String get nextPage => 'الصفحة التالية';
+
+  @override
+  String pageN(int n) {
+    return 'صفحة $n';
+  }
+
+  @override
+  String get backToQuestions => 'كل الأسئلة';
+
+  @override
+  String get questionLocked =>
+      'هذا السؤال تمت مراجعته، ولا يعدّله إلا المراجع.';
+
+  @override
+  String get questionSection => 'السؤال';
+
+  @override
+  String get prompt => 'نص السؤال';
+
+  @override
+  String get answersSection => 'الأجوبة';
+
+  @override
+  String get answersHelpTopTen =>
+      'رتّبها من الأشهر (#1) إلى الأندر. الصيغ المقبولة تُفصل بفاصلة.';
+
+  @override
+  String get answersHelpOrder =>
+      'اكتب العناصر بالترتيب الصحيح، والتطبيق يخلطها للاعبين.';
+
+  @override
+  String get answersHelpMcq => 'اختر الخيار الصحيح بالدائرة.';
+
+  @override
+  String get answersHelpTyped =>
+      'الجواب الصحيح، وصيغ أخرى مقبولة. الأخطاء الإملائية البسيطة تُقبل تلقائياً.';
+
+  @override
+  String get answersHelpBluff =>
+      'جواب صحيح غريب حتى تنجح الأجوبة المزيفة، وصيغه الأخرى.';
+
+  @override
+  String get answer => 'الجواب';
+
+  @override
+  String optionN(int n) {
+    return 'الخيار $n';
+  }
+
+  @override
+  String get aliases => 'صيغ أخرى مقبولة';
+
+  @override
+  String get aliasesHelp => 'افصل بينها بفاصلة';
+
+  @override
+  String get addItem => 'إضافة عنصر';
+
+  @override
+  String get modesSection => 'الأنماط التي يظهر فيها';
+
+  @override
+  String get noModeForFormat =>
+      'لا يوجد نمط يقبل هذا الشكل. فعّله من قسم الأنماط.';
+
+  @override
+  String get mediaSection => 'الصورة أو الفيديو أو الرموز';
+
+  @override
+  String get noMedia => 'بدون وسائط';
+
+  @override
+  String get mediaImage => 'صورة السؤال';
+
+  @override
+  String get mediaRemove => 'إزالة من السؤال';
+
+  @override
+  String get uploadImage => 'رفع صورة';
+
+  @override
+  String get uploadVideo => 'رفع فيديو';
+
+  @override
+  String get emojiContent => 'رموز (إيموجي)';
+
+  @override
+  String get useEmoji => 'استخدم الرموز';
+
+  @override
+  String get noUploadPermission => 'رفع الصور والفيديو يحتاج صلاحية الوسائط.';
+
+  @override
+  String get mediaNote => 'ملاحظة بالصورة المطلوبة';
+
+  @override
+  String get mediaNoteHelp => 'إذا كان السؤال يحتاج صورة لم تُرفع بعد';
+
+  @override
+  String videoSeconds(String seconds) {
+    return 'فيديو $seconds ثانية';
+  }
+
+  @override
+  String mediaTooBig(String size, String max) {
+    return 'حجم الملف $size ميغابايت، والحد $max ميغابايت.';
+  }
+
+  @override
+  String mediaTooLong(String seconds, String max) {
+    return 'مدة الفيديو $seconds ثانية، والحد $max ثانية. قصّه ثم ارفعه.';
+  }
+
+  @override
+  String get mediaUnreadable => 'تعذّرت قراءة الملف';
+
+  @override
+  String get questionDeleteTitle => 'حذف السؤال؟';
+
+  @override
+  String get questionDeleteBody => 'سيُحذف السؤال وأجوبته نهائياً.';
+
+  @override
+  String reasonAnswersCount(int min, int max) {
+    return 'عدد الأجوبة غير صحيح: المطلوب من $min إلى $max.';
+  }
+
+  @override
+  String get reasonEmptyText => 'يوجد جواب فارغ.';
+
+  @override
+  String get reasonOneCorrect => 'اختر خياراً صحيحاً واحداً.';
+
+  @override
+  String get reasonNoModes => 'اختر نمطاً واحداً على الأقل.';
+
+  @override
+  String get reasonModeFormat => 'أحد الأنماط المختارة لا يقبل هذا الشكل.';
+
+  @override
+  String get reasonUnknownFormat => 'شكل غير معروف.';
+
+  @override
+  String get reasonNoPrompt => 'اكتب نص السؤال.';
+
+  @override
+  String get reasonNoCategory => 'اختر الفئة.';
+
+  @override
+  String get reasonBadLevel => 'المستوى رقم 1 أو أكثر.';
 }

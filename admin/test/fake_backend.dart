@@ -57,15 +57,41 @@ class FakeBackend implements AdminBackend {
     String table, {
     String columns = '*',
     Map<String, Object?> where = const {},
+    Map<String, String> contains = const {},
     List<OrderBy> orderBy = const [],
     int? limit,
+    int offset = 0,
   }) async {
     final rows = [
       for (final r in tables[table] ?? const <DbRow>[])
-        if (_matches(r, where)) Map<String, dynamic>.of(r),
+        if (_matches(r, where) &&
+            contains.entries.every(
+              (e) =>
+                  '${r[e.key]}'.toLowerCase().contains(e.value.toLowerCase()),
+            ))
+          Map<String, dynamic>.of(r),
     ];
-    return limit == null ? rows : rows.take(limit).toList();
+    final paged = rows.skip(offset);
+    return (limit == null ? paged : paged.take(limit)).toList();
   }
+
+  final Map<String, List<int>> files = {};
+
+  @override
+  Future<String> uploadFile(
+    String bucket,
+    String path,
+    List<int> bytes, {
+    required String contentType,
+  }) async {
+    writes.add('upload $bucket/$path $contentType');
+    files['$bucket/$path'] = bytes;
+    return fileUrl(bucket, path);
+  }
+
+  @override
+  String fileUrl(String bucket, String path) =>
+      'https://files.test/$bucket/$path';
 
   @override
   Future<DbRow> insert(String table, DbRow values) async {
