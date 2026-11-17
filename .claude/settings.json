@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(flutter analyze*)",
+      "Bash(flutter test*)",
+      "Bash(dart format*)",
+      "Bash(dart analyze*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "PowerShell(flutter analyze*)",
+      "PowerShell(flutter test*)",
+      "PowerShell(dart format*)",
+      "PowerShell(dart analyze*)",
+      "PowerShell(git status*)",
+      "PowerShell(git diff*)",
+      "PowerShell(git log*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/format-dart.js"],
+            "timeout": 60,
+            "statusMessage": "Formatting Dart..."
+          }
+        ]
+      }
+    ]
+  }
+}
