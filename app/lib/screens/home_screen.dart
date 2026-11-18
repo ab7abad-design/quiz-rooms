@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
 import 'account_tab.dart';
+import 'chat/public_chat_tab.dart';
 import 'rooms/mode_rooms_screen.dart';
 
 /// Three tabs: game types, public chat, my account.
@@ -49,7 +50,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       body: SafeArea(
         child: IndexedStack(
           index: _tab,
-          children: const [_GamesTab(), _ChatTab(), AccountTab()],
+          children: const [_GamesTab(), PublicChatTab(), AccountTab()],
         ),
       ),
       bottomNavigationBar: NavigationBar(
@@ -131,29 +132,6 @@ class _GamesTab extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _ChatTab extends StatelessWidget {
-  const _ChatTab();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.forum_outlined,
-            size: 56,
-            color: theme.colorScheme.outline,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(context.t('chat.soon'), style: theme.textTheme.bodyLarge),
-        ],
-      ),
     );
   }
 }

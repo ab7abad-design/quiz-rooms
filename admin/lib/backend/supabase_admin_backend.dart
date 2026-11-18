@@ -62,6 +62,7 @@ class SupabaseAdminBackend implements AdminBackend {
     String columns = '*',
     Map<String, Object?> where = const {},
     Map<String, String> contains = const {},
+    Map<String, List<Object>> inList = const {},
     List<OrderBy> orderBy = const [],
     int? limit,
     int offset = 0,
@@ -78,6 +79,9 @@ class SupabaseAdminBackend implements AdminBackend {
         (m) => '\\${m[0]}',
       );
       filtered = filtered.ilike(e.key, '%$text%');
+    }
+    for (final e in inList.entries) {
+      filtered = filtered.inFilter(e.key, e.value);
     }
     PostgrestTransformBuilder<List<DbRow>> q = filtered;
     for (final o in orderBy) {

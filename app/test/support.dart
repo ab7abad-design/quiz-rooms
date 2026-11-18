@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'dart:ui' show Size;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quiz_rooms/backend/backend.dart';
 import 'package:quiz_rooms/core/texts.dart';
@@ -10,9 +12,11 @@ import 'package:quiz_rooms/models/models.dart';
 
 import 'fake_rooms.dart';
 export 'fake_rooms.dart';
+import 'fake_chat.dart';
+export 'fake_chat.dart';
 
 /// In-memory backend: a guest account with editable profile and settings.
-class FakeBackend with FakeRooms implements Backend {
+class FakeBackend with FakeRooms, FakeChat implements Backend {
   @override
   String get myId => 'g1';
 
@@ -87,6 +91,10 @@ class FakeBackend with FakeRooms implements Backend {
           description: 'كل سؤال بقانون',
         ),
       ],
+      presets: const [
+        ChatPreset(id: 'p1', text: 'السلام عليكم'),
+        ChatPreset(id: 'p9', text: 'الذهبي وصل', exclusive: true),
+      ],
       versionRule: AppVersionRule(
         minVersion: minVersion,
         latestVersion: minVersion,
@@ -103,6 +111,7 @@ class FakeBackend with FakeRooms implements Backend {
     tierName: guest ? 'زائر' : 'عادي',
     tierRank: guest ? 0 : 10,
     testMode: testMode,
+    limits: {'public_chat_write': !guest, 'exclusive_chat': false},
     stats: {'matches': matches, 'correct_pct': 75},
     soundsOn: sounds,
     notifications: true,
@@ -151,6 +160,11 @@ AppTexts defaults() => AppTexts(
 );
 
 Future<void> pumpApp(WidgetTester tester, FakeBackend backend) async {
+  // A portrait phone (≈ 400×860), like the real target, not the default
+  // landscape 800×600 test surface.
+  tester.view.physicalSize = const Size(1080, 2340);
+  tester.view.devicePixelRatio = 2.7;
+  addTearDown(tester.view.reset);
   final app = buildTestApp(backend, defaults());
   await tester.pumpWidget(app);
   await app.state.start();

@@ -65,6 +65,7 @@ class FakeBackend implements AdminBackend {
     String columns = '*',
     Map<String, Object?> where = const {},
     Map<String, String> contains = const {},
+    Map<String, List<Object>> inList = const {},
     List<OrderBy> orderBy = const [],
     int? limit,
     int offset = 0,
@@ -72,6 +73,7 @@ class FakeBackend implements AdminBackend {
     final rows = [
       for (final r in tables[table] ?? const <DbRow>[])
         if (_matches(r, where) &&
+            inList.entries.every((e) => e.value.contains(r[e.key])) &&
             contains.entries.every(
               (e) =>
                   '${r[e.key]}'.toLowerCase().contains(e.value.toLowerCase()),

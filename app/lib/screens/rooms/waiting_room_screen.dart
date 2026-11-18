@@ -9,6 +9,7 @@ import '../../backend/backend.dart';
 import '../../core/app_state.dart';
 import '../../models/models.dart';
 import '../account_tab.dart' show PlayerAvatar;
+import 'room_chat_view.dart';
 import 'room_ui.dart';
 
 /// Players, code, categories, teams, ready + countdown, kick votes.
@@ -37,6 +38,14 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
   bool _busy = false;
   bool _gone = false;
 
+  // Bottom tabs: 0 = game, 1 = chat.
+  int _tab = 0;
+  final _chat = <RoomChatMessage>[];
+  int _unread = 0;
+
+  /// Latest message per player, shown as a bubble until it expires.
+  final _bubbles = <String, (String, DateTime)>{};
+
   /// Kept from the start: dispose() must not look up inherited widgets.
   Backend? _backend;
 
@@ -63,7 +72,18 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
         backend.roomPresence(widget.roomId).listen((ids) {
           if (mounted) setState(() => _present = ids);
         }),
-      );
+      )
+      ..add(backend.roomChat(widget.roomId).listen(_onChat));
+    backend
+        .roomChatHistory(widget.roomId)
+        .then((history) {
+          if (!mounted) return;
+          setState(() {
+            final seen = {for (final m in _chat) m.id};
+            _chat.insertAll(0, history.where((m) => !seen.contains(m.id)));
+          });
+        })
+        .catchError((_) {});
     final every = settingInt(context, 'room.heartbeat_ms', 10000);
     _heartbeat = Timer.periodic(
       Duration(milliseconds: every),
@@ -91,6 +111,34 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
         }
       } catch (_) {}
     }
+  }
+
+  String _presetText(String presetId) =>
+      context.app.config?.presets
+          .where((p) => p.id == presetId)
+          .firstOrNull
+          ?.text ??
+      '';
+
+  void _onChat(RoomChatMessage m) {
+    if (!mounted || _chat.any((x) => x.id == m.id)) return;
+    final ms = settingInt(context, 'chat.bubble_ms', 4000);
+    setState(() {
+      _chat.add(m);
+      if (!context.app.muted.contains(m.userId)) {
+        _bubbles[m.userId] = (
+          _presetText(m.presetId),
+          DateTime.now().add(Duration(milliseconds: ms)),
+        );
+        if (_tab != 1) _unread++;
+      }
+    });
+  }
+
+  String? _bubble(String userId) {
+    final b = _bubbles[userId];
+    if (b == null || DateTime.now().isAfter(b.$2)) return null;
+    return b.$1;
   }
 
   Future<void> _refresh() async {
@@ -261,13 +309,53 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
         body: SafeArea(
           child: room == null
               ? const Center(child: CircularProgressIndicator())
+              : _tab == 1
+              ? RoomChatView(
+                  messages: _chat,
+                  players: room.players,
+                  onSend: (presetId) => _act(
+                    () => context.app.backend.sendRoomChat(
+                      widget.roomId,
+                      presetId,
+                    ),
+                  ),
+                )
               : room.status == RoomStatus.playing
               ? const _Started()
               : _body(context, room),
         ),
-        bottomNavigationBar: room == null || room.status != RoomStatus.waiting
+        bottomNavigationBar: room == null
             ? null
-            : _readyBar(context, room),
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_tab == 0 && room.status == RoomStatus.waiting)
+                    _readyBar(context, room),
+                  NavigationBar(
+                    selectedIndex: _tab,
+                    onDestinationSelected: (i) => setState(() {
+                      _tab = i;
+                      if (i == 1) _unread = 0;
+                    }),
+                    destinations: [
+                      NavigationDestination(
+                        icon: const Icon(Icons.sports_esports_outlined),
+                        selectedIcon: const Icon(Icons.sports_esports),
+                        label: context.t('room.tab.game'),
+                      ),
+                      NavigationDestination(
+                        icon: Badge(
+                          isLabelVisible: _unread > 0,
+                          label: Text('$_unread'),
+                          child: const Icon(Icons.chat_bubble_outline),
+                        ),
+                        selectedIcon: const Icon(Icons.chat_bubble),
+                        label: context.t('room.tab.chat'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
       ),
     );
   }
@@ -307,6 +395,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
                 isHost: p.userId == room.hostId,
                 isMe: p.userId == _me,
                 away: _present != null && !_present!.contains(p.userId),
+                bubble: _bubble(p.userId),
                 onTap: p.userId == _me ? null : () => _playerMenu(room, p),
               ),
           ],
@@ -575,6 +664,22 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
               title: Text(context.t('kick.start')),
               onTap: () => Navigator.pop(sheetContext, ('kick', null)),
             ),
+            ListTile(
+              leading: Icon(
+                context.app.muted.contains(p.userId)
+                    ? Icons.volume_up_outlined
+                    : Icons.volume_off_outlined,
+              ),
+              title: Text(
+                context.t(
+                  context.app.muted.contains(p.userId)
+                      ? 'chat.unmute'
+                      : 'chat.mute',
+                  {'name': p.name},
+                ),
+              ),
+              onTap: () => Navigator.pop(sheetContext, ('mute', null)),
+            ),
             if (isHost && room.teamsEnabled)
               for (var t = 1; t <= room.teamCount; t++)
                 if (p.team != t)
@@ -592,6 +697,15 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
     );
     if (choice == null || !mounted) return;
     final (action, team) = choice;
+    if (action == 'mute') {
+      final app = context.app;
+      await _act(
+        () => app.muted.contains(p.userId)
+            ? app.unmuteUser(p.userId)
+            : app.muteUser(p.userId),
+      );
+      return;
+    }
     if (action == 'team') {
       await _act(
         () => context.app.backend.placeInTeam(widget.roomId, p.userId, team!),
@@ -626,8 +740,11 @@ class _PlayerChip extends StatelessWidget {
     required this.isMe,
     required this.away,
     required this.onTap,
+    this.bubble,
   });
 
+  /// The player's latest chat message, shown above them for a moment.
+  final String? bubble;
   final RoomPlayer player;
   final String? avatarUrl;
   final bool isHost;
@@ -656,6 +773,32 @@ class _PlayerChip extends StatelessWidget {
             width: 76,
             child: Column(
               children: [
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  child: bubble == null
+                      ? const SizedBox(height: 0, key: ValueKey('none'))
+                      : Container(
+                          key: ValueKey(bubble),
+                          margin: const EdgeInsets.only(bottom: AppSpacing.xs),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                            vertical: AppSpacing.xs,
+                          ),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.secondaryContainer,
+                            borderRadius: BorderRadius.circular(AppRadius.md),
+                          ),
+                          child: Text(
+                            bubble!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onSecondaryContainer,
+                            ),
+                          ),
+                        ),
+                ),
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
@@ -748,9 +891,13 @@ class _Countdown extends StatelessWidget {
           children: [
             Icon(Icons.timer_outlined, color: color),
             const SizedBox(width: AppSpacing.sm),
-            Text(
-              context.t('waiting.countdown', {'s': seconds}),
-              style: theme.textTheme.titleMedium?.copyWith(color: color),
+            // Wraps on narrow phones / large system fonts instead of overflowing.
+            Flexible(
+              child: Text(
+                context.t('waiting.countdown', {'s': seconds}),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium?.copyWith(color: color),
+              ),
             ),
           ],
         ),

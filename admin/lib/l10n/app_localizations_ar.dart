@@ -1148,4 +1148,141 @@ class AppLocalizationsAr extends AppLocalizations {
   String categoryTierOnly(String tier) {
     return '$tier فقط';
   }
+
+  @override
+  String get groupChat => 'الدردشة';
+
+  @override
+  String get sectionChatPresets => 'عبارات الغرف';
+
+  @override
+  String get chatPresetsSubtitle =>
+      'العبارات الجاهزة التي يرسلها اللاعبون داخل الغرفة. الحصرية تظهر مقفلة لمن لا يملك ميزة «دردشة حصرية» في فئته.';
+
+  @override
+  String get presetAdd => 'عبارة جديدة';
+
+  @override
+  String get presetEdit => 'تعديل العبارة';
+
+  @override
+  String get presetText => 'نص العبارة';
+
+  @override
+  String get presetExclusive => 'حصرية';
+
+  @override
+  String get presetExclusiveHelp =>
+      'متاحة فقط للفئات التي فيها ميزة الدردشة الحصرية';
+
+  @override
+  String get presetDeleteTitle => 'حذف العبارة؟';
+
+  @override
+  String get sectionBannedWords => 'الكلمات الممنوعة';
+
+  @override
+  String get bannedWordsSubtitle =>
+      'تُفحص رسائل الدردشة العامة. «رفض» يمنع الرسالة، و«إخفاء» يستبدل الكلمة بنجوم. المطابقة تتجاهل الهمزات والتشكيل و«ال».';
+
+  @override
+  String get word => 'الكلمة';
+
+  @override
+  String get add => 'إضافة';
+
+  @override
+  String get wordActionReject => 'رفض';
+
+  @override
+  String get wordActionMask => 'إخفاء';
+
+  @override
+  String get bannedWordsEmpty => 'لا توجد كلمات ممنوعة بعد';
+
+  @override
+  String get sectionChatModeration => 'الإشراف على الدردشة';
+
+  @override
+  String get chatModerationSubtitle =>
+      'البلاغات وحالات الكتم والحظر وآخر الرسائل العامة. كل إجراء يُسجَّل في السجل.';
+
+  @override
+  String get modReports => 'البلاغات';
+
+  @override
+  String get modRestrictions => 'الكتم والحظر';
+
+  @override
+  String get modRecent => 'آخر الرسائل';
+
+  @override
+  String get modNoName => 'بدون اسم';
+
+  @override
+  String get modNoReports => 'لا توجد بلاغات مفتوحة';
+
+  @override
+  String get modNoRestrictions => 'لا يوجد كتم أو حظر فعّال';
+
+  @override
+  String get modNoMessages => 'لا توجد رسائل';
+
+  @override
+  String modReportedBy(String names) {
+    return 'أبلغ عنها: $names';
+  }
+
+  @override
+  String get modDeleteTitle => 'حذف الرسالة؟';
+
+  @override
+  String get modDeleteMessage => 'حذف الرسالة';
+
+  @override
+  String get modRestrictSender => 'كتم أو حظر المرسل';
+
+  @override
+  String get modDismiss => 'تجاهل البلاغ';
+
+  @override
+  String get modMute => 'كتم';
+
+  @override
+  String get modBan => 'حظر';
+
+  @override
+  String get modMuteHelp => 'الكتم: يقرأ الدردشة العامة ولا يكتب فيها.';
+
+  @override
+  String get modBanHelp =>
+      'الحظر: لا يكتب في الدردشة العامة ولا يرسل عبارات في الغرف.';
+
+  @override
+  String get modForever => 'حتى الرفع';
+
+  @override
+  String modUntil(String time) {
+    return 'حتى $time';
+  }
+
+  @override
+  String get modHour => 'ساعة';
+
+  @override
+  String get modDay => 'يوم';
+
+  @override
+  String get modWeek => 'أسبوع';
+
+  @override
+  String get modLift => 'رفع';
+
+  @override
+  String get modReason => 'السبب (اختياري)';
+
+  @override
+  String modRestrictTitle(String name) {
+    return 'تقييد $name';
+  }
 }

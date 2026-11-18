@@ -2133,6 +2133,258 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{tier} فقط'**
   String categoryTierOnly(String tier);
+
+  /// No description provided for @groupChat.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدردشة'**
+  String get groupChat;
+
+  /// No description provided for @sectionChatPresets.
+  ///
+  /// In ar, this message translates to:
+  /// **'عبارات الغرف'**
+  String get sectionChatPresets;
+
+  /// No description provided for @chatPresetsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العبارات الجاهزة التي يرسلها اللاعبون داخل الغرفة. الحصرية تظهر مقفلة لمن لا يملك ميزة «دردشة حصرية» في فئته.'**
+  String get chatPresetsSubtitle;
+
+  /// No description provided for @presetAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'عبارة جديدة'**
+  String get presetAdd;
+
+  /// No description provided for @presetEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل العبارة'**
+  String get presetEdit;
+
+  /// No description provided for @presetText.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص العبارة'**
+  String get presetText;
+
+  /// No description provided for @presetExclusive.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصرية'**
+  String get presetExclusive;
+
+  /// No description provided for @presetExclusiveHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'متاحة فقط للفئات التي فيها ميزة الدردشة الحصرية'**
+  String get presetExclusiveHelp;
+
+  /// No description provided for @presetDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف العبارة؟'**
+  String get presetDeleteTitle;
+
+  /// No description provided for @sectionBannedWords.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكلمات الممنوعة'**
+  String get sectionBannedWords;
+
+  /// No description provided for @bannedWordsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُفحص رسائل الدردشة العامة. «رفض» يمنع الرسالة، و«إخفاء» يستبدل الكلمة بنجوم. المطابقة تتجاهل الهمزات والتشكيل و«ال».'**
+  String get bannedWordsSubtitle;
+
+  /// No description provided for @word.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكلمة'**
+  String get word;
+
+  /// No description provided for @add.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get add;
+
+  /// No description provided for @wordActionReject.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض'**
+  String get wordActionReject;
+
+  /// No description provided for @wordActionMask.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء'**
+  String get wordActionMask;
+
+  /// No description provided for @bannedWordsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد كلمات ممنوعة بعد'**
+  String get bannedWordsEmpty;
+
+  /// No description provided for @sectionChatModeration.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشراف على الدردشة'**
+  String get sectionChatModeration;
+
+  /// No description provided for @chatModerationSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'البلاغات وحالات الكتم والحظر وآخر الرسائل العامة. كل إجراء يُسجَّل في السجل.'**
+  String get chatModerationSubtitle;
+
+  /// No description provided for @modReports.
+  ///
+  /// In ar, this message translates to:
+  /// **'البلاغات'**
+  String get modReports;
+
+  /// No description provided for @modRestrictions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكتم والحظر'**
+  String get modRestrictions;
+
+  /// No description provided for @modRecent.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر الرسائل'**
+  String get modRecent;
+
+  /// No description provided for @modNoName.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون اسم'**
+  String get modNoName;
+
+  /// No description provided for @modNoReports.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد بلاغات مفتوحة'**
+  String get modNoReports;
+
+  /// No description provided for @modNoRestrictions.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد كتم أو حظر فعّال'**
+  String get modNoRestrictions;
+
+  /// No description provided for @modNoMessages.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد رسائل'**
+  String get modNoMessages;
+
+  /// No description provided for @modReportedBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبلغ عنها: {names}'**
+  String modReportedBy(String names);
+
+  /// No description provided for @modDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الرسالة؟'**
+  String get modDeleteTitle;
+
+  /// No description provided for @modDeleteMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الرسالة'**
+  String get modDeleteMessage;
+
+  /// No description provided for @modRestrictSender.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتم أو حظر المرسل'**
+  String get modRestrictSender;
+
+  /// No description provided for @modDismiss.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل البلاغ'**
+  String get modDismiss;
+
+  /// No description provided for @modMute.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتم'**
+  String get modMute;
+
+  /// No description provided for @modBan.
+  ///
+  /// In ar, this message translates to:
+  /// **'حظر'**
+  String get modBan;
+
+  /// No description provided for @modMuteHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكتم: يقرأ الدردشة العامة ولا يكتب فيها.'**
+  String get modMuteHelp;
+
+  /// No description provided for @modBanHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحظر: لا يكتب في الدردشة العامة ولا يرسل عبارات في الغرف.'**
+  String get modBanHelp;
+
+  /// No description provided for @modForever.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى الرفع'**
+  String get modForever;
+
+  /// No description provided for @modUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى {time}'**
+  String modUntil(String time);
+
+  /// No description provided for @modHour.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساعة'**
+  String get modHour;
+
+  /// No description provided for @modDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم'**
+  String get modDay;
+
+  /// No description provided for @modWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوع'**
+  String get modWeek;
+
+  /// No description provided for @modLift.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفع'**
+  String get modLift;
+
+  /// No description provided for @modReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبب (اختياري)'**
+  String get modReason;
+
+  /// No description provided for @modRestrictTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقييد {name}'**
+  String modRestrictTitle(String name);
 }
 
 class _AppLocalizationsDelegate

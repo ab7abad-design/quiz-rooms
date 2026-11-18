@@ -44,7 +44,32 @@ class AccountTab extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             _Section(
               title: context.t('account.muted_title'),
-              child: Text(context.t('account.muted_soon')),
+              // Rebuilds when the mute list changes (app.muted).
+              child: FutureBuilder<List<MutedUser>>(
+                key: ValueKey(app.muted.length),
+                future: app.backend.mutedUsers(),
+                builder: (context, snap) {
+                  final list = snap.data;
+                  if (list == null) return const LinearProgressIndicator();
+                  if (list.isEmpty) {
+                    return Text(context.t('account.muted_empty'));
+                  }
+                  return Column(
+                    children: [
+                      for (final m in list)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.volume_off_outlined),
+                          title: Text(m.name),
+                          trailing: TextButton(
+                            onPressed: () => app.unmuteUser(m.userId),
+                            child: Text(context.t('account.unmute')),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
             const _SettingsButton(),

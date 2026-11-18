@@ -42,8 +42,12 @@ Map<String, List<DbRow>> sampleTables() => {
   ],
 };
 
-Future<void> pumpApp(WidgetTester tester, FakeBackend backend) async {
-  tester.view.physicalSize = const Size(1400, 900);
+Future<void> pumpApp(
+  WidgetTester tester,
+  FakeBackend backend, {
+  double height = 900,
+}) async {
+  tester.view.physicalSize = Size(1400, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(AdminApp(backend: backend));
@@ -115,7 +119,7 @@ void main() {
       isOwner: true,
       tables: sampleTables(),
     );
-    await pumpApp(tester, backend);
+    await pumpApp(tester, backend, height: 1400);
     for (final label in [
       'الأنماط',
       'القوانين والنقاط',
@@ -124,6 +128,9 @@ void main() {
       'المستويات',
       'خطط المتجر',
       'المنح اليدوي',
+      'الإشراف على الدردشة',
+      'عبارات الغرف',
+      'الكلمات الممنوعة',
       'الإعدادات',
       'النصوص',
       'الأدوار',

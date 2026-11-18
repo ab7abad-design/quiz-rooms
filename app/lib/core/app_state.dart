@@ -28,6 +28,12 @@ class AppState extends ChangeNotifier {
   AccountInfo? account;
   AppTexts texts;
 
+  /// Players this player muted (hidden in every chat and bubble).
+  Set<String> muted = {};
+
+  /// Ready-made avatar id -> picture url (loaded once at start).
+  Map<String, String> avatarUrls = const {};
+
   String t(String key, [Map<String, Object?> params = const {}]) =>
       texts.t(key, params);
 
@@ -49,6 +55,12 @@ class AppState extends ChangeNotifier {
         return;
       }
       account = await backend.myAccount();
+      muted = {for (final m in await backend.mutedUsers()) m.userId};
+      try {
+        avatarUrls = {for (final a in await backend.avatars()) a.id: a.url};
+      } catch (_) {
+        // Pictures are decoration; chat and rooms work without them.
+      }
       status = AppStatus.ready;
       backend.touchLastSeen().ignore();
     } catch (e) {
@@ -88,6 +100,18 @@ class AppState extends ChangeNotifier {
       notifyListeners();
     }
     return outcome;
+  }
+
+  Future<void> muteUser(String userId) async {
+    await backend.mute(userId);
+    muted = {...muted, userId};
+    notifyListeners();
+  }
+
+  Future<void> unmuteUser(String userId) async {
+    await backend.unmute(userId);
+    muted = {...muted}..remove(userId);
+    notifyListeners();
   }
 
   Future<void> signOut() async {

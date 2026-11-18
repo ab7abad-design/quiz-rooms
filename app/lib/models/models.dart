@@ -56,6 +56,7 @@ class AppConfig {
     required this.texts,
     required this.modes,
     this.versionRule,
+    this.presets = const [],
   });
 
   final int version;
@@ -63,6 +64,9 @@ class AppConfig {
   final Map<String, String> texts;
   final List<GameModeInfo> modes;
   final AppVersionRule? versionRule;
+
+  /// Room chat texts, in dashboard order.
+  final List<ChatPreset> presets;
 
   T setting<T>(String key, T fallback) {
     final v = settings[key];
@@ -328,4 +332,82 @@ class RoomSnapshot {
       players.where((p) => p.userId == userId).firstOrNull;
 
   bool allows(String option) => creatorOptions.contains(option);
+}
+
+// --- Chat --------------------------------------------------------------------
+
+/// A ready-made room chat text. [exclusive] ones need a tier with the
+/// exclusive_chat feature (gold by default).
+class ChatPreset {
+  const ChatPreset({
+    required this.id,
+    required this.text,
+    this.exclusive = false,
+  });
+
+  final String id;
+  final String text;
+  final bool exclusive;
+}
+
+class RoomChatMessage {
+  const RoomChatMessage({
+    required this.id,
+    required this.userId,
+    required this.presetId,
+    required this.createdAt,
+  });
+
+  final int id;
+  final String userId;
+  final String presetId;
+  final DateTime createdAt;
+}
+
+class PublicMessage {
+  const PublicMessage({
+    required this.id,
+    required this.userId,
+    required this.name,
+    required this.body,
+    required this.createdAt,
+    this.avatarId,
+    this.photoUrl,
+    this.badge,
+  });
+
+  final int id;
+  final String userId;
+  final String name;
+  final String body;
+  final DateTime createdAt;
+  final String? avatarId;
+  final String? photoUrl;
+
+  /// Moderator badge text, when the dashboard shows badges.
+  final String? badge;
+}
+
+/// Something that happened in the public chat.
+sealed class PublicChatEvent {
+  const PublicChatEvent();
+}
+
+class PublicMessageAdded extends PublicChatEvent {
+  const PublicMessageAdded(this.message);
+
+  final PublicMessage message;
+}
+
+class PublicMessageDeleted extends PublicChatEvent {
+  const PublicMessageDeleted(this.id);
+
+  final int id;
+}
+
+class MutedUser {
+  const MutedUser({required this.userId, required this.name});
+
+  final String userId;
+  final String name;
 }

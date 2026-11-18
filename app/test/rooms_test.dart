@@ -89,6 +89,7 @@ void main() {
     expect(find.text('نورة'), findsOneWidget);
     expect(find.text('اختر فئتك أولاً'), findsOneWidget);
 
+    await tester.scrollUntilVisible(find.text('عواصم'), 200);
     await tester.tap(find.text('عواصم'));
     await tester.pumpAndSettle();
     expect(backend.roomCalls, contains('pick [c1]'));
@@ -160,6 +161,7 @@ void main() {
   ) async {
     final backend = FakeBackend();
     await enterWaitingRoom(tester, backend);
+    await tester.scrollUntilVisible(find.text('خرائط · ذهبي فقط'), 200);
     final chip = find.widgetWithText(FilterChip, 'خرائط · ذهبي فقط');
     expect(chip, findsOneWidget);
     expect(tester.widget<FilterChip>(chip).onSelected, isNull);
@@ -169,6 +171,7 @@ void main() {
     final backend = FakeBackend()..testMode = true;
     await enterWaitingRoom(tester, backend);
     // Test mode also unlocks reserved categories.
+    await tester.scrollUntilVisible(find.text('خرائط'), 200);
     expect(find.widgetWithText(FilterChip, 'خرائط'), findsOneWidget);
     await tester.tap(find.text('ابدأ الآن (وضع التجربة)'));
     await tester.pumpAndSettle();

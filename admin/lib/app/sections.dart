@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/bank/bank_tree_screen.dart';
 import '../features/bank/questions_screen.dart';
+import '../features/chat/banned_words_screen.dart';
+import '../features/chat/chat_moderation_screen.dart';
+import '../features/chat/chat_presets_screen.dart';
 import '../features/game/lifelines_screen.dart';
 import '../features/game/modes_screen.dart';
 import '../features/game/rules_screen.dart';
@@ -41,6 +44,7 @@ class AdminSection {
 String _bank(AppLocalizations l) => l.groupBank;
 String _game(AppLocalizations l) => l.groupGame;
 String _accounts(AppLocalizations l) => l.groupAccounts;
+String _chat(AppLocalizations l) => l.groupChat;
 String _general(AppLocalizations l) => l.groupGeneral;
 String _staff(AppLocalizations l) => l.groupStaff;
 
@@ -117,6 +121,30 @@ final List<AdminSection> allSections = [
     label: (l) => l.sectionGrants,
     group: _accounts,
     builder: (_) => const GrantsScreen(),
+  ),
+  AdminSection(
+    id: 'chat_moderation',
+    permissions: ['chat.moderate'],
+    icon: Icons.shield,
+    label: (l) => l.sectionChatModeration,
+    group: _chat,
+    builder: (_) => const ChatModerationScreen(),
+  ),
+  AdminSection(
+    id: 'chat_presets',
+    permissions: ['chat.config'],
+    icon: Icons.chat,
+    label: (l) => l.sectionChatPresets,
+    group: _chat,
+    builder: (_) => const ChatPresetsScreen(),
+  ),
+  AdminSection(
+    id: 'banned_words',
+    permissions: ['chat.config'],
+    icon: Icons.block,
+    label: (l) => l.sectionBannedWords,
+    group: _chat,
+    builder: (_) => const BannedWordsScreen(),
   ),
   AdminSection(
     id: 'settings',

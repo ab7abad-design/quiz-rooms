@@ -130,6 +130,32 @@ abstract class Backend {
 
   /// Keeps this player present while in the room.
   Future<void> touchRoom(String roomId);
+
+  // --- Chat ----------------------------------------------------------------
+
+  Future<void> sendRoomChat(String roomId, String presetId);
+
+  Future<List<RoomChatMessage>> roomChatHistory(String roomId);
+
+  /// New room chat messages (shares the room's realtime channel).
+  Stream<RoomChatMessage> roomChat(String roomId);
+
+  Future<List<PublicMessage>> publicChatHistory();
+
+  /// New and deleted public messages while listened to.
+  Stream<PublicChatEvent> publicChat();
+
+  Future<void> closePublicChat();
+
+  Future<void> sendPublicChat(String text);
+
+  Future<void> reportMessage(int messageId, {String? reason});
+
+  Future<List<MutedUser>> mutedUsers();
+
+  Future<void> mute(String userId);
+
+  Future<void> unmute(String userId);
 }
 
 enum SignInOutcome {

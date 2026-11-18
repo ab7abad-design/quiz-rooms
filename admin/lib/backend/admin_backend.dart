@@ -67,6 +67,7 @@ abstract class AdminBackend {
     String columns = '*',
     Map<String, Object?> where = const {},
     Map<String, String> contains = const {},
+    Map<String, List<Object>> inList = const {},
     List<OrderBy> orderBy = const [],
     int? limit,
     int offset = 0,

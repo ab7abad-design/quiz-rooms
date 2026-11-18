@@ -16,7 +16,7 @@ for file in supabase/tests/database/*.test.sql; do
   plan_line="$(grep -m1 -E '^select plan\([0-9]+\);' "$file")"
   # Drop the trailing "select * from finish(); rollback;" and capture results.
   head -n -2 "$file" \
-    | sed -E 's/^select (is|ok|isnt|throws_ok|lives_ok|results_eq|has_table)\(/insert into tap_out(line) select \1(/' \
+    | sed -E 's/^select (is|ok|isnt|matches|doesnt_match|throws_ok|lives_ok|results_eq|has_table)\(/insert into tap_out(line) select \1(/' \
     | sed -E "s/^select plan\(([0-9]+)\);/create temp table tap_out(n serial, line text); grant all on tap_out to public; grant all on sequence tap_out_n_seq to public;\n${plan_line}/" \
     > "$tmp/run.sql"
   cat >> "$tmp/run.sql" <<'EOF'

@@ -190,6 +190,11 @@ class SupabaseBackend implements Backend {
               .eq('enabled', true))
         c['mode_id'] as String,
     };
+    final presets = await _db
+        .from('chat_presets')
+        .select('id, text, exclusive')
+        .eq('enabled', true)
+        .order('sort');
     final versions = await _db
         .from('app_versions')
         .select()
@@ -214,6 +219,14 @@ class SupabaseBackend implements Backend {
             ],
             isBoard: m['delivery'] == 'board_turns',
             hasLifelines: lifelineModes.contains(m['id']),
+          ),
+      ],
+      presets: [
+        for (final p in presets)
+          ChatPreset(
+            id: p['id'] as String,
+            text: _ar(p['text']),
+            exclusive: p['exclusive'] == true,
           ),
       ],
       versionRule: v == null
@@ -516,6 +529,14 @@ class SupabaseBackend implements Backend {
     rc.channel = ch;
     ch
         .onBroadcast(event: 'changed', callback: (_) => rc.changes.add(null))
+        .onBroadcast(
+          event: 'chat',
+          callback: (payload) {
+            final p = (payload['payload'] as Map? ?? payload)
+                .cast<String, dynamic>();
+            rc.chat.add(_roomMessage(p));
+          },
+        )
         .onPresenceSync((_) {
           rc.presence.add({for (final s in ch.presenceState()) s.key});
         })
@@ -543,6 +564,7 @@ class SupabaseBackend implements Backend {
     await _db.removeChannel(rc.channel);
     await rc.changes.close();
     await rc.presence.close();
+    await rc.chat.close();
   }
 
   @override
@@ -597,6 +619,140 @@ class SupabaseBackend implements Backend {
   Future<void> touchRoom(String roomId) =>
       _guard(() => _db.rpc('touch_room', params: {'room': roomId}));
 
+  // --- Chat ----------------------------------------------------------------
+
+  RoomChatMessage _roomMessage(Map<String, dynamic> m) => RoomChatMessage(
+    id: (m['id'] as num).toInt(),
+    userId: m['user_id'] as String,
+    presetId: m['preset_id'] as String,
+    createdAt: DateTime.parse(m['created_at'] as String),
+  );
+
+  PublicMessage _publicMessage(Map<String, dynamic> m) => PublicMessage(
+    id: (m['id'] as num).toInt(),
+    userId: m['user_id'] as String,
+    name: m['name'] as String? ?? '',
+    body: m['body'] as String,
+    createdAt: DateTime.parse(m['created_at'] as String),
+    avatarId: m['avatar_id'] as String?,
+    photoUrl: m['photo'] == null
+        ? null
+        : _publicUrl('avatars', m['photo'] as String),
+    badge: (m['badge'] as Map?)?['ar'] as String?,
+  );
+
+  @override
+  Future<void> sendRoomChat(String roomId, String presetId) => _guard(
+    () => _db.rpc(
+      'send_room_message',
+      params: {'room': roomId, 'preset': presetId},
+    ),
+  );
+
+  @override
+  Future<List<RoomChatMessage>> roomChatHistory(
+    String roomId,
+  ) => _guard(() async {
+    final rows =
+        await _db.rpc('room_chat_history', params: {'room': roomId}) as List;
+    return [for (final r in rows.cast<Map<String, dynamic>>()) _roomMessage(r)];
+  });
+
+  @override
+  Stream<RoomChatMessage> roomChat(String roomId) =>
+      _channel(roomId).chat.stream;
+
+  RealtimeChannel? _publicChannel;
+  StreamController<PublicChatEvent>? _publicEvents;
+
+  @override
+  Future<List<PublicMessage>> publicChatHistory() => _guard(() async {
+    final rows = await _db.rpc('public_chat_history') as List;
+    return [
+      for (final r in rows) _publicMessage((r as Map).cast<String, dynamic>()),
+    ];
+  });
+
+  @override
+  Stream<PublicChatEvent> publicChat() {
+    final existing = _publicEvents;
+    if (existing != null) return existing.stream;
+    final events = StreamController<PublicChatEvent>.broadcast();
+    _publicEvents = events;
+    Map<String, dynamic> body(Map<String, dynamic> p) =>
+        (p['payload'] as Map? ?? p).cast<String, dynamic>();
+    _publicChannel = _db
+        .channel(
+          'public-chat',
+          opts: const RealtimeChannelConfig(private: true),
+        )
+        .onBroadcast(
+          event: 'message',
+          callback: (p) =>
+              events.add(PublicMessageAdded(_publicMessage(body(p)))),
+        )
+        .onBroadcast(
+          event: 'deleted',
+          callback: (p) =>
+              events.add(PublicMessageDeleted((body(p)['id'] as num).toInt())),
+        )
+        .subscribe();
+    return events.stream;
+  }
+
+  @override
+  Future<void> closePublicChat() async {
+    final ch = _publicChannel;
+    _publicChannel = null;
+    if (ch != null) await _db.removeChannel(ch);
+    await _publicEvents?.close();
+    _publicEvents = null;
+  }
+
+  @override
+  Future<void> sendPublicChat(String text) =>
+      _guard(() => _db.rpc('send_public_message', params: {'body': text}));
+
+  @override
+  Future<void> reportMessage(int messageId, {String? reason}) => _guard(
+    () => _db.rpc(
+      'report_message',
+      params: {'message': messageId, 'reason': reason},
+    ),
+  );
+
+  @override
+  Future<List<MutedUser>> mutedUsers() => _guard(() async {
+    final rows = await _db.from('user_mutes').select('muted_id');
+    final ids = [for (final r in rows) r['muted_id'] as String];
+    if (ids.isEmpty) return const [];
+    final names = await _db
+        .from('profiles')
+        .select('id, display_name')
+        .inFilter('id', ids);
+    final byId = {
+      for (final n in names) n['id'] as String: n['display_name'] as String?,
+    };
+    return [for (final id in ids) MutedUser(userId: id, name: byId[id] ?? '')];
+  });
+
+  @override
+  Future<void> mute(String userId) => _guard(
+    () => _db.from('user_mutes').upsert({
+      'user_id': _db.auth.currentUser!.id,
+      'muted_id': userId,
+    }, onConflict: 'user_id,muted_id'),
+  );
+
+  @override
+  Future<void> unmute(String userId) => _guard(
+    () => _db
+        .from('user_mutes')
+        .delete()
+        .eq('user_id', _db.auth.currentUser!.id)
+        .eq('muted_id', userId),
+  );
+
   // --- Helpers -------------------------------------------------------------
 
   String _publicUrl(String bucket, String path) =>
@@ -625,4 +781,5 @@ class _RoomChannel {
   late final RealtimeChannel channel;
   final changes = StreamController<void>.broadcast();
   final presence = StreamController<Set<String>>.broadcast();
+  final chat = StreamController<RoomChatMessage>.broadcast();
 }
