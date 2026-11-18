@@ -6,6 +6,7 @@ import '../features/game/lifelines_screen.dart';
 import '../features/game/modes_screen.dart';
 import '../features/game/rules_screen.dart';
 import '../features/game/transitions_screen.dart';
+import '../features/settings/avatars_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/staff/audit_screen.dart';
 import '../features/staff/members_screen.dart';
@@ -124,6 +125,14 @@ final List<AdminSection> allSections = [
     label: (l) => l.sectionSettings,
     group: _general,
     builder: (_) => const SettingsScreen(),
+  ),
+  AdminSection(
+    id: 'avatars',
+    permissions: ['settings.manage'],
+    icon: Icons.face,
+    label: (l) => l.sectionAvatars,
+    group: _general,
+    builder: (_) => const AvatarsScreen(),
   ),
   AdminSection(
     id: 'texts',

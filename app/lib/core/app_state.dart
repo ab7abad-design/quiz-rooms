@@ -1,0 +1,113 @@
+import 'package:flutter/widgets.dart';
+
+import '../backend/backend.dart';
+import '../models/models.dart';
+import 'texts.dart';
+import 'versions.dart';
+
+enum AppStatus { starting, ready, updateRequired, failed }
+
+/// What the whole app shares: connection, config, texts, the player.
+class AppState extends ChangeNotifier {
+  AppState({
+    required this.backend,
+    required this.texts,
+    required this.appVersion,
+    required this.platform,
+    this.locale = 'ar',
+  });
+
+  final Backend backend;
+  final String appVersion;
+  final String platform;
+  final String locale;
+
+  AppStatus status = AppStatus.starting;
+  Object? error;
+  AppConfig? config;
+  AccountInfo? account;
+  AppTexts texts;
+
+  String t(String key, [Map<String, Object?> params = const {}]) =>
+      texts.t(key, params);
+
+  /// Connect, make sure there is a player (a guest if needed), load the
+  /// dashboard config and the account, and check for a forced update.
+  Future<void> start() async {
+    status = AppStatus.starting;
+    error = null;
+    notifyListeners();
+    try {
+      if (backend.session == null) await backend.signInAsGuest();
+      final cfg = await backend.loadConfig(locale: locale, platform: platform);
+      config = cfg;
+      texts = texts.withServer(cfg.texts);
+      final rule = cfg.versionRule;
+      if (rule != null && compareVersions(appVersion, rule.minVersion) < 0) {
+        status = AppStatus.updateRequired;
+        notifyListeners();
+        return;
+      }
+      account = await backend.myAccount();
+      status = AppStatus.ready;
+      backend.touchLastSeen().ignore();
+    } catch (e) {
+      error = e;
+      status = AppStatus.failed;
+    }
+    notifyListeners();
+  }
+
+  /// Start-up failed before [start] could run (e.g. the server is unreachable).
+  void fail(Object e) {
+    error = e;
+    status = AppStatus.failed;
+    notifyListeners();
+  }
+
+  Future<void> refreshAccount() async {
+    account = await backend.myAccount();
+    notifyListeners();
+  }
+
+  /// Reloads config only when the dashboard changed something.
+  Future<void> refreshConfigIfChanged() async {
+    final current = config;
+    if (current == null) return;
+    if (await backend.configVersion() == current.version) return;
+    final cfg = await backend.loadConfig(locale: locale, platform: platform);
+    config = cfg;
+    texts = texts.withServer(cfg.texts);
+    notifyListeners();
+  }
+
+  Future<SignInOutcome> signInWithGoogle() async {
+    final outcome = await backend.signInWithGoogle();
+    if (outcome != SignInOutcome.cancelled) {
+      account = await backend.myAccount();
+      notifyListeners();
+    }
+    return outcome;
+  }
+
+  Future<void> signOut() async {
+    await backend.signOut();
+    account = null;
+    await start();
+  }
+}
+
+/// Makes [AppState] available to every screen.
+class AppScope extends InheritedNotifier<AppState> {
+  const AppScope({super.key, required AppState state, required super.child})
+    : super(notifier: state);
+
+  static AppState of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppScope>()!.notifier!;
+}
+
+extension AppStateX on BuildContext {
+  AppState get app => AppScope.of(this);
+  String t(String key, [Map<String, Object?> params = const {}]) =>
+      AppScope.of(this).t(key, params);
+}

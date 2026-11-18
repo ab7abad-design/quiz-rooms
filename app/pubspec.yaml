@@ -37,6 +37,12 @@ dependencies:
   cupertino_icons: ^1.0.8
   supabase_flutter: ^2.18.3
   http: ^1.6.0
+  image_picker: ^1.2.4
+  package_info_plus: ^10.2.2
+  intl: ^0.20.3
+  brand:
+    path: ../packages/brand
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:
@@ -59,6 +65,10 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Default texts (the dashboard's ui_texts override them).
+  assets:
+    - assets/texts/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

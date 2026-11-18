@@ -53,6 +53,10 @@ abstract class AdminBackend {
   /// Emails a one-time sign-in link that returns to [redirectTo].
   Future<void> sendSignInLink(String email, Uri redirectTo);
 
+  /// Leaves the page for Google's sign-in and comes back to [redirectTo]
+  /// signed in (the session then arrives through [userChanges]).
+  Future<void> signInWithGoogle(Uri redirectTo);
+
   Future<void> signOut();
 
   /// Rows of [table] whose columns equal every value in [where]

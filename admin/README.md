@@ -16,4 +16,8 @@ flutter run -d chrome --web-port 3000 --dart-define-from-file=config/dev.json
 flutter test
 ```
 
-المنفذ 3000 مهم: رابط الدخول المرسل بالبريد يعود إلى `http://localhost:3000`.
+المنفذ 3000 مهم: الدخول (رابط البريد أو Google) يعود إلى `http://localhost:3000`، وهو `site_url` في Supabase.
+
+## عند رفع اللوحة على الإنترنت
+
+أضف عنوانها الجديد إلى `additional_redirect_urls` في `supabase/config.toml` ثم `supabase config push`، وإلا يرفض Supabase العودة إليه بعد الدخول.

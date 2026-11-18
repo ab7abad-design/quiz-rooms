@@ -44,6 +44,16 @@ class SupabaseAdminBackend implements AdminBackend {
   );
 
   @override
+  Future<void> signInWithGoogle(Uri redirectTo) => _guard(
+    () => _db.auth.signInWithOAuth(
+      OAuthProvider.google,
+      redirectTo: redirectTo.toString(),
+      // Same tab: the dashboard reloads signed in.
+      authScreenLaunchMode: LaunchMode.platformDefault,
+    ),
+  );
+
+  @override
   Future<void> signOut() => _guard(() => _db.auth.signOut());
 
   @override

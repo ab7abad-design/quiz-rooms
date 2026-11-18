@@ -358,6 +358,18 @@ abstract class AppLocalizations {
   /// **'أرسل رابط الدخول'**
   String get loginSendLink;
 
+  /// No description provided for @loginWithGoogle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدخول بـ Google'**
+  String get loginWithGoogle;
+
+  /// No description provided for @loginOr.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو'**
+  String get loginOr;
+
   /// No description provided for @loginLinkSent.
   ///
   /// In ar, this message translates to:
@@ -2055,6 +2067,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مرفوض: لا يشبه أي جواب.'**
   String get tryAnswerNoMatch;
+
+  /// No description provided for @sectionAvatars.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصور الجاهزة'**
+  String get sectionAvatars;
+
+  /// No description provided for @avatarsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور يختار منها اللاعبون في «حسابي»، ومنهم الزوار. الموقوفة لا تظهر لهم.'**
+  String get avatarsSubtitle;
+
+  /// No description provided for @avatarsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد صور بعد'**
+  String get avatarsEmpty;
+
+  /// No description provided for @avatarAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة صورة'**
+  String get avatarAdd;
+
+  /// No description provided for @avatarDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الصورة؟'**
+  String get avatarDeleteTitle;
+
+  /// No description provided for @avatarDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'من يستخدم هذه الصورة سيظهر بدون صورة حتى يختار غيرها.'**
+  String get avatarDeleteBody;
 }
 
 class _AppLocalizationsDelegate

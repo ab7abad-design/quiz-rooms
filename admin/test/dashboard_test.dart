@@ -71,6 +71,17 @@ void main() {
     expect(find.textContaining('owner@test.local'), findsOneWidget);
   });
 
+  testWidgets('signed out: Google sign-in returns to this page', (
+    tester,
+  ) async {
+    final backend = FakeBackend();
+    await pumpApp(tester, backend);
+    await tester.tap(find.text('الدخول بـ Google'));
+    await tester.pumpAndSettle();
+    expect(backend.googleRedirects, hasLength(1));
+    expect(backend.googleRedirects.single.hasQuery, isFalse);
+  });
+
   testWidgets('an account without permissions sees the no-access page', (
     tester,
   ) async {

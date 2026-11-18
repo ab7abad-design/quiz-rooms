@@ -148,6 +148,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loginSendLink => 'أرسل رابط الدخول';
 
   @override
+  String get loginWithGoogle => 'الدخول بـ Google';
+
+  @override
+  String get loginOr => 'أو';
+
+  @override
   String loginLinkSent(String email) {
     return 'أرسلنا رابط الدخول إلى $email. افتحه في هذا المتصفح.';
   }
@@ -1102,4 +1108,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tryAnswerNoMatch => 'مرفوض: لا يشبه أي جواب.';
+
+  @override
+  String get sectionAvatars => 'الصور الجاهزة';
+
+  @override
+  String get avatarsSubtitle =>
+      'صور يختار منها اللاعبون في «حسابي»، ومنهم الزوار. الموقوفة لا تظهر لهم.';
+
+  @override
+  String get avatarsEmpty => 'لا توجد صور بعد';
+
+  @override
+  String get avatarAdd => 'إضافة صورة';
+
+  @override
+  String get avatarDeleteTitle => 'حذف الصورة؟';
+
+  @override
+  String get avatarDeleteBody =>
+      'من يستخدم هذه الصورة سيظهر بدون صورة حتى يختار غيرها.';
 }

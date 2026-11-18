@@ -1,5 +1,6 @@
 {
   "BACKEND_PROVIDER": "supabase",
   "BACKEND_URL": "https://YOUR-PROJECT-REF.supabase.co",
-  "BACKEND_PUBLIC_KEY": "sb_publishable_..."
+  "BACKEND_PUBLIC_KEY": "sb_publishable_...",
+  "GOOGLE_WEB_CLIENT_ID": "YOUR-WEB-CLIENT-ID.apps.googleusercontent.com"
 }

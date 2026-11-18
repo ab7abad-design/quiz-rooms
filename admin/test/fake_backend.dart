@@ -43,6 +43,13 @@ class FakeBackend implements AdminBackend {
     sentLinks.add((email, redirectTo));
   }
 
+  final List<Uri> googleRedirects = [];
+
+  @override
+  Future<void> signInWithGoogle(Uri redirectTo) async {
+    googleRedirects.add(redirectTo);
+  }
+
   @override
   Future<void> signOut() async {
     user = null;

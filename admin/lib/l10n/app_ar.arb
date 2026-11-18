@@ -48,6 +48,8 @@
   "invalidEmail": "اكتب بريداً صحيحاً",
   "loginHint": "اكتب بريدك، وسنرسل لك رابط دخول.",
   "loginSendLink": "أرسل رابط الدخول",
+  "loginWithGoogle": "الدخول بـ Google",
+  "loginOr": "أو",
   "loginLinkSent": "أرسلنا رابط الدخول إلى {email}. افتحه في هذا المتصفح.",
   "@loginLinkSent": {"placeholders": {"email": {"type": "String"}}},
   "loginUseAnotherEmail": "استخدم بريداً آخر",
@@ -383,5 +385,12 @@
   "@tryAnswerAccepted": {"placeholders": {"answer": {"type": "String"}, "distance": {"type": "int"}}},
   "tryAnswerRejected": "مرفوض: أقرب جواب «{answer}» بعدد أخطاء {distance}، والمسموح {allowed}.",
   "@tryAnswerRejected": {"placeholders": {"answer": {"type": "String"}, "distance": {"type": "int"}, "allowed": {"type": "int"}}},
-  "tryAnswerNoMatch": "مرفوض: لا يشبه أي جواب."
+  "tryAnswerNoMatch": "مرفوض: لا يشبه أي جواب.",
+
+  "sectionAvatars": "الصور الجاهزة",
+  "avatarsSubtitle": "صور يختار منها اللاعبون في «حسابي»، ومنهم الزوار. الموقوفة لا تظهر لهم.",
+  "avatarsEmpty": "لا توجد صور بعد",
+  "avatarAdd": "إضافة صورة",
+  "avatarDeleteTitle": "حذف الصورة؟",
+  "avatarDeleteBody": "من يستخدم هذه الصورة سيظهر بدون صورة حتى يختار غيرها."
 }

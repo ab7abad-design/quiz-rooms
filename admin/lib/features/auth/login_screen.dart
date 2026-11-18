@@ -28,6 +28,27 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  /// This page's address without query or fragment: sign-in returns here.
+  static Uri get _here {
+    final b = Uri.base;
+    return Uri(scheme: b.scheme, host: b.host, port: b.port, path: b.path);
+  }
+
+  Future<void> _google() async {
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+    try {
+      // The page leaves for Google and comes back signed in.
+      await widget.backend.signInWithGoogle(_here);
+    } catch (e) {
+      if (mounted) setState(() => _error = errorMessage(context, e));
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
   Future<void> _send() async {
     final email = _email.text.trim();
     if (!_emailPattern.hasMatch(email)) {
@@ -38,15 +59,8 @@ class _LoginScreenState extends State<LoginScreen> {
       _sending = true;
       _error = null;
     });
-    final here = Uri.base;
-    final back = Uri(
-      scheme: here.scheme,
-      host: here.host,
-      port: here.port,
-      path: here.path,
-    );
     try {
-      await widget.backend.sendSignInLink(email, back);
+      await widget.backend.sendSignInLink(email, _here);
       if (mounted) setState(() => _sentTo = email);
     } catch (e) {
       if (mounted) setState(() => _error = errorMessage(context, e));
@@ -102,6 +116,28 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Text(l10n.loginUseAnotherEmail),
                       ),
                     ] else ...[
+                      FilledButton.icon(
+                        onPressed: _sending ? null : _google,
+                        icon: const Icon(Icons.login),
+                        label: Text(l10n.loginWithGoogle),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      Row(
+                        children: [
+                          const Expanded(child: Divider()),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                            ),
+                            child: Text(
+                              l10n.loginOr,
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ),
+                          const Expanded(child: Divider()),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
                       Text(l10n.loginHint, style: theme.textTheme.bodyMedium),
                       const SizedBox(height: AppSpacing.lg),
                       Directionality(
