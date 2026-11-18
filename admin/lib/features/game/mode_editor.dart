@@ -169,8 +169,15 @@ class _BasicsCardState extends State<_BasicsCard> {
     for (final o in (widget.mode['creator_options'] as List? ?? const []))
       o as String,
   };
-  late Map<String, dynamic>? _params =
+
+  /// Top-ten numbers per mode are edited in «القوانين والنقاط».
+  late final Map<String, dynamic> _allParams =
       (widget.mode['params'] as Map?)?.cast<String, dynamic>() ?? {};
+  late final Map<String, dynamic> _shownParams = {
+    for (final e in _allParams.entries)
+      if (!e.key.startsWith('top_ten_')) e.key: e.value,
+  };
+  late Map<String, dynamic>? _params = _shownParams;
 
   @override
   void dispose() {
@@ -204,7 +211,11 @@ class _BasicsCardState extends State<_BasicsCard> {
             for (final k in creatorOptionKeys)
               if (_options.contains(k)) k,
           ],
-          'params': _params,
+          'params': {
+            for (final e in _allParams.entries)
+              if (e.key.startsWith('top_ten_')) e.key: e.value,
+            ..._params!,
+          },
         },
       ),
     );
@@ -329,11 +340,7 @@ class _BasicsCardState extends State<_BasicsCard> {
           const SizedBox(height: AppSpacing.lg),
           Text(l10n.modeParams, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: AppSpacing.sm),
-          ParamsEditor(
-            params:
-                (widget.mode['params'] as Map?)?.cast<String, dynamic>() ?? {},
-            onChanged: (p) => _params = p,
-          ),
+          ParamsEditor(params: _shownParams, onChanged: (p) => _params = p),
           const SizedBox(height: AppSpacing.md),
           Align(
             alignment: AlignmentDirectional.centerEnd,

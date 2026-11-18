@@ -350,15 +350,12 @@ class QuestionPhase extends StatelessWidget {
     final answered = s.players.where((p) => p.answered).length;
     final line = outcomeLine(context, ctx.outcome);
     final hint = me.hint;
+    final reading = q.opensAt != null && now.isBefore(q.opensAt!);
 
-    return ListView(
-      padding: _pad,
+    final answerArea = Column(
+      key: const ValueKey('answer'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(q.prompt, style: theme.textTheme.headlineSmall),
-        if (q.media != null && !q.memory) ...[
-          const SizedBox(height: AppSpacing.md),
-          QuestionMediaView(media: q.media!, url: ctx.mediaUrl),
-        ],
         if (hint != null) ...[
           const SizedBox(height: AppSpacing.md),
           FeedbackLine(kind: 'info', text: hintText(context, hint)),
@@ -390,6 +387,31 @@ class QuestionPhase extends StatelessWidget {
             }),
           ),
         ],
+      ],
+    );
+
+    return ListView(
+      padding: _pad,
+      children: [
+        Text(q.prompt, style: theme.textTheme.headlineSmall),
+        if (q.media != null && !q.memory) ...[
+          const SizedBox(height: AppSpacing.md),
+          QuestionMediaView(media: q.media!, url: ctx.mediaUrl),
+        ],
+        AnimatedSize(
+          duration: _anim(context, 350),
+          curve: Curves.easeOutCubic,
+          alignment: AlignmentDirectional.topCenter,
+          child: AnimatedSwitcher(
+            duration: _anim(context, 350),
+            child: reading
+                ? const SizedBox(
+                    key: ValueKey('reading'),
+                    width: double.infinity,
+                  )
+                : answerArea,
+          ),
+        ),
         _gap,
         PlayersStrip(ctx: ctx),
       ],
@@ -472,7 +494,7 @@ class RevealPhase extends StatelessWidget {
     final format = s.rule?.formatKey ?? '';
     if (r == null) return const Center(child: CircularProgressIndicator());
     final mine = s.me?.points ?? 0;
-    final rankPoints = s.rule?.rankPoints ?? const <int>[];
+    final rankPoints = s.rule?.rankPointsFor(teams: s.teams) ?? const <int>[];
     final correctAnswers = [
       for (final a in r.answers)
         if (a.correct) a,

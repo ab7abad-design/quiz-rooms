@@ -1285,4 +1285,41 @@ class AppLocalizationsAr extends AppLocalizations {
   String modRestrictTitle(String name) {
     return 'تقييد $name';
   }
+
+  @override
+  String get tabTopTenByMode => 'توب تن حسب طريقة اللعب';
+
+  @override
+  String get topTenByModeSubtitle =>
+      'الأسئلة بنك واحد، لكن كل نمط فيه توب تن له محاولاته ونقاطه. يُحسب السؤال بأرقام النمط الذي ظهر فيه.';
+
+  @override
+  String get ttSolo => 'فردي';
+
+  @override
+  String get ttTeams => 'فرق (السؤال يمر على الفرق بالدور)';
+
+  @override
+  String get ttAttempts => 'المحاولات لكل لاعب';
+
+  @override
+  String get ttRankPoints => 'نقاط الترتيب من #1 إلى #10';
+
+  @override
+  String get ttLock => 'كل إجابة لأول من يجدها';
+
+  @override
+  String get ttLiveReveal => 'الكشف المباشر: تظهر الإجابة للجميع فوراً';
+
+  @override
+  String get ttTeamAttempts => 'محاولات الفريق حسب عدد الفرق (فريقان، 3، 4 …)';
+
+  @override
+  String get ttTeamRankPoints => 'نقاط الترتيب للفرق من #1 إلى #10';
+
+  @override
+  String get ttTeamDuplicate => 'تكرار إجابة وجدها الزميل يضيّع محاولة';
+
+  @override
+  String get ttReadMs => 'وقت قراءة السؤال قبل الإجابة (ملّي ثانية، 0 = بدون)';
 }

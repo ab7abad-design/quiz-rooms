@@ -212,7 +212,7 @@
   "game.question.correct_answer": "صحيح! {answer}",
   "game.question.wrong": "خطأ",
   "game.question.retry": "خطأ، لكن عندك محاولة ثانية",
-  "game.question.repeat": "ذكرت هذه الإجابة من قبل",
+  "game.question.repeat": "هذه الإجابة محسوبة من قبل",
   "game.question.locked": "سبقك إليها لاعب آخر، ولم تخسر محاولة",
   "game.question.locked_by": "{text} ({name})",
   "game.question.saved": "تم حفظ جوابك",
@@ -260,5 +260,11 @@
   "room.error.lifeline_unavailable": "هذه الوسيلة غير متاحة الآن",
   "room.error.bad_target": "اختر لاعباً منافساً",
   "room.error.no_other_question": "لا يوجد سؤال بديل",
-  "game.format.top_ten.how_one": "اكتب إجابة واحدة من أشهر الإجابات، والأندر نقاطه أعلى"
+  "game.format.top_ten.how_one": "اكتب إجابة واحدة من أشهر الإجابات، والأندر نقاطه أعلى",
+  "game.turn.yours": "دور فريقك! أجيبوا",
+  "game.turn.other": "دور الفريق {n}، تابع إجاباتهم",
+  "game.turn.attempts_left": "محاولات الفريق المتبقية: {n}",
+  "game.question.taken": "مأخوذة ({name})",
+  "room.error.not_your_turn": "ليس دور فريقك",
+  "room.error.no_attempts": "انتهت محاولات فريقك"
 }

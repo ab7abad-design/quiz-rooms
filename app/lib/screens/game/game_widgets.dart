@@ -92,6 +92,10 @@ class GameHeader extends StatelessWidget {
     final showRound = s.round > 0 && s.phase != GamePhase.finished;
     // The question shows this player's own deadline (extra time included).
     final (start, end) = switch (s.phase) {
+      GamePhase.question
+          when s.question?.opensAt != null &&
+              ctx.now().isBefore(s.question!.opensAt!) =>
+        (null, null),
       GamePhase.question => (s.question?.opensAt, s.question?.deadline),
       GamePhase.bluffPick => (s.phaseStartedAt, s.question?.pickDeadline),
       GamePhase.finished => (null, null),

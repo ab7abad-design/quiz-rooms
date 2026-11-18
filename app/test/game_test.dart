@@ -77,6 +77,58 @@ void main() {
     expect(find.text('المحاولات المتبقية: 2'), findsOneWidget);
   });
 
+  testWidgets('top ten teams: the other team waits; shared attempts shown', (
+    tester,
+  ) async {
+    final game = gameJson('question', {
+      'teams': true,
+      'rule': rule('top_ten'),
+      'question': question('أشهر الفواكه', answerCount: 10),
+      'me': {'attempts': 0},
+      'turn': {
+        'team': 2,
+        'index': 1,
+        'count': 2,
+        'attempts': 5,
+        'attempts_left': 3,
+      },
+      'locked': [
+        {'position': 4, 'user_id': 'p2', 'name': 'نورة', 'team': 2},
+      ],
+      'players': [
+        {'user_id': 'g1', 'name': 'سعد', 'team': 1},
+        {'user_id': 'p2', 'name': 'نورة', 'team': 2},
+      ],
+    });
+    await startGame(tester, game);
+    expect(find.text('دور الفريق 2، تابع إجاباتهم'), findsOneWidget);
+    expect(find.text('محاولات الفريق المتبقية: 3'), findsOneWidget);
+    expect(find.text('مأخوذة (نورة)'), findsOneWidget);
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.enabled, isFalse);
+  });
+
+  testWidgets('reading time: the question alone, no timer, no answer box', (
+    tester,
+  ) async {
+    final q = question('أشهر الفواكه', answerCount: 10);
+    q['opens_at'] = DateTime.now()
+        .toUtc()
+        .add(const Duration(minutes: 1))
+        .toIso8601String();
+    await startGame(
+      tester,
+      gameJson('question', {
+        'rule': rule('top_ten'),
+        'question': q,
+        'me': {'attempts': 0},
+      }),
+    );
+    expect(find.text('أشهر الفواكه'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+  });
+
   testWidgets('order: drag list, confirm sends the order once', (tester) async {
     final backend = await startGame(
       tester,

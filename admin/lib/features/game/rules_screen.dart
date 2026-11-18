@@ -5,6 +5,7 @@ import '../../app/admin_scope.dart';
 import '../../backend/admin_backend.dart';
 import '../../ui/common.dart';
 import 'catalog_card.dart';
+import 'top_ten_by_mode.dart';
 
 /// Question formats, scoring types, add-ons and which go together.
 class RulesScreen extends StatelessWidget {
@@ -14,7 +15,7 @@ class RulesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return DefaultTabController(
-      length: 4,
+      length: 5,
       child: Column(
         children: [
           TabBar(
@@ -24,6 +25,7 @@ class RulesScreen extends StatelessWidget {
               Tab(text: l10n.kindScoring),
               Tab(text: l10n.kindAddons),
               Tab(text: l10n.compatibility),
+              Tab(text: l10n.tabTopTenByMode),
             ],
           ),
           Expanded(
@@ -43,6 +45,7 @@ class RulesScreen extends StatelessWidget {
                   numberFields: {'draw_chance': l10n.drawChance},
                 ),
                 const _CompatibilityMatrix(),
+                const TopTenByMode(),
               ],
             ),
           ),

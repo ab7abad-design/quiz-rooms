@@ -2385,6 +2385,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تقييد {name}'**
   String modRestrictTitle(String name);
+
+  /// No description provided for @tabTopTenByMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'توب تن حسب طريقة اللعب'**
+  String get tabTopTenByMode;
+
+  /// No description provided for @topTenByModeSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسئلة بنك واحد، لكن كل نمط فيه توب تن له محاولاته ونقاطه. يُحسب السؤال بأرقام النمط الذي ظهر فيه.'**
+  String get topTenByModeSubtitle;
+
+  /// No description provided for @ttSolo.
+  ///
+  /// In ar, this message translates to:
+  /// **'فردي'**
+  String get ttSolo;
+
+  /// No description provided for @ttTeams.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرق (السؤال يمر على الفرق بالدور)'**
+  String get ttTeams;
+
+  /// No description provided for @ttAttempts.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحاولات لكل لاعب'**
+  String get ttAttempts;
+
+  /// No description provided for @ttRankPoints.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاط الترتيب من #1 إلى #10'**
+  String get ttRankPoints;
+
+  /// No description provided for @ttLock.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل إجابة لأول من يجدها'**
+  String get ttLock;
+
+  /// No description provided for @ttLiveReveal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكشف المباشر: تظهر الإجابة للجميع فوراً'**
+  String get ttLiveReveal;
+
+  /// No description provided for @ttTeamAttempts.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاولات الفريق حسب عدد الفرق (فريقان، 3، 4 …)'**
+  String get ttTeamAttempts;
+
+  /// No description provided for @ttTeamRankPoints.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاط الترتيب للفرق من #1 إلى #10'**
+  String get ttTeamRankPoints;
+
+  /// No description provided for @ttTeamDuplicate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكرار إجابة وجدها الزميل يضيّع محاولة'**
+  String get ttTeamDuplicate;
+
+  /// No description provided for @ttReadMs.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت قراءة السؤال قبل الإجابة (ملّي ثانية، 0 = بدون)'**
+  String get ttReadMs;
 }
 
 class _AppLocalizationsDelegate

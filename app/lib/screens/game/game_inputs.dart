@@ -162,7 +162,8 @@ class TypedInput extends StatelessWidget {
   }
 }
 
-/// Top ten: the ten slots (mine, locked by others, still hidden) and the box.
+/// Top ten: the ten slots (mine, taken by others with name and points,
+/// still hidden), whose turn it is in team play, and the answer box.
 class TopTenInput extends StatelessWidget {
   const TopTenInput({super.key, required this.ctx});
 
@@ -174,28 +175,49 @@ class TopTenInput extends StatelessWidget {
     final q = s.question!;
     final me = s.me ?? const GameMe();
     final theme = Theme.of(context);
+    final turn = s.turn;
+    final myTeam = s.player(ctx.myId)?.team;
+    final myTurn = turn == null || turn.team == myTeam;
+    final left = turn != null
+        ? turn.attemptsLeft
+        : (s.rule?.topTenAttempts ?? 3) - me.attempts;
+    final points = s.rule?.rankPointsFor(teams: s.teams) ?? const <int>[];
     final mine = {for (final f in me.found) f.position: f};
     final locked = {for (final f in s.locked) f.position: f};
-    final left = (s.rule?.topTenAttempts ?? 3) - me.attempts;
     final count = q.answerCount == 0 ? 10 : q.answerCount;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (turn != null) ...[
+          FeedbackLine(
+            kind: myTurn ? 'good' : 'info',
+            text: myTurn
+                ? context.t('game.turn.yours')
+                : context.t('game.turn.other', {'n': turn.team}),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         AnswerField(
-          enabled: !me.finished,
+          enabled: !me.finished && myTurn && left > 0,
           label: context.t('game.question.answer_hint'),
           onSend: (t) async => ctx.onAnswer(TextAnswer(t)),
         ),
         const SizedBox(height: AppSpacing.sm),
         Text(
-          context.t('game.question.attempts_left', {'n': left < 0 ? 0 : left}),
+          context.t(
+            turn != null
+                ? 'game.turn.attempts_left'
+                : 'game.question.attempts_left',
+            {'n': left < 0 ? 0 : left},
+          ),
           style: theme.textTheme.labelLarge,
         ),
         const SizedBox(height: AppSpacing.sm),
         for (var p = 1; p <= count; p++)
           _Slot(
             position: p,
+            points: p <= points.length ? points[p - 1] : null,
             mine: mine[p],
             locked: mine[p] == null ? locked[p] : null,
           ),
@@ -205,9 +227,10 @@ class TopTenInput extends StatelessWidget {
 }
 
 class _Slot extends StatelessWidget {
-  const _Slot({required this.position, this.mine, this.locked});
+  const _Slot({required this.position, this.points, this.mine, this.locked});
 
   final int position;
+  final int? points;
   final FoundAnswer? mine;
   final FoundAnswer? locked;
 
@@ -221,6 +244,18 @@ class _Slot extends StatelessWidget {
         : locked != null
         ? scheme.outline
         : scheme.surfaceContainerHighest;
+    final text = switch ((mine, locked)) {
+      (final FoundAnswer m, _) => m.text ?? '',
+      (_, final FoundAnswer l) when l.text == null => context.t(
+        'game.question.taken',
+        {'name': l.name ?? ''},
+      ),
+      (_, final FoundAnswer l) => context.t('game.question.locked_by', {
+        'text': l.text,
+        'name': l.name ?? '',
+      }),
+      _ => '',
+    };
     return AnimatedContainer(
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
@@ -240,19 +275,15 @@ class _Slot extends StatelessWidget {
             width: AppSpacing.xl,
             child: Text('$position', style: theme.textTheme.titleSmall),
           ),
-          Expanded(
-            child: Text(
-              shown == null
-                  ? ''
-                  : locked != null
-                  ? context.t('game.question.locked_by', {
-                      'text': shown.text,
-                      'name': locked!.name ?? '',
-                    })
-                  : shown.text,
-              style: theme.textTheme.bodyLarge,
+          Expanded(child: Text(text, style: theme.textTheme.bodyLarge)),
+          if (shown != null && points != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
+              child: Text(
+                context.t('game.points_short', {'n': points}),
+                style: theme.textTheme.titleSmall,
+              ),
             ),
-          ),
           if (mine != null) const Icon(Icons.check, color: BrandColors.success),
           if (locked != null) Icon(Icons.lock, color: scheme.outline),
         ],

@@ -445,5 +445,18 @@
   "modLift": "رفع",
   "modReason": "السبب (اختياري)",
   "modRestrictTitle": "تقييد {name}",
-  "@modRestrictTitle": {"placeholders": {"name": {"type": "String"}}}
+  "@modRestrictTitle": {"placeholders": {"name": {"type": "String"}}},
+
+  "tabTopTenByMode": "توب تن حسب طريقة اللعب",
+  "topTenByModeSubtitle": "الأسئلة بنك واحد، لكن كل نمط فيه توب تن له محاولاته ونقاطه. يُحسب السؤال بأرقام النمط الذي ظهر فيه.",
+  "ttSolo": "فردي",
+  "ttTeams": "فرق (السؤال يمر على الفرق بالدور)",
+  "ttAttempts": "المحاولات لكل لاعب",
+  "ttRankPoints": "نقاط الترتيب من #1 إلى #10",
+  "ttLock": "كل إجابة لأول من يجدها",
+  "ttLiveReveal": "الكشف المباشر: تظهر الإجابة للجميع فوراً",
+  "ttTeamAttempts": "محاولات الفريق حسب عدد الفرق (فريقان، 3، 4 …)",
+  "ttTeamRankPoints": "نقاط الترتيب للفرق من #1 إلى #10",
+  "ttTeamDuplicate": "تكرار إجابة وجدها الزميل يضيّع محاولة",
+  "ttReadMs": "وقت قراءة السؤال قبل الإجابة (ملّي ثانية، 0 = بدون)"
 }

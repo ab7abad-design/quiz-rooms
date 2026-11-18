@@ -178,9 +178,14 @@ class GameRule {
 
   int get topTenAttempts => (formatParams['attempts'] as num? ?? 3).toInt();
 
-  /// Points of each top-ten rank in this mode (#1 first).
-  List<int> get rankPoints => [
-    for (final p in (formatParams['rank_points'] as List? ?? const []))
+  /// Points of each top-ten rank in this mode (#1 first); team play may
+  /// have its own list.
+  List<int> rankPointsFor({bool teams = false}) => [
+    for (final p
+        in ((teams ? formatParams['team_rank_points'] : null) ??
+                    formatParams['rank_points'])
+                as List? ??
+            const [])
       (p as num).toInt(),
   ];
 }
@@ -272,13 +277,41 @@ class GameQuestion {
 }
 
 class FoundAnswer {
-  const FoundAnswer({required this.position, required this.text, this.name});
+  const FoundAnswer({required this.position, this.text, this.name, this.team});
 
   final int position;
-  final String text;
 
-  /// Who locked it (top ten with «أول إجابة صحيحة»).
+  /// Null while the live reveal is off: the slot only shows as taken.
+  final String? text;
+
+  /// Who locked it, and their team in team mode.
   final String? name;
+  final int? team;
+}
+
+/// Top ten by teams: whose turn it is and the team's shared attempts.
+class GameTurn {
+  const GameTurn({
+    required this.team,
+    required this.index,
+    required this.count,
+    required this.attempts,
+    required this.attemptsLeft,
+  });
+
+  factory GameTurn.fromJson(Map<String, dynamic> j) => GameTurn(
+    team: (j['team'] as num).toInt(),
+    index: (j['index'] as num? ?? 1).toInt(),
+    count: (j['count'] as num? ?? 1).toInt(),
+    attempts: (j['attempts'] as num? ?? 0).toInt(),
+    attemptsLeft: (j['attempts_left'] as num? ?? 0).toInt(),
+  );
+
+  final int team;
+  final int index;
+  final int count;
+  final int attempts;
+  final int attemptsLeft;
 }
 
 /// What this player did in the current question.
@@ -498,6 +531,7 @@ class GameState {
     this.pickOptions = const [],
     this.reveal,
     this.winnerIds = const [],
+    this.turn,
   });
 
   factory GameState.fromJson(Map<String, dynamic> j) => GameState(
@@ -538,8 +572,9 @@ class GameState {
       for (final l in _list(j['locked']))
         FoundAnswer(
           position: (l['position'] as num).toInt(),
-          text: l['text'] as String? ?? '',
+          text: l['text'] as String?,
           name: l['name'] as String?,
+          team: (l['team'] as num?)?.toInt(),
         ),
     ],
     pickOptions: [
@@ -554,6 +589,9 @@ class GameState {
         ? GameReveal.fromJson((j['reveal'] as Map).cast<String, dynamic>())
         : null,
     winnerIds: _strings(j['winner_ids']),
+    turn: j['turn'] is Map
+        ? GameTurn.fromJson((j['turn'] as Map).cast<String, dynamic>())
+        : null,
   );
 
   final DateTime serverNow;
@@ -579,6 +617,9 @@ class GameState {
   final List<PickOption> pickOptions;
   final GameReveal? reveal;
   final List<String> winnerIds;
+
+  /// Set while teams take turns on a top-ten question.
+  final GameTurn? turn;
 
   /// Identifies the screen; changes whenever the phase or round does.
   String get phaseKey => '$round:${phase.name}';
