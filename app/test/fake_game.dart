@@ -29,6 +29,9 @@ mixin FakeGame {
   }) async =>
       gameCalls.add('lifeline $key${targetId == null ? '' : ' $targetId'}');
 
+  Future<void> boardPick(String roomId, String categoryId, int level) async =>
+      gameCalls.add('pick $categoryId $level');
+
   String mediaUrl(String path) => 'https://media.test/$path';
 }
 

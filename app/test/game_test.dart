@@ -129,6 +129,102 @@ void main() {
     expect(find.byType(LinearProgressIndicator), findsNothing);
   });
 
+  Map<String, dynamic> board() => {
+    'categories': [
+      {
+        'id': 'c1',
+        'name': {'ar': 'عواصم'},
+      },
+      {
+        'id': 'c2',
+        'name': {'ar': 'أعلام'},
+      },
+    ],
+    'levels': [
+      {'level': 1, 'points': 300},
+      {'level': 2, 'points': 600},
+    ],
+    'cells': [
+      {'category_id': 'c1', 'level': 1, 'points': 300, 'state': 'used'},
+      {'category_id': 'c1', 'level': 2, 'points': 600, 'state': 'open'},
+      {'category_id': 'c2', 'level': 1, 'points': 300, 'state': 'open'},
+      {'category_id': 'c2', 'level': 2, 'points': 600, 'state': 'empty'},
+    ],
+  };
+
+  testWidgets('board: my turn, I pick an open cell', (tester) async {
+    final backend = await startGame(
+      tester,
+      gameJson('board', {
+        'board': board(),
+        'side': {'user_id': 'g1', 'name': 'سعد'},
+      }),
+    );
+    expect(find.text('دورك! اختر خانة من اللوحة'), findsOneWidget);
+    expect(find.text('—'), findsOneWidget, reason: 'the empty cell');
+    await tester.tap(find.text('600 ن'));
+    await tester.pumpAndSettle();
+    expect(backend.gameCalls, contains('pick c1 2'));
+  });
+
+  testWidgets('board: another player\'s turn, cells and answers locked', (
+    tester,
+  ) async {
+    await startGame(
+      tester,
+      gameJson('question', {
+        'board': board(),
+        'side': {
+          'user_id': 'p2',
+          'name': 'نورة',
+          'points': 600,
+          'transfer': true,
+        },
+        'rule': rule('mcq'),
+        'question': question('أكبر كوكب؟', options: [('a1', 'المشتري')]),
+        'me': {'finished': false},
+      }),
+    );
+    expect(find.text('تحوّل السؤال إلى نورة (600 نقطة)'), findsOneWidget);
+    final button = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'المشتري'),
+    );
+    expect(button.onPressed, isNull);
+  });
+
+  testWidgets('board team: only the leader answers for the team', (
+    tester,
+  ) async {
+    await startGame(
+      tester,
+      gameJson('question', {
+        'teams': true,
+        'board': board(),
+        'side': {
+          'team': 1,
+          'leader_id': 'p2',
+          'leader_name': 'نورة',
+          'points': 300,
+        },
+        'players': [
+          {'user_id': 'g1', 'name': 'سعد', 'team': 1},
+          {'user_id': 'p2', 'name': 'نورة', 'team': 1},
+        ],
+        'rule': rule('mcq'),
+        'question': question('أكبر كوكب؟', options: [('a1', 'المشتري')]),
+        'me': {'finished': false},
+      }),
+    );
+    expect(
+      find.text('دور الفريق 1 (القائد نورة) يجيب (300 نقطة)'),
+      findsOneWidget,
+    );
+    final button = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'المشتري'),
+    );
+    expect(button.onPressed, isNull, reason: 'a teammate, not the leader');
+  });
+
   testWidgets('order: drag list, confirm sends the order once', (tester) async {
     final backend = await startGame(
       tester,

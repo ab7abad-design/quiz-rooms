@@ -168,6 +168,20 @@ class _GameViewState extends State<GameView> {
     }
   }
 
+  Future<void> _pick(String categoryId, int level) async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      await _backend!.boardPick(widget.roomId, categoryId, level);
+      HapticFeedback.selectionClick();
+      await _refresh();
+    } catch (e) {
+      if (mounted) showRoomError(context, e);
+    } finally {
+      _busy = false;
+    }
+  }
+
   Future<void> _lifeline(String key, String? target) async {
     if (_busy) return;
     _busy = true;
@@ -213,6 +227,7 @@ class _GameViewState extends State<GameView> {
       mediaUrl: _backend!.mediaUrl,
       onAnswer: _answer,
       onLifeline: _lifeline,
+      onPick: _pick,
     );
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 

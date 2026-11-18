@@ -80,6 +80,10 @@ abstract class Backend {
   /// Groups and their enabled categories for [modeKey]'s question bank.
   Future<List<CategoryGroup>> categoryTree(String modeKey);
 
+  /// Category board room: the categories complete enough to pick (a
+  /// question at every level of this room's board).
+  Future<Set<String>> boardCategories(String roomId);
+
   /// Open public rooms of a mode that still wait for players.
   Future<List<RoomSummary>> listRooms(String modeKey);
 
@@ -149,6 +153,9 @@ abstract class Backend {
   /// Chooses a lifeline for the coming question ([targetId] for ones that
   /// affect another player).
   Future<void> useLifeline(String roomId, String key, {String? targetId});
+
+  /// Category board: the side on turn (in a team, its leader) picks a cell.
+  Future<void> boardPick(String roomId, String categoryId, int level);
 
   /// Public address of a question's picture or video.
   String mediaUrl(String path);

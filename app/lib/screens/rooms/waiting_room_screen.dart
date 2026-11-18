@@ -102,11 +102,23 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
     if (room != null) {
       try {
         final tree = await backend.categoryTree(room.modeKey);
+        // The board shows only categories with a question at every level.
+        final complete = room.isBoard
+            ? await backend.boardCategories(widget.roomId)
+            : null;
         if (mounted) {
           setState(
             () => _groups = [
               for (final g in tree)
-                if (room.groupIds.contains(g.id)) g,
+                if (room.groupIds.contains(g.id))
+                  CategoryGroup(
+                    id: g.id,
+                    name: g.name,
+                    categories: [
+                      for (final c in g.categories)
+                        if (complete == null || complete.contains(c.id)) c,
+                    ],
+                  ),
             ],
           );
         }

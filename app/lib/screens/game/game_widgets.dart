@@ -17,6 +17,7 @@ class PhaseContext {
     this.bubbleFor,
     this.outcome,
     this.leadersBefore = const [],
+    this.onPick,
   });
 
   final GameState state;
@@ -31,6 +32,10 @@ class PhaseContext {
   final String? Function(String userId)? bubbleFor;
   final AnswerOutcome? outcome;
   final List<String> leadersBefore;
+  final Future<void> Function(String categoryId, int level)? onPick;
+
+  /// This player may answer now (board: only the side on turn).
+  bool get canAnswer => state.canAnswer(myId);
 
   Duration left(DateTime? deadline) {
     if (deadline == null) return Duration.zero;

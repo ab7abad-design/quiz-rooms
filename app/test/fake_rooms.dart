@@ -18,6 +18,7 @@ mixin FakeRooms {
   List<RoomPlayer> players = [];
   Map<String, List<String>> picks = {};
   DateTime? deadline;
+  bool board = false;
 
   final groups = const [
     CategoryGroup(
@@ -42,6 +43,16 @@ mixin FakeRooms {
   Future<List<CategoryGroup>> categoryTree(String modeKey) async => groups;
 
   Future<List<RoomSummary>> listRooms(String modeKey) async => openRooms;
+
+  /// Board rooms: complete categories (null = all of them).
+  Set<String>? completeCategories;
+
+  Future<Set<String>> boardCategories(String roomId) async =>
+      completeCategories ??
+      {
+        for (final g in groups)
+          for (final c in g.categories) c.id,
+      };
 
   Future<String> createRoom(String modeKey, RoomSettings settings) async {
     roomCalls.add('create $modeKey groups=${settings.groupIds}');
@@ -69,7 +80,7 @@ mixin FakeRooms {
     hostId: myId,
     modeKey: 'quick',
     modeName: 'سؤال سريع',
-    isBoard: false,
+    isBoard: board,
     creatorOptions: const ['categories', 'teams'],
     isPrivate: false,
     groupIds: const ['g1'],

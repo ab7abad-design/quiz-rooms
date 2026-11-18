@@ -406,6 +406,12 @@ class SupabaseBackend implements Backend {
   // --- Rooms ---------------------------------------------------------------
 
   @override
+  Future<Set<String>> boardCategories(String roomId) => _guard(() async {
+    final rows = await _db.rpc('board_categories', params: {'room': roomId});
+    return {for (final r in (rows as List)) '$r'};
+  });
+
+  @override
   Future<List<CategoryGroup>> categoryTree(String modeKey) => _guard(() async {
     final mode = await _db
         .from('game_modes')
@@ -827,6 +833,14 @@ class SupabaseBackend implements Backend {
           params: {'room': roomId, 'lifeline': key, 'target': targetId},
         ),
       );
+
+  @override
+  Future<void> boardPick(String roomId, String categoryId, int level) => _guard(
+    () => _db.rpc(
+      'game_board_pick',
+      params: {'room': roomId, 'category': categoryId, 'level': level},
+    ),
+  );
 
   @override
   String mediaUrl(String path) => _publicUrl('question-media', path);

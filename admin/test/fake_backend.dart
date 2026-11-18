@@ -159,6 +159,37 @@ class FakeBackend implements AdminBackend {
       case 'is_owner':
         return isOwner;
     }
+    if (function == 'admin_question_search' &&
+        !functions.containsKey(function)) {
+      final filters = (params['filters'] as Map? ?? const {})
+          .cast<String, Object?>();
+      final modes = tables['question_modes'] ?? const <DbRow>[];
+      final rows = [
+        for (final q in tables['questions'] ?? const <DbRow>[])
+          if ((filters['status'] == null || q['status'] == filters['status']) &&
+              (filters['category_id'] == null ||
+                  q['category_id'] == filters['category_id']) &&
+              (filters['format_key'] == null ||
+                  q['format_key'] == filters['format_key']) &&
+              (filters['level'] == null || q['level'] == filters['level']) &&
+              (filters['mode_id'] == null ||
+                  modes.any(
+                    (m) =>
+                        m['question_id'] == q['id'] &&
+                        m['mode_id'] == filters['mode_id'],
+                  )) &&
+              (filters['search'] == null ||
+                  '${q['prompt']}'.contains('${filters['search']}')))
+            {
+              ...q,
+              'mode_ids': [
+                for (final m in modes)
+                  if (m['question_id'] == q['id']) m['mode_id'],
+              ],
+            },
+      ];
+      return {'total': rows.length, 'rows': rows};
+    }
     final f = functions[function];
     if (f == null) throw BackendFailure('no fake for $function');
     writes.add('call $function $params');

@@ -2457,6 +2457,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'وقت قراءة السؤال قبل الإجابة (ملّي ثانية، 0 = بدون)'**
   String get ttReadMs;
+
+  /// No description provided for @filterMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'النمط'**
+  String get filterMode;
+
+  /// No description provided for @questionsTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الأسئلة المطابقة: {n}'**
+  String questionsTotal(int n);
+
+  /// No description provided for @selectPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد كل الصفحة'**
+  String get selectPage;
+
+  /// No description provided for @selectedN.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديد {n}'**
+  String selectedN(int n);
+
+  /// No description provided for @bulkApprove.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتماد المحدد'**
+  String get bulkApprove;
+
+  /// No description provided for @bulkAddMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة نمط'**
+  String get bulkAddMode;
+
+  /// No description provided for @bulkRemoveMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة نمط'**
+  String get bulkRemoveMode;
+
+  /// No description provided for @bulkSetLevel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير المستوى'**
+  String get bulkSetLevel;
+
+  /// No description provided for @clearSelection.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التحديد'**
+  String get clearSelection;
+
+  /// No description provided for @bulkDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث {n} سؤالاً'**
+  String bulkDone(int n);
+
+  /// No description provided for @chooseMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر النمط'**
+  String get chooseMode;
+
+  /// No description provided for @chooseLevel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر المستوى'**
+  String get chooseLevel;
+
+  /// No description provided for @bulkAddModeHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُضاف فقط للأسئلة التي يسمح النمط بشكلها.'**
+  String get bulkAddModeHelp;
 }
 
 class _AppLocalizationsDelegate

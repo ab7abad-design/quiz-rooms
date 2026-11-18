@@ -18,6 +18,7 @@ List<String> _strings(Object? v) => [
 enum GamePhase {
   intro,
   transition,
+  board,
   rule,
   question,
   bluffPick,
@@ -29,6 +30,7 @@ enum GamePhase {
   static GamePhase parse(String? v) => switch (v) {
     'intro' => intro,
     'transition' => transition,
+    'board' => board,
     'rule' => rule,
     'question' => question,
     'bluff_pick' => bluffPick,
@@ -532,6 +534,8 @@ class GameState {
     this.reveal,
     this.winnerIds = const [],
     this.turn,
+    this.board,
+    this.side,
   });
 
   factory GameState.fromJson(Map<String, dynamic> j) => GameState(
@@ -592,6 +596,12 @@ class GameState {
     turn: j['turn'] is Map
         ? GameTurn.fromJson((j['turn'] as Map).cast<String, dynamic>())
         : null,
+    board: j['board'] is Map
+        ? GameBoard.fromJson((j['board'] as Map).cast<String, dynamic>())
+        : null,
+    side: j['side'] is Map
+        ? GameSide.fromJson((j['side'] as Map).cast<String, dynamic>())
+        : null,
   );
 
   final DateTime serverNow;
@@ -620,6 +630,23 @@ class GameState {
 
   /// Set while teams take turns on a top-ten question.
   final GameTurn? turn;
+
+  /// Category board: the board, and the side on turn (picks, then answers).
+  final GameBoard? board;
+  final GameSide? side;
+
+  /// Whether this player may answer now (the board lets only the side on
+  /// turn answer; top ten teams are checked by their own turn).
+  bool canAnswer(String userId) {
+    final s = side;
+    if (s == null) return true;
+    if (s.team != null) {
+      return s.leaderId != null
+          ? s.leaderId == userId
+          : player(userId)?.team == s.team;
+    }
+    return s.userId == userId;
+  }
 
   /// Identifies the screen; changes whenever the phase or round does.
   String get phaseKey => '$round:${phase.name}';
@@ -687,4 +714,96 @@ class AnswerOutcome {
   final String result;
   final int? position;
   final String? answer;
+}
+
+class BoardCell {
+  const BoardCell({
+    required this.categoryId,
+    required this.level,
+    required this.points,
+    required this.state,
+  });
+
+  final String categoryId;
+  final int level;
+  final int points;
+
+  /// open | used | empty (no question at this level)
+  final String state;
+}
+
+class GameBoard {
+  const GameBoard({
+    this.categories = const [],
+    this.levels = const [],
+    this.cells = const [],
+  });
+
+  factory GameBoard.fromJson(Map<String, dynamic> j) => GameBoard(
+    categories: [
+      for (final c in _list(j['categories']))
+        (id: c['id'] as String, name: _ar(c['name'])),
+    ],
+    levels: [
+      for (final l in _list(j['levels']))
+        (
+          level: (l['level'] as num).toInt(),
+          points: (l['points'] as num).toInt(),
+        ),
+    ],
+    cells: [
+      for (final c in _list(j['cells']))
+        BoardCell(
+          categoryId: c['category_id'] as String,
+          level: (c['level'] as num).toInt(),
+          points: (c['points'] as num? ?? 0).toInt(),
+          state: c['state'] as String? ?? 'empty',
+        ),
+    ],
+  );
+
+  final List<({String id, String name})> categories;
+  final List<({int level, int points})> levels;
+  final List<BoardCell> cells;
+
+  BoardCell? cell(String categoryId, int level) => cells
+      .where((c) => c.categoryId == categoryId && c.level == level)
+      .firstOrNull;
+}
+
+/// The side on turn on the board: a player, or a team.
+class GameSide {
+  const GameSide({
+    this.userId,
+    this.team,
+    this.name,
+    this.transfer = false,
+    this.points,
+    this.leaderId,
+    this.leaderName,
+  });
+
+  factory GameSide.fromJson(Map<String, dynamic> j) => GameSide(
+    userId: j['user_id'] as String?,
+    team: (j['team'] as num?)?.toInt(),
+    name: j['name'] as String?,
+    transfer: j['transfer'] == true,
+    points: (j['points'] as num?)?.toInt(),
+    leaderId: j['leader_id'] as String?,
+    leaderName: j['leader_name'] as String?,
+  );
+
+  final String? userId;
+  final int? team;
+  final String? name;
+
+  /// The question was passed on to this side.
+  final bool transfer;
+
+  /// The picked cell's value.
+  final int? points;
+
+  /// Team play: the leader picks and answers for the team.
+  final String? leaderId;
+  final String? leaderName;
 }

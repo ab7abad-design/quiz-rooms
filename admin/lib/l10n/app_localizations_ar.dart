@@ -1322,4 +1322,49 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ttReadMs => 'وقت قراءة السؤال قبل الإجابة (ملّي ثانية، 0 = بدون)';
+
+  @override
+  String get filterMode => 'النمط';
+
+  @override
+  String questionsTotal(int n) {
+    return 'عدد الأسئلة المطابقة: $n';
+  }
+
+  @override
+  String get selectPage => 'تحديد كل الصفحة';
+
+  @override
+  String selectedN(int n) {
+    return 'تم تحديد $n';
+  }
+
+  @override
+  String get bulkApprove => 'اعتماد المحدد';
+
+  @override
+  String get bulkAddMode => 'إضافة نمط';
+
+  @override
+  String get bulkRemoveMode => 'إزالة نمط';
+
+  @override
+  String get bulkSetLevel => 'تغيير المستوى';
+
+  @override
+  String get clearSelection => 'إلغاء التحديد';
+
+  @override
+  String bulkDone(int n) {
+    return 'تم تحديث $n سؤالاً';
+  }
+
+  @override
+  String get chooseMode => 'اختر النمط';
+
+  @override
+  String get chooseLevel => 'اختر المستوى';
+
+  @override
+  String get bulkAddModeHelp => 'يُضاف فقط للأسئلة التي يسمح النمط بشكلها.';
 }

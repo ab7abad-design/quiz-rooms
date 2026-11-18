@@ -73,6 +73,18 @@ void main() {
     expect(find.text('سعد'), findsOneWidget);
   });
 
+  testWidgets('board room: incomplete categories are not offered', (
+    tester,
+  ) async {
+    final backend = FakeBackend()
+      ..board = true
+      ..completeCategories = {'c1'};
+    await enterWaitingRoom(tester, backend);
+    await tester.scrollUntilVisible(find.text('عواصم'), 200);
+    expect(find.text('عواصم'), findsOneWidget);
+    expect(find.text('أعلام'), findsNothing);
+  });
+
   testWidgets('ready needs a second player and a category', (tester) async {
     final backend = FakeBackend();
     await enterWaitingRoom(tester, backend);

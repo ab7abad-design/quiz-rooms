@@ -16,6 +16,7 @@ Widget phaseBody(PhaseContext ctx) => switch (ctx.state.phase) {
   GamePhase.reveal => RevealPhase(ctx: ctx),
   GamePhase.results => ResultsPhase(ctx: ctx),
   GamePhase.finished => FinishedPhase(ctx: ctx),
+  GamePhase.board => BoardPhase(ctx: ctx),
   GamePhase.unknown => const Center(child: CircularProgressIndicator()),
 };
 
@@ -393,6 +394,10 @@ class QuestionPhase extends StatelessWidget {
     return ListView(
       padding: _pad,
       children: [
+        if (s.side != null) ...[
+          SideBanner(ctx: ctx),
+          const SizedBox(height: AppSpacing.md),
+        ],
         Text(q.prompt, style: theme.textTheme.headlineSmall),
         if (q.media != null && !q.memory) ...[
           const SizedBox(height: AppSpacing.md),
@@ -788,6 +793,151 @@ class FinishedPhase extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           FeedbackLine(kind: 'good', text: context.t('game.finished.you_won')),
         ],
+        _gap,
+        StandingsList(ctx: ctx),
+      ],
+    );
+  }
+}
+
+/// Board: who is on turn, and the cell's value.
+class SideBanner extends StatelessWidget {
+  const SideBanner({super.key, required this.ctx, this.picking = false});
+
+  final PhaseContext ctx;
+  final bool picking;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ctx.state;
+    final side = s.side!;
+    final mine = ctx.canAnswer;
+    final who = side.team != null
+        ? context.t('game.board.team_leader', {
+            'n': side.team,
+            'name': side.leaderName ?? '',
+          })
+        : (side.name ?? '');
+    final String text;
+    if (picking) {
+      text = mine
+          ? context.t('game.board.your_pick')
+          : context.t('game.board.their_pick', {'name': who});
+    } else if (mine) {
+      text = context.t(
+        side.transfer ? 'game.board.passed_to_you' : 'game.board.your_answer',
+        {'n': side.points ?? 0},
+      );
+    } else {
+      text = context.t(
+        side.transfer ? 'game.board.passed_to' : 'game.board.their_answer',
+        {'name': who, 'n': side.points ?? 0},
+      );
+    }
+    return FeedbackLine(kind: mine ? 'good' : 'info', text: text);
+  }
+}
+
+/// The board: a column per category, a row per level. The side on turn taps
+/// an open cell; used and empty cells cannot be picked.
+class BoardPhase extends StatelessWidget {
+  const BoardPhase({super.key, required this.ctx});
+
+  final PhaseContext ctx;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ctx.state;
+    final board = s.board;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    if (board == null) return const Center(child: CircularProgressIndicator());
+    final mine = ctx.canAnswer;
+
+    Widget cell(String categoryId, int level) {
+      final c = board.cell(categoryId, level);
+      final label = context.t('game.points_short', {'n': c?.points ?? 0});
+      return Padding(
+        padding: const EdgeInsets.all(AppSpacing.xs),
+        child: SizedBox(
+          height: 48,
+          child: switch (c?.state) {
+            'open' => FilledButton.tonal(
+              onPressed: mine
+                  ? () => ctx.onPick?.call(categoryId, level)
+                  : null,
+              child: Text(label),
+            ),
+            'used' => Semantics(
+              label: context.t('game.board.used'),
+              child: Container(
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+                child: Icon(Icons.check, color: scheme.outline),
+              ),
+            ),
+            _ => Semantics(
+              label: context.t('game.board.empty'),
+              child: Container(
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  border: Border.all(color: scheme.outlineVariant),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+                child: Text('—', style: TextStyle(color: scheme.outline)),
+              ),
+            ),
+          },
+        ),
+      );
+    }
+
+    return ListView(
+      padding: _pad,
+      children: [
+        if (s.side != null) SideBanner(ctx: ctx, picking: true),
+        _gap,
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: MediaQuery.sizeOf(context).width - AppSpacing.lg * 2,
+            ),
+            child: Table(
+              defaultColumnWidth: const IntrinsicColumnWidth(),
+              defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+              children: [
+                TableRow(
+                  children: [
+                    for (final c in board.categories)
+                      Padding(
+                        padding: const EdgeInsets.all(AppSpacing.xs),
+                        child: SizedBox(
+                          width: 88,
+                          child: Text(
+                            c.name,
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelLarge,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                for (final l in board.levels)
+                  TableRow(
+                    children: [
+                      for (final c in board.categories) cell(c.id, l.level),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
         _gap,
         StandingsList(ctx: ctx),
       ],

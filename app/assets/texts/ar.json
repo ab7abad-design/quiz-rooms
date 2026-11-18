@@ -133,7 +133,7 @@
   "room.error.too_many_picks": "اخترت فئات أكثر من المسموح",
   "room.error.bad_category": "هذه الفئة ليست من تصنيفات الغرفة",
   "room.error.choose_team_first": "اختر فريقك أولاً",
-  "room.error.leader_picks": "قائد فريقك هو من يختار الفئات",
+  "room.error.leader_picks": "قائد فريقك هو من يختار",
   "room.error.category_taken": "اختار لاعب آخر هذه الفئة",
   "room.error.need_players": "تحتاج لاعباً آخر على الأقل",
   "room.error.pick_first": "اختر فئتك أولاً",
@@ -266,5 +266,17 @@
   "game.turn.attempts_left": "محاولات الفريق المتبقية: {n}",
   "game.question.taken": "مأخوذة ({name})",
   "room.error.not_your_turn": "ليس دور فريقك",
-  "room.error.no_attempts": "انتهت محاولات فريقك"
+  "room.error.no_attempts": "انتهت محاولات فريقك",
+  "game.board.your_pick": "دورك! اختر خانة من اللوحة",
+  "game.board.their_pick": "دور {name} يختار خانة",
+  "game.board.your_answer": "دورك! أجب ({n} نقطة)",
+  "game.board.their_answer": "دور {name} يجيب ({n} نقطة)",
+  "game.board.passed_to_you": "تحوّل السؤال إليك! أجب ({n} نقطة)",
+  "game.board.passed_to": "تحوّل السؤال إلى {name} ({n} نقطة)",
+  "game.board.used": "خانة مستخدمة",
+  "game.board.empty": "خانة بلا سؤال",
+  "room.error.cell_taken": "هذه الخانة غير متاحة",
+  "game.board.team_leader": "الفريق {n} (القائد {name})",
+  "room.error.category_incomplete": "هذه الفئة غير مكتملة للوحة",
+  "room.error.leader_answers": "قائد فريقك هو من يجيب"
 }

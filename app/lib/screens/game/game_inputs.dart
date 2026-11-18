@@ -73,7 +73,7 @@ class ChoiceInput extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(56),
                     ),
-                    onPressed: me.finished
+                    onPressed: me.finished || !ctx.canAnswer
                         ? null
                         : () => ctx.onAnswer(ChoiceAnswer(o.id)),
                     child: Text(o.text),
@@ -155,7 +155,7 @@ class TypedInput extends StatelessWidget {
   Widget build(BuildContext context) {
     final me = ctx.state.me ?? const GameMe();
     return AnswerField(
-      enabled: !me.finished,
+      enabled: !me.finished && ctx.canAnswer,
       label: context.t('game.question.answer_hint'),
       onSend: (t) async => ctx.onAnswer(TextAnswer(t)),
     );
@@ -199,7 +199,7 @@ class TopTenInput extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
         ],
         AnswerField(
-          enabled: !me.finished && myTurn && left > 0,
+          enabled: !me.finished && myTurn && left > 0 && ctx.canAnswer,
           label: context.t('game.question.answer_hint'),
           onSend: (t) async => ctx.onAnswer(TextAnswer(t)),
         ),
@@ -356,8 +356,11 @@ class _OrderInputState extends State<OrderInput> {
         ),
         const SizedBox(height: AppSpacing.md),
         FilledButton.icon(
-          onPressed: () =>
-              widget.ctx.onAnswer(OrderAnswer([for (final o in _items) o.id])),
+          onPressed: widget.ctx.canAnswer
+              ? () => widget.ctx.onAnswer(
+                  OrderAnswer([for (final o in _items) o.id]),
+                )
+              : null,
           icon: const Icon(Icons.done_all),
           label: Text(context.t('game.question.confirm_order')),
         ),
@@ -382,7 +385,7 @@ class BluffWriteInput extends StatelessWidget {
       );
     }
     return AnswerField(
-      enabled: !me.finished,
+      enabled: !me.finished && ctx.canAnswer,
       label: context.t(
         me.wroteCorrect ? 'game.bluff.write_fake' : 'game.bluff.write',
       ),

@@ -458,5 +458,21 @@
   "ttTeamAttempts": "محاولات الفريق حسب عدد الفرق (فريقان، 3، 4 …)",
   "ttTeamRankPoints": "نقاط الترتيب للفرق من #1 إلى #10",
   "ttTeamDuplicate": "تكرار إجابة وجدها الزميل يضيّع محاولة",
-  "ttReadMs": "وقت قراءة السؤال قبل الإجابة (ملّي ثانية، 0 = بدون)"
+  "ttReadMs": "وقت قراءة السؤال قبل الإجابة (ملّي ثانية، 0 = بدون)",
+  "filterMode": "النمط",
+  "questionsTotal": "عدد الأسئلة المطابقة: {n}",
+  "@questionsTotal": {"placeholders":{"n":{"type":"int"}}},
+  "selectPage": "تحديد كل الصفحة",
+  "selectedN": "تم تحديد {n}",
+  "@selectedN": {"placeholders":{"n":{"type":"int"}}},
+  "bulkApprove": "اعتماد المحدد",
+  "bulkAddMode": "إضافة نمط",
+  "bulkRemoveMode": "إزالة نمط",
+  "bulkSetLevel": "تغيير المستوى",
+  "clearSelection": "إلغاء التحديد",
+  "bulkDone": "تم تحديث {n} سؤالاً",
+  "@bulkDone": {"placeholders":{"n":{"type":"int"}}},
+  "chooseMode": "اختر النمط",
+  "chooseLevel": "اختر المستوى",
+  "bulkAddModeHelp": "يُضاف فقط للأسئلة التي يسمح النمط بشكلها."
 }
