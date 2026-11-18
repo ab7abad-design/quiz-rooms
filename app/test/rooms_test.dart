@@ -118,12 +118,12 @@ void main() {
   });
 
   testWidgets('started: the room shows the game start', (tester) async {
-    final backend = FakeBackend();
+    final backend = FakeBackend()..game = gameJson('intro');
     await enterWaitingRoom(tester, backend);
     backend.status = RoomStatus.playing;
     backend.serverChanged();
     await tester.pumpAndSettle();
-    expect(find.text('بدأت اللعبة!'), findsOneWidget);
+    expect(find.text('طريقة اللعب'), findsOneWidget);
   });
 
   testWidgets('kicked: back to the list with a message', (tester) async {
@@ -168,7 +168,9 @@ void main() {
   });
 
   testWidgets('test mode: the host can start alone at once', (tester) async {
-    final backend = FakeBackend()..testMode = true;
+    final backend = FakeBackend()
+      ..testMode = true
+      ..game = gameJson('intro');
     await enterWaitingRoom(tester, backend);
     // Test mode also unlocks reserved categories.
     await tester.scrollUntilVisible(find.text('خرائط'), 200);
@@ -176,7 +178,7 @@ void main() {
     await tester.tap(find.text('ابدأ الآن (وضع التجربة)'));
     await tester.pumpAndSettle();
     expect(backend.roomCalls, contains('force'));
-    expect(find.text('بدأت اللعبة!'), findsOneWidget);
+    expect(find.text('طريقة اللعب'), findsOneWidget);
   });
 
   testWidgets('players do not see the test-mode button', (tester) async {

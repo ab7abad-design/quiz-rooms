@@ -3,3 +3,4 @@
 library;
 
 export 'src/room_rules.dart';
+export 'src/scoring.dart';

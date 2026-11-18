@@ -95,7 +95,8 @@ class AppState extends ChangeNotifier {
 
   Future<SignInOutcome> signInWithGoogle() async {
     final outcome = await backend.signInWithGoogle();
-    if (outcome != SignInOutcome.cancelled) {
+    if (outcome == SignInOutcome.linked ||
+        outcome == SignInOutcome.switchedAccount) {
       account = await backend.myAccount();
       notifyListeners();
     }

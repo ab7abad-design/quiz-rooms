@@ -1,4 +1,6 @@
+import '../models/game.dart';
 import '../models/models.dart';
+export '../models/game.dart';
 
 /// The only door between the app and the server.
 ///
@@ -131,6 +133,26 @@ abstract class Backend {
   /// Keeps this player present while in the room.
   Future<void> touchRoom(String roomId);
 
+  // --- Game ----------------------------------------------------------------
+
+  /// The match as this player sees it now (answers only after a question).
+  Future<GameState> gameState(String roomId);
+
+  /// «جاهز» on the current screen; it ends early when everyone is ready.
+  Future<void> gameReady(String roomId);
+
+  /// This phone's timer hit zero: asks the server to move on if due.
+  Future<void> gameAdvance(String roomId);
+
+  Future<AnswerOutcome> gameAnswer(String roomId, GameAnswer answer);
+
+  /// Chooses a lifeline for the coming question ([targetId] for ones that
+  /// affect another player).
+  Future<void> useLifeline(String roomId, String key, {String? targetId});
+
+  /// Public address of a question's picture or video.
+  String mediaUrl(String path);
+
   // --- Chat ----------------------------------------------------------------
 
   Future<void> sendRoomChat(String roomId, String presetId);
@@ -167,6 +189,9 @@ enum SignInOutcome {
 
   /// The player closed the Google window.
   cancelled,
+
+  /// Browser: the page is leaving for Google and comes back signed in.
+  redirecting,
 }
 
 /// A server error in host-neutral form. [code] is the PostgreSQL error code

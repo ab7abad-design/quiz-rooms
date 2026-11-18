@@ -1,0 +1,649 @@
+/// A match as one player sees it, read from the server's game_state.
+/// The server decides everything; these classes only carry what to show.
+library;
+
+String _ar(Object? json) =>
+    json is Map ? (json['ar'] as String? ?? '') : (json as String? ?? '');
+
+DateTime? _time(Object? v) => v == null ? null : DateTime.parse(v as String);
+
+List<Map<String, dynamic>> _list(Object? v) => [
+  for (final x in (v as List? ?? const [])) (x as Map).cast<String, dynamic>(),
+];
+
+List<String> _strings(Object? v) => [
+  for (final x in (v as List? ?? const [])) '$x',
+];
+
+enum GamePhase {
+  intro,
+  transition,
+  rule,
+  question,
+  bluffPick,
+  reveal,
+  results,
+  finished,
+  unknown;
+
+  static GamePhase parse(String? v) => switch (v) {
+    'intro' => intro,
+    'transition' => transition,
+    'rule' => rule,
+    'question' => question,
+    'bluff_pick' => bluffPick,
+    'reveal' => reveal,
+    'results' => results,
+    'finished' => finished,
+    _ => unknown,
+  };
+
+  /// Screens that end early when everyone presses «جاهز».
+  bool get hasReady =>
+      this == intro ||
+      this == transition ||
+      this == rule ||
+      this == reveal ||
+      this == results;
+}
+
+class TransitionScreen {
+  const TransitionScreen({
+    required this.key,
+    required this.textKey,
+    required this.duration,
+    required this.animation,
+  });
+
+  factory TransitionScreen.fromJson(Map<String, dynamic> j) => TransitionScreen(
+    key: j['key'] as String,
+    textKey: j['text_key'] as String? ?? '',
+    duration: Duration(milliseconds: (j['duration_ms'] as num? ?? 0).toInt()),
+    animation: j['animation'] as String? ?? 'fade',
+  );
+
+  final String key;
+  final String textKey;
+  final Duration duration;
+  final String animation;
+}
+
+class GamePlayer {
+  const GamePlayer({
+    required this.userId,
+    required this.name,
+    this.avatarId,
+    this.team,
+    this.ready = false,
+    this.answered = false,
+  });
+
+  factory GamePlayer.fromJson(Map<String, dynamic> j) => GamePlayer(
+    userId: j['user_id'] as String,
+    name: j['name'] as String? ?? '',
+    avatarId: j['avatar_id'] as String?,
+    team: (j['team'] as num?)?.toInt(),
+    ready: j['ready'] == true,
+    answered: j['answered'] == true,
+  );
+
+  final String userId;
+  final String name;
+  final String? avatarId;
+  final int? team;
+  final bool ready;
+  final bool answered;
+}
+
+class GameStanding {
+  const GameStanding({
+    required this.userId,
+    required this.points,
+    required this.place,
+    this.team,
+    this.correct = 0,
+  });
+
+  factory GameStanding.fromJson(Map<String, dynamic> j) => GameStanding(
+    userId: j['user_id'] as String,
+    team: (j['team'] as num?)?.toInt(),
+    points: (j['points'] as num? ?? 0).toInt(),
+    correct: (j['correct'] as num? ?? 0).toInt(),
+    place: (j['place'] as num? ?? 0).toInt(),
+  );
+
+  final String userId;
+  final int? team;
+  final int points;
+  final int correct;
+  final int place;
+}
+
+class TeamStanding {
+  const TeamStanding({
+    required this.team,
+    required this.points,
+    required this.place,
+  });
+
+  factory TeamStanding.fromJson(Map<String, dynamic> j) => TeamStanding(
+    team: (j['team'] as num).toInt(),
+    points: (j['points'] as num? ?? 0).toInt(),
+    place: (j['place'] as num? ?? 0).toInt(),
+  );
+
+  final int team;
+  final int points;
+  final int place;
+}
+
+/// The rule drawn for this question: format + scoring type + add-ons.
+class GameRule {
+  const GameRule({
+    required this.formatKey,
+    required this.formatName,
+    required this.scoringKey,
+    required this.scoringName,
+    this.addons = const [],
+    this.categoryName = '',
+    this.formatParams = const {},
+  });
+
+  factory GameRule.fromJson(Map<String, dynamic> j) {
+    final f = (j['format'] as Map? ?? const {}).cast<String, dynamic>();
+    final s = (j['scoring'] as Map? ?? const {}).cast<String, dynamic>();
+    return GameRule(
+      formatKey: f['key'] as String? ?? '',
+      formatName: _ar(f['name']),
+      formatParams: (f['params'] as Map? ?? const {}).cast<String, dynamic>(),
+      scoringKey: s['key'] as String? ?? '',
+      scoringName: _ar(s['name']),
+      addons: [
+        for (final a in _list(j['addons']))
+          (key: a['key'] as String, name: _ar(a['name'])),
+      ],
+      categoryName: _ar(j['category']),
+    );
+  }
+
+  final String formatKey;
+  final String formatName;
+  final Map<String, dynamic> formatParams;
+  final String scoringKey;
+  final String scoringName;
+  final List<({String key, String name})> addons;
+  final String categoryName;
+
+  bool has(String addon) => addons.any((a) => a.key == addon);
+
+  int get topTenAttempts => (formatParams['attempts'] as num? ?? 3).toInt();
+
+  /// Points of each top-ten rank in this mode (#1 first).
+  List<int> get rankPoints => [
+    for (final p in (formatParams['rank_points'] as List? ?? const []))
+      (p as num).toInt(),
+  ];
+}
+
+class LifelineOption {
+  const LifelineOption({
+    required this.key,
+    required this.name,
+    required this.description,
+    required this.usesLeft,
+    this.needsTarget = false,
+  });
+
+  factory LifelineOption.fromJson(Map<String, dynamic> j) => LifelineOption(
+    key: j['key'] as String,
+    name: _ar(j['name']),
+    description: _ar(j['description']),
+    usesLeft: (j['uses_left'] as num? ?? 0).toInt(),
+    needsTarget: j['needs_target'] == true,
+  );
+
+  final String key;
+  final String name;
+  final String description;
+  final int usesLeft;
+  final bool needsTarget;
+}
+
+class GameOption {
+  const GameOption({required this.id, required this.text});
+
+  final String id;
+  final String text;
+}
+
+class QuestionMedia {
+  const QuestionMedia({required this.kind, this.path, this.emoji});
+
+  final String kind; // image | video | emoji
+  final String? path;
+  final String? emoji;
+}
+
+class GameQuestion {
+  const GameQuestion({
+    required this.prompt,
+    this.media,
+    this.memory = false,
+    this.opensAt,
+    this.deadline,
+    this.pickDeadline,
+    this.options = const [],
+    this.answerCount = 0,
+  });
+
+  factory GameQuestion.fromJson(Map<String, dynamic> j) {
+    final m = j['media'] as Map?;
+    return GameQuestion(
+      prompt: j['prompt'] as String? ?? '',
+      media: m == null
+          ? null
+          : QuestionMedia(
+              kind: m['kind'] as String? ?? 'image',
+              path: m['path'] as String?,
+              emoji: m['emoji'] as String?,
+            ),
+      memory: j['memory'] == true,
+      opensAt: _time(j['opens_at']),
+      deadline: _time(j['deadline']),
+      pickDeadline: _time(j['pick_deadline']),
+      options: [
+        for (final o in _list(j['options']))
+          GameOption(id: o['id'] as String, text: o['text'] as String? ?? ''),
+      ],
+      answerCount: (j['answer_count'] as num? ?? 0).toInt(),
+    );
+  }
+
+  final String prompt;
+  final QuestionMedia? media;
+  final bool memory;
+  final DateTime? opensAt;
+
+  /// This player's own deadline (extra time included).
+  final DateTime? deadline;
+  final DateTime? pickDeadline;
+  final List<GameOption> options;
+  final int answerCount;
+}
+
+class FoundAnswer {
+  const FoundAnswer({required this.position, required this.text, this.name});
+
+  final int position;
+  final String text;
+
+  /// Who locked it (top ten with «أول إجابة صحيحة»).
+  final String? name;
+}
+
+/// What this player did in the current question.
+class GameMe {
+  const GameMe({
+    this.finished = false,
+    this.correct = false,
+    this.attempts = 0,
+    this.wrong = 0,
+    this.retryAvailable = false,
+    this.choice,
+    this.lastInput,
+    this.found = const [],
+    this.order,
+    this.inPlace = 0,
+    this.fake,
+    this.wroteCorrect = false,
+    this.pick,
+    this.lifeline,
+    this.hint,
+    this.extraMs = 0,
+    this.frozenUntil,
+    this.points,
+  });
+
+  factory GameMe.fromJson(Map<String, dynamic> j) => GameMe(
+    finished: j['finished'] == true,
+    correct: j['correct'] == true,
+    attempts: (j['attempts'] as num? ?? 0).toInt(),
+    wrong: (j['wrong'] as num? ?? 0).toInt(),
+    retryAvailable: j['retry_available'] == true,
+    choice: j['choice'] as String?,
+    lastInput: j['last_input'] as String?,
+    found: [
+      for (final f in _list(j['found']))
+        FoundAnswer(
+          position: (f['position'] as num).toInt(),
+          text: f['text'] as String? ?? '',
+        ),
+    ],
+    order: j['order'] == null ? null : _strings(j['order']),
+    inPlace: (j['in_place'] as num? ?? 0).toInt(),
+    fake: j['fake'] as String?,
+    wroteCorrect: j['wrote_correct'] == true,
+    pick: j['pick'] as String?,
+    lifeline: j['lifeline'] as String?,
+    hint: (j['hint'] as Map?)?.cast<String, dynamic>(),
+    extraMs: (j['extra_ms'] as num? ?? 0).toInt(),
+    frozenUntil: _time(j['frozen_until']),
+    points: (j['points'] as num?)?.toInt(),
+  );
+
+  final bool finished;
+  final bool correct;
+  final int attempts;
+  final int wrong;
+  final bool retryAvailable;
+  final String? choice;
+  final String? lastInput;
+  final List<FoundAnswer> found;
+  final List<String>? order;
+  final int inPlace;
+  final String? fake;
+  final bool wroteCorrect;
+  final String? pick;
+  final String? lifeline;
+
+  /// {kind: first_letter|item|answer, text, position?, id?}
+  final Map<String, dynamic>? hint;
+  final int extraMs;
+  final DateTime? frozenUntil;
+
+  /// Set once the question is over.
+  final int? points;
+}
+
+class PickOption {
+  const PickOption({required this.key, required this.text, this.mine = false});
+
+  final String key;
+  final String text;
+  final bool mine;
+}
+
+class RevealAnswer {
+  const RevealAnswer({
+    required this.id,
+    required this.position,
+    required this.text,
+    required this.correct,
+  });
+
+  final String id;
+  final int position;
+  final String text;
+  final bool correct;
+}
+
+class RevealBluff {
+  const RevealBluff({
+    required this.text,
+    required this.correct,
+    this.authors = const [],
+    this.pickers = const [],
+  });
+
+  final String text;
+  final bool correct;
+  final List<String> authors;
+  final List<String> pickers;
+}
+
+class RevealPlayer {
+  const RevealPlayer({
+    required this.userId,
+    required this.name,
+    required this.points,
+    required this.correct,
+    this.choice,
+    this.text,
+    this.found = const [],
+    this.inPlace = 0,
+    this.lifeline,
+    this.lifelineName,
+    this.swapped = false,
+  });
+
+  final String userId;
+  final String name;
+  final int points;
+  final bool correct;
+  final String? choice;
+  final String? text;
+  final List<int> found;
+  final int inPlace;
+  final String? lifeline;
+  final String? lifelineName;
+  final bool swapped;
+}
+
+class GameReveal {
+  const GameReveal({
+    this.answers = const [],
+    this.bluff = const [],
+    this.players = const [],
+  });
+
+  factory GameReveal.fromJson(Map<String, dynamic> j) => GameReveal(
+    answers: [
+      for (final a in _list(j['answers']))
+        RevealAnswer(
+          id: a['id'] as String,
+          position: (a['position'] as num? ?? 0).toInt(),
+          text: a['text'] as String? ?? '',
+          correct: a['correct'] == true,
+        ),
+    ],
+    bluff: [
+      for (final b in _list(j['bluff']))
+        RevealBluff(
+          text: b['text'] as String? ?? '',
+          correct: b['correct'] == true,
+          authors: _strings(b['authors']),
+          pickers: _strings(b['pickers']),
+        ),
+    ],
+    players: [
+      for (final p in _list(j['players']))
+        RevealPlayer(
+          userId: p['user_id'] as String,
+          name: p['name'] as String? ?? '',
+          points: (p['points'] as num? ?? 0).toInt(),
+          correct: p['correct'] == true,
+          choice: p['choice'] as String?,
+          text: p['text'] as String?,
+          found: [
+            for (final f in (p['found'] as List? ?? const []))
+              (f as num).toInt(),
+          ],
+          inPlace: (p['in_place'] as num? ?? 0).toInt(),
+          lifeline: p['lifeline'] as String?,
+          lifelineName: p['lifeline_name'] == null
+              ? null
+              : _ar(p['lifeline_name']),
+          swapped: p['swapped'] == true,
+        ),
+    ],
+  );
+
+  final List<RevealAnswer> answers;
+  final List<RevealBluff> bluff;
+  final List<RevealPlayer> players;
+}
+
+class GameState {
+  const GameState({
+    required this.serverNow,
+    required this.phase,
+    this.round = 0,
+    this.totalRounds = 0,
+    this.phaseStartedAt,
+    this.phaseDeadline,
+    this.teams = false,
+    this.iAmReady = false,
+    this.transitions = const [],
+    this.players = const [],
+    this.standings = const [],
+    this.teamStandings = const [],
+    this.leaderIds = const [],
+    this.rule,
+    this.lifelines = const [],
+    this.myLifeline,
+    this.lifelineOpensAt,
+    this.question,
+    this.me,
+    this.locked = const [],
+    this.pickOptions = const [],
+    this.reveal,
+    this.winnerIds = const [],
+  });
+
+  factory GameState.fromJson(Map<String, dynamic> j) => GameState(
+    serverNow: DateTime.parse(j['server_now'] as String),
+    phase: GamePhase.parse(j['phase'] as String?),
+    round: (j['round'] as num? ?? 0).toInt(),
+    totalRounds: (j['total_rounds'] as num? ?? 0).toInt(),
+    phaseStartedAt: _time(j['phase_started_at']),
+    phaseDeadline: _time(j['phase_deadline']),
+    teams: j['teams'] == true,
+    iAmReady: j['i_am_ready'] == true,
+    transitions: [
+      for (final t in _list(j['transitions'])) TransitionScreen.fromJson(t),
+    ],
+    players: [for (final p in _list(j['players'])) GamePlayer.fromJson(p)],
+    standings: [
+      for (final s in _list(j['standings'])) GameStanding.fromJson(s),
+    ],
+    teamStandings: [
+      for (final s in _list(j['team_standings'])) TeamStanding.fromJson(s),
+    ],
+    leaderIds: _strings(j['leader_ids']),
+    rule: j['rule'] is Map
+        ? GameRule.fromJson((j['rule'] as Map).cast<String, dynamic>())
+        : null,
+    lifelines: [
+      for (final l in _list(j['lifelines'])) LifelineOption.fromJson(l),
+    ],
+    myLifeline: j['my_lifeline'] as String?,
+    lifelineOpensAt: _time(j['lifeline_opens_at']),
+    question: j['question'] is Map
+        ? GameQuestion.fromJson((j['question'] as Map).cast<String, dynamic>())
+        : null,
+    me: j['me'] is Map
+        ? GameMe.fromJson((j['me'] as Map).cast<String, dynamic>())
+        : null,
+    locked: [
+      for (final l in _list(j['locked']))
+        FoundAnswer(
+          position: (l['position'] as num).toInt(),
+          text: l['text'] as String? ?? '',
+          name: l['name'] as String?,
+        ),
+    ],
+    pickOptions: [
+      for (final o in _list(j['pick_options']))
+        PickOption(
+          key: o['key'] as String,
+          text: o['text'] as String? ?? '',
+          mine: o['mine'] == true,
+        ),
+    ],
+    reveal: j['reveal'] is Map
+        ? GameReveal.fromJson((j['reveal'] as Map).cast<String, dynamic>())
+        : null,
+    winnerIds: _strings(j['winner_ids']),
+  );
+
+  final DateTime serverNow;
+  final GamePhase phase;
+  final int round;
+  final int totalRounds;
+  final DateTime? phaseStartedAt;
+  final DateTime? phaseDeadline;
+  final bool teams;
+  final bool iAmReady;
+  final List<TransitionScreen> transitions;
+  final List<GamePlayer> players;
+  final List<GameStanding> standings;
+  final List<TeamStanding> teamStandings;
+  final List<String> leaderIds;
+  final GameRule? rule;
+  final List<LifelineOption> lifelines;
+  final String? myLifeline;
+  final DateTime? lifelineOpensAt;
+  final GameQuestion? question;
+  final GameMe? me;
+  final List<FoundAnswer> locked;
+  final List<PickOption> pickOptions;
+  final GameReveal? reveal;
+  final List<String> winnerIds;
+
+  /// Identifies the screen; changes whenever the phase or round does.
+  String get phaseKey => '$round:${phase.name}';
+
+  GamePlayer? player(String userId) =>
+      players.where((p) => p.userId == userId).firstOrNull;
+
+  String nameOf(String userId) => player(userId)?.name ?? '';
+}
+
+/// What a player sends as an answer.
+sealed class GameAnswer {
+  const GameAnswer();
+
+  Map<String, Object?> toJson();
+}
+
+class ChoiceAnswer extends GameAnswer {
+  const ChoiceAnswer(this.id);
+
+  final String id;
+
+  @override
+  Map<String, Object?> toJson() => {'choice': id};
+}
+
+class TextAnswer extends GameAnswer {
+  const TextAnswer(this.text);
+
+  final String text;
+
+  @override
+  Map<String, Object?> toJson() => {'text': text};
+}
+
+class OrderAnswer extends GameAnswer {
+  const OrderAnswer(this.ids);
+
+  final List<String> ids;
+
+  @override
+  Map<String, Object?> toJson() => {'order': ids};
+}
+
+class PickAnswer extends GameAnswer {
+  const PickAnswer(this.key);
+
+  final String key;
+
+  @override
+  Map<String, Object?> toJson() => {'pick': key};
+}
+
+/// The server's verdict on one answer.
+class AnswerOutcome {
+  const AnswerOutcome({required this.result, this.position, this.answer});
+
+  factory AnswerOutcome.fromJson(Map<String, dynamic> j) => AnswerOutcome(
+    result: j['result'] as String? ?? '',
+    position: (j['position'] as num?)?.toInt(),
+    answer: j['answer'] as String?,
+  );
+
+  /// correct | wrong | retry | repeat | locked | saved | write_fake
+  final String result;
+  final int? position;
+  final String? answer;
+}

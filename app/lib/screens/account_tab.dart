@@ -668,7 +668,7 @@ class _GoogleButtonState extends State<_GoogleButton> {
       final key = switch (outcome) {
         SignInOutcome.linked => 'account.google_linked',
         SignInOutcome.switchedAccount => 'account.google_switched',
-        SignInOutcome.cancelled => null,
+        SignInOutcome.cancelled || SignInOutcome.redirecting => null,
       };
       if (key != null) {
         messenger.showSnackBar(SnackBar(content: Text(app.t(key))));

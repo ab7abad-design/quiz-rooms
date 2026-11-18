@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/models.dart';
@@ -28,6 +30,43 @@ class SupabaseBackend implements Backend {
       url: _config.url,
       publishableKey: _config.publicKey,
     );
+    await _claimPendingHandoff();
+  }
+
+  /// Browser sign-in leaves the page; the guest's hand-off token waits in
+  /// local storage and is claimed once Google brings the player back.
+  static const _handoffKey = 'pending_guest_handoff';
+
+  Future<void> _claimPendingHandoff() async {
+    if (!kIsWeb) return;
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString(_handoffKey);
+    if (token == null) return;
+    await prefs.remove(_handoffKey);
+    final user = _db.auth.currentUser;
+    if (user == null || user.isAnonymous) return; // sign-in did not finish
+    try {
+      await _db.rpc('claim_guest_handoff', params: {'handoff_token': token});
+    } catch (_) {
+      // The guest's statistics stay with the guest; signing in still worked.
+    }
+  }
+
+  /// Browser: Google's own page, then back here (the phone flow's
+  /// authenticate() does not exist on the web).
+  Future<SignInOutcome> _signInWithGoogleWeb() async {
+    final current = _db.auth.currentUser;
+    if (current != null && current.isAnonymous) {
+      final token = await _db.rpc('create_guest_handoff') as String;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_handoffKey, token);
+    }
+    await _db.auth.signInWithOAuth(
+      OAuthProvider.google,
+      redirectTo: Uri.base.origin,
+      authScreenLaunchMode: LaunchMode.platformDefault,
+    );
+    return SignInOutcome.redirecting;
   }
 
   @override
@@ -75,6 +114,7 @@ class SupabaseBackend implements Backend {
 
   @override
   Future<SignInOutcome> signInWithGoogle() => _guard(() async {
+    if (kIsWeb) return _signInWithGoogleWeb();
     if (_config.googleClientId.isEmpty) {
       throw const BackendFailure('Google sign-in is not configured');
     }
@@ -752,6 +792,44 @@ class SupabaseBackend implements Backend {
         .eq('user_id', _db.auth.currentUser!.id)
         .eq('muted_id', userId),
   );
+
+  // --- Game ----------------------------------------------------------------
+
+  @override
+  Future<GameState> gameState(String roomId) => _guard(() async {
+    final res = await _db.rpc('game_state', params: {'room': roomId});
+    return GameState.fromJson((res as Map).cast<String, dynamic>());
+  });
+
+  @override
+  Future<void> gameReady(String roomId) =>
+      _guard(() => _db.rpc('game_ready', params: {'room': roomId}));
+
+  @override
+  Future<void> gameAdvance(String roomId) =>
+      _guard(() => _db.rpc('game_advance', params: {'room': roomId}));
+
+  @override
+  Future<AnswerOutcome> gameAnswer(String roomId, GameAnswer answer) =>
+      _guard(() async {
+        final res = await _db.rpc(
+          'game_answer',
+          params: {'room': roomId, 'answer': answer.toJson()},
+        );
+        return AnswerOutcome.fromJson((res as Map).cast<String, dynamic>());
+      });
+
+  @override
+  Future<void> useLifeline(String roomId, String key, {String? targetId}) =>
+      _guard(
+        () => _db.rpc(
+          'game_use_lifeline',
+          params: {'room': roomId, 'lifeline': key, 'target': targetId},
+        ),
+      );
+
+  @override
+  String mediaUrl(String path) => _publicUrl('question-media', path);
 
   // --- Helpers -------------------------------------------------------------
 

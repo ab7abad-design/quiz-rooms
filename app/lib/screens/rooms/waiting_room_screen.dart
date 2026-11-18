@@ -9,6 +9,7 @@ import '../../backend/backend.dart';
 import '../../core/app_state.dart';
 import '../../models/models.dart';
 import '../account_tab.dart' show PlayerAvatar;
+import '../game/game_view.dart';
 import 'room_chat_view.dart';
 import 'room_ui.dart';
 
@@ -320,8 +321,13 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
                     ),
                   ),
                 )
-              : room.status == RoomStatus.playing
-              ? const _Started()
+              : room.status == RoomStatus.playing ||
+                    room.status == RoomStatus.finished
+              ? GameView(
+                  roomId: widget.roomId,
+                  avatarUrls: _avatarUrls,
+                  bubbleFor: _bubble,
+                )
               : _body(context, room),
         ),
         bottomNavigationBar: room == null
@@ -952,41 +958,6 @@ class _VoteBanner extends StatelessWidget {
                 style: TextStyle(color: scheme.onErrorContainer),
               )
             : null,
-      ),
-    );
-  }
-}
-
-class _Started extends StatelessWidget {
-  const _Started();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.rocket_launch,
-              size: 64,
-              color: theme.colorScheme.primary,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              context.t('room.started_title'),
-              style: theme.textTheme.headlineSmall,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              context.t('room.started_body'),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge,
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -1,0 +1,204 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:quiz_rooms/backend/backend.dart';
+import 'package:quiz_rooms/models/models.dart';
+
+import 'rooms_test.dart' show enterWaitingRoom;
+import 'support.dart';
+
+/// Enters a room whose match is already in [game].
+Future<FakeBackend> startGame(
+  WidgetTester tester,
+  Map<String, dynamic> game,
+) async {
+  final backend = FakeBackend()..game = game;
+  await enterWaitingRoom(tester, backend);
+  backend.status = RoomStatus.playing;
+  backend.serverChanged();
+  await tester.pumpAndSettle();
+  return backend;
+}
+
+void main() {
+  testWidgets('intro: how to play, and «جاهز»', (tester) async {
+    final backend = await startGame(tester, gameJson('intro'));
+    expect(find.text('طريقة اللعب'), findsOneWidget);
+    expect(find.text('عدد الجولات: 5'), findsOneWidget);
+    await tester.tap(find.text('جاهز'));
+    await tester.pumpAndSettle();
+    expect(backend.gameCalls, contains('ready'));
+  });
+
+  testWidgets('choices: one tap answers; correct shows colour, icon, words', (
+    tester,
+  ) async {
+    final backend = await startGame(
+      tester,
+      gameJson('question', {
+        'rule': rule('mcq'),
+        'question': question(
+          'أكبر كوكب؟',
+          options: [('a1', 'المشتري'), ('a2', 'زحل')],
+        ),
+        'me': {'finished': false},
+      }),
+    );
+    backend.judge = (_) => const AnswerOutcome(result: 'correct');
+    expect(find.text('أكبر كوكب؟'), findsOneWidget);
+    await tester.tap(find.text('المشتري'));
+    await tester.pumpAndSettle();
+    expect(backend.gameCalls, contains('answer {"choice":"a1"}'));
+    expect(find.text('صحيح!'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsWidgets);
+  });
+
+  testWidgets('top ten: my answers, answers locked by others, attempts left', (
+    tester,
+  ) async {
+    await startGame(
+      tester,
+      gameJson('question', {
+        'rule': rule('top_ten', addons: ['first_correct']),
+        'question': question('أشهر الفواكه', answerCount: 10),
+        'me': {
+          'attempts': 1,
+          'found': [
+            {'position': 10, 'text': 'كيوي'},
+          ],
+        },
+        'locked': [
+          {'position': 9, 'text': 'تين', 'user_id': 'p2', 'name': 'نورة'},
+          {'position': 10, 'text': 'كيوي', 'user_id': 'g1', 'name': 'سعد'},
+        ],
+      }),
+    );
+    expect(find.text('كيوي'), findsOneWidget);
+    expect(find.text('تين (نورة)'), findsOneWidget);
+    expect(find.text('المحاولات المتبقية: 2'), findsOneWidget);
+  });
+
+  testWidgets('order: drag list, confirm sends the order once', (tester) async {
+    final backend = await startGame(
+      tester,
+      gameJson('question', {
+        'rule': rule('order'),
+        'question': question(
+          'رتّب من الأصغر',
+          options: [('i2', 'اثنان'), ('i1', 'واحد')],
+        ),
+        'me': {'finished': false},
+      }),
+    );
+    await tester.tap(find.text('تأكيد الترتيب'));
+    await tester.pumpAndSettle();
+    expect(backend.gameCalls, contains('answer {"order":["i2","i1"]}'));
+  });
+
+  testWidgets('rule card: a lifeline that targets asks on whom', (
+    tester,
+  ) async {
+    final backend = await startGame(
+      tester,
+      gameJson('rule', {
+        'rule': rule('mcq'),
+        'lifelines': [
+          {
+            'key': 'freeze',
+            'name': {'ar': 'تجميد منافس'},
+            'description': {'ar': 'لاعب تختاره لا يجيب أول ثوانٍ'},
+            'needs_target': true,
+            'uses_left': 1,
+          },
+        ],
+        'lifeline_opens_at': DateTime.now().toUtc().toIso8601String(),
+      }),
+    );
+    expect(find.text('خيارات متعددة'), findsOneWidget);
+    await tester.tap(find.text('تجميد منافس (1)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('نورة'));
+    await tester.pumpAndSettle();
+    expect(backend.gameCalls, contains('lifeline freeze p2'));
+  });
+
+  testWidgets('reveal: my points, the answer, who used what', (tester) async {
+    await startGame(
+      tester,
+      gameJson('reveal', {
+        'rule': rule('mcq'),
+        'question': question('أكبر كوكب؟'),
+        'me': {'points': 20},
+        'reveal': {
+          'answers': [
+            {'id': 'a1', 'position': 1, 'text': 'المشتري', 'correct': true},
+            {'id': 'a2', 'position': 2, 'text': 'زحل', 'correct': false},
+          ],
+          'players': [
+            {
+              'user_id': 'g1',
+              'name': 'سعد',
+              'points': 20,
+              'correct': true,
+              'lifeline': 'double',
+              'lifeline_name': {'ar': 'مضاعفة النقاط'},
+            },
+          ],
+        },
+      }),
+    );
+    expect(find.text('+20'), findsOneWidget);
+    expect(find.text('المشتري'), findsOneWidget);
+    expect(find.text('زحل'), findsNothing);
+    expect(find.text('استخدم: مضاعفة النقاط'), findsOneWidget);
+  });
+
+  testWidgets('top ten reveal: every answer, its points, who found it', (
+    tester,
+  ) async {
+    final r = rule('top_ten');
+    (r['format'] as Map)['params'] = {
+      'attempts': 1,
+      'rank_points': [1, 2, 3],
+    };
+    await startGame(
+      tester,
+      gameJson('reveal', {
+        'rule': r,
+        'question': question('أشهر الفواكه'),
+        'me': {'points': 3},
+        'reveal': {
+          'answers': [
+            {'id': 'a1', 'position': 1, 'text': 'تفاح', 'correct': true},
+            {'id': 'a2', 'position': 2, 'text': 'موز', 'correct': true},
+            {'id': 'a3', 'position': 3, 'text': 'كيوي', 'correct': true},
+          ],
+          'players': [
+            {
+              'user_id': 'p2',
+              'name': 'نورة',
+              'points': 3,
+              'correct': true,
+              'found': [3],
+            },
+          ],
+        },
+      }),
+    );
+    expect(find.text('موز'), findsOneWidget, reason: 'nobody wrote it');
+    expect(find.text('2 ن'), findsOneWidget);
+    expect(find.text('وجدها: نورة'), findsOneWidget);
+  });
+
+  testWidgets('finished: the winner and the final standings', (tester) async {
+    await startGame(
+      tester,
+      gameJson('finished', {
+        'winner_ids': ['g1'],
+      }),
+    );
+    expect(find.text('الفائز: سعد'), findsOneWidget);
+    expect(find.text('مبروك! أنت الفائز'), findsOneWidget);
+    expect(find.text('10 نقطة'), findsOneWidget);
+    expect(find.text('جاهز'), findsNothing);
+  });
+}
