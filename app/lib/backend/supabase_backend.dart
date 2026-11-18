@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -175,9 +176,20 @@ class SupabaseBackend implements Backend {
         .eq('locale', locale);
     final modes = await _db
         .from('game_modes')
-        .select('key, name, description, icon_path')
+        .select(
+          'id, key, name, description, icon_path, delivery, creator_options',
+        )
         .eq('enabled', true)
         .order('sort');
+    final lifelineModes = {
+      for (final c
+          in await _db
+              .from('mode_components')
+              .select('mode_id')
+              .eq('component_kind', 'lifeline')
+              .eq('enabled', true))
+        c['mode_id'] as String,
+    };
     final versions = await _db
         .from('app_versions')
         .select()
@@ -196,6 +208,12 @@ class SupabaseBackend implements Backend {
             iconUrl: m['icon_path'] == null
                 ? null
                 : _publicUrl('app-assets', m['icon_path'] as String),
+            creatorOptions: [
+              for (final o in (m['creator_options'] as List? ?? const []))
+                o as String,
+            ],
+            isBoard: m['delivery'] == 'board_turns',
+            hasLifelines: lifelineModes.contains(m['id']),
           ),
       ],
       versionRule: v == null
@@ -250,6 +268,7 @@ class SupabaseBackend implements Backend {
       notifications: settings['notifications'] != false,
       locale: settings['locale'] as String? ?? 'ar',
       matchesPlayed: (a['matches_played'] as num? ?? 0).toInt(),
+      limits: (tierWrap['limits'] as Map?)?.cast<String, Object?>() ?? const {},
     );
   });
 
@@ -329,6 +348,241 @@ class SupabaseBackend implements Backend {
   @override
   Future<void> touchLastSeen() => _guard(() => _db.rpc('touch_last_seen'));
 
+  // --- Rooms ---------------------------------------------------------------
+
+  @override
+  Future<List<CategoryGroup>> categoryTree(String modeKey) => _guard(() async {
+    final mode = await _db
+        .from('game_modes')
+        .select('id, separate_bank')
+        .eq('key', modeKey)
+        .single();
+    var groupsQuery = _db.from('question_groups').select('id, name');
+    groupsQuery = mode['separate_bank'] == true
+        ? groupsQuery.eq('mode_id', mode['id'] as String)
+        : groupsQuery.isFilter('mode_id', null);
+    final groups = await groupsQuery.eq('enabled', true).order('sort');
+    final cats = await _db
+        .from('question_categories')
+        .select('id, group_id, name')
+        .eq('enabled', true)
+        .order('sort');
+    return [
+      for (final g in groups)
+        CategoryGroup(
+          id: g['id'] as String,
+          name: _ar(g['name']),
+          categories: [
+            for (final c in cats)
+              if (c['group_id'] == g['id'])
+                CategoryInfo(id: c['id'] as String, name: _ar(c['name'])),
+          ],
+        ),
+    ];
+  });
+
+  @override
+  Future<List<RoomSummary>> listRooms(String modeKey) => _guard(() async {
+    final rows =
+        await _db.rpc('list_rooms', params: {'mode_key': modeKey}) as List;
+    return [
+      for (final r in rows.cast<Map<String, dynamic>>())
+        RoomSummary(
+          id: r['id'] as String,
+          code: r['code'] as String,
+          hostName: r['host_name'] as String? ?? '',
+          players: (r['players'] as num).toInt(),
+          maxPlayers: (r['max_players'] as num).toInt(),
+          teamsEnabled: r['teams_enabled'] == true,
+        ),
+    ];
+  });
+
+  @override
+  Future<String> createRoom(String modeKey, RoomSettings settings) => _guard(
+    () async => await _db.rpc(
+      'create_room',
+      params: {'mode_key': modeKey, 'settings': settings.toJson()},
+    ) as String,
+  );
+
+  @override
+  Future<String> joinRoom(
+    String code, {
+    required String displayName,
+    String? avatarId,
+  }) => _guard(
+    () async => await _db.rpc(
+      'join_room',
+      params: {
+        'room_code': code,
+        'display_name': displayName,
+        'avatar_id': avatarId,
+      },
+    ) as String,
+  );
+
+  @override
+  Future<void> leaveRoom(String roomId) =>
+      _guard(() => _db.rpc('leave_room', params: {'room': roomId}));
+
+  @override
+  Future<RoomSnapshot> roomState(String roomId) => _guard(() async {
+    final s = (await _db.rpc('room_state', params: {'room': roomId}) as Map)
+        .cast<String, dynamic>();
+    final r = (s['room'] as Map).cast<String, dynamic>();
+    final mode = (s['mode'] as Map).cast<String, dynamic>();
+    final picks = <String, List<String>>{};
+    for (final p in (s['picks'] as List).cast<Map<String, dynamic>>()) {
+      (picks[p['user_id'] as String] ??= []).add(p['category_id'] as String);
+    }
+    int? optInt(Object? v) => (v as num?)?.toInt();
+    return RoomSnapshot(
+      serverNow: DateTime.parse(s['server_now'] as String),
+      myStatus: s['my_status'] as String,
+      id: r['id'] as String,
+      code: r['code'] as String,
+      status: RoomStatus.values.byName(r['status'] as String),
+      hostId: r['host_id'] as String?,
+      modeKey: mode['key'] as String,
+      modeName: _ar(mode['name']),
+      isBoard: mode['delivery'] == 'board_turns',
+      creatorOptions: [
+        for (final o in (mode['creator_options'] as List? ?? const []))
+          o as String,
+      ],
+      isPrivate: r['is_private'] == true,
+      groupIds: [for (final g in (r['group_ids'] as List)) g as String],
+      questionTimeMs: (r['question_time_ms'] as num).toInt(),
+      rounds: optInt(r['rounds']),
+      categoryCount: optInt(r['category_count']),
+      maxPlayers: (r['max_players'] as num).toInt(),
+      lifelines: r['lifelines'] == true,
+      teamsEnabled: r['teams_enabled'] == true,
+      teamCount: (r['team_count'] as num).toInt(),
+      readyDeadline: r['ready_deadline'] == null
+          ? null
+          : DateTime.parse(r['ready_deadline'] as String),
+      pickQuota: (s['pick_quota'] as num).toInt(),
+      hostImmune: s['host_immune'] == true,
+      maxTeams: (s['max_teams'] as num).toInt(),
+      players: [
+        for (final p in (s['players'] as List).cast<Map<String, dynamic>>())
+          RoomPlayer(
+            userId: p['user_id'] as String,
+            name: p['name'] as String,
+            avatarId: p['avatar_id'] as String?,
+            team: optInt(p['team']),
+            teamLeader: p['team_leader'] == true,
+            ready: p['ready'] == true,
+          ),
+      ],
+      picks: picks,
+      votes: [
+        for (final v in (s['votes'] as List).cast<Map<String, dynamic>>())
+          KickVoteInfo(
+            id: v['id'] as String,
+            targetId: v['target_id'] as String,
+            yes: (v['yes'] as num).toInt(),
+            eligible: (v['eligible'] as num).toInt(),
+            iVoted: v['i_voted'] == true,
+            iCanVote: v['i_can_vote'] == true,
+          ),
+      ],
+    );
+  });
+
+  final Map<String, _RoomChannel> _rooms = {};
+
+  /// One private realtime channel per room (`room:<id>`), shared by
+  /// [roomChanges] and [roomPresence]. Presence is keyed by user id.
+  _RoomChannel _channel(String roomId) => _rooms.putIfAbsent(roomId, () {
+    final uid = _db.auth.currentUser!.id;
+    final rc = _RoomChannel();
+    final ch = _db.channel(
+      'room:$roomId',
+      opts: RealtimeChannelConfig(private: true, key: uid),
+    );
+    rc.channel = ch;
+    ch
+        .onBroadcast(event: 'changed', callback: (_) => rc.changes.add(null))
+        .onPresenceSync((_) {
+          rc.presence.add({for (final s in ch.presenceState()) s.key});
+        })
+        .subscribe((status, error) async {
+          if (status == RealtimeSubscribeStatus.subscribed) {
+            await ch.track({'user_id': uid});
+            // Catch up on anything missed while connecting.
+            rc.changes.add(null);
+          }
+        });
+    return rc;
+  });
+
+  @override
+  Stream<void> roomChanges(String roomId) => _channel(roomId).changes.stream;
+
+  @override
+  Stream<Set<String>> roomPresence(String roomId) =>
+      _channel(roomId).presence.stream;
+
+  @override
+  Future<void> closeRoom(String roomId) async {
+    final rc = _rooms.remove(roomId);
+    if (rc == null) return;
+    await _db.removeChannel(rc.channel);
+    await rc.changes.close();
+    await rc.presence.close();
+  }
+
+  @override
+  Future<void> pickCategories(String roomId, List<String> categoryIds) =>
+      _guard(
+        () => _db.rpc(
+          'pick_categories',
+          params: {'room': roomId, 'category_ids': categoryIds},
+        ),
+      );
+
+  @override
+  Future<void> setReady(String roomId, {required bool ready}) => _guard(
+    () => _db.rpc('set_ready', params: {'room': roomId, 'ready': ready}),
+  );
+
+  @override
+  Future<void> advanceRoom(String roomId) =>
+      _guard(() => _db.rpc('advance_room', params: {'room': roomId}));
+
+  @override
+  Future<void> setTeams(
+    String roomId, {
+    required bool enabled,
+    int teamCount = 2,
+  }) => _guard(
+    () => _db.rpc(
+      'set_teams',
+      params: {'room': roomId, 'enabled': enabled, 'team_count': teamCount},
+    ),
+  );
+
+  @override
+  Future<void> placeInTeam(String roomId, String userId, int team) => _guard(
+    () => _db.rpc(
+      'place_in_team',
+      params: {'room': roomId, 'player': userId, 'team': team},
+    ),
+  );
+
+  @override
+  Future<void> voteKick(String roomId, String targetUserId) => _guard(
+    () =>
+        _db.rpc('vote_kick', params: {'room': roomId, 'target': targetUserId}),
+  );
+
+  @override
+  Future<void> touchRoom(String roomId) =>
+      _guard(() => _db.rpc('touch_room', params: {'room': roomId}));
+
   // --- Helpers -------------------------------------------------------------
 
   String _publicUrl(String bucket, String path) =>
@@ -351,4 +605,10 @@ class SupabaseBackend implements Backend {
       );
     }
   }
+}
+
+class _RoomChannel {
+  late final RealtimeChannel channel;
+  final changes = StreamController<void>.broadcast();
+  final presence = StreamController<Set<String>>.broadcast();
 }

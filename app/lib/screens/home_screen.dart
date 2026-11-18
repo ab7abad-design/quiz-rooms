@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
 import 'account_tab.dart';
+import 'rooms/mode_rooms_screen.dart';
 
 /// Three tabs: game types, public chat, my account.
 class HomeScreen extends StatefulWidget {
@@ -88,8 +89,10 @@ class _GamesTab extends StatelessWidget {
             child: Card(
               clipBehavior: Clip.antiAlias,
               child: InkWell(
-                onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(context.t('games.soon'))),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ModeRoomsScreen(mode: m),
+                  ),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.lg),

@@ -1,8 +1,5 @@
-/// Support for doing something awesome.
-///
-/// More dartdocs go here.
+/// Game logic for quiz rooms: pure Dart, no backend or Flutter imports, so
+/// it runs the same in the app, in tests and on any host.
 library;
 
-export 'src/game_core_base.dart';
-
-// TODO: Export any libraries intended for clients of this package.
+export 'src/room_rules.dart';

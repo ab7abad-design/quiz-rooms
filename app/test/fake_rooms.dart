@@ -1,0 +1,125 @@
+import 'dart:async';
+
+import 'package:quiz_rooms/backend/backend.dart';
+import 'package:quiz_rooms/models/models.dart';
+
+/// In-memory rooms for widget tests: one room, rules simplified (the real
+/// rules are tested on the server).
+mixin FakeRooms {
+  String get myId;
+  final roomCalls = <String>[];
+  final _changes = StreamController<void>.broadcast();
+  final _presence = StreamController<Set<String>>.broadcast();
+
+  List<RoomSummary> openRooms = [];
+  String code = 'ABC234';
+  String myStatus = 'active';
+  RoomStatus status = RoomStatus.waiting;
+  List<RoomPlayer> players = [];
+  Map<String, List<String>> picks = {};
+  DateTime? deadline;
+
+  final groups = const [
+    CategoryGroup(
+      id: 'g1',
+      name: 'جغرافيا',
+      categories: [
+        CategoryInfo(id: 'c1', name: 'عواصم'),
+        CategoryInfo(id: 'c2', name: 'أعلام'),
+      ],
+    ),
+  ];
+
+  /// Simulates a server-side change (another player, the tick...).
+  void serverChanged() => _changes.add(null);
+
+  Future<List<CategoryGroup>> categoryTree(String modeKey) async => groups;
+
+  Future<List<RoomSummary>> listRooms(String modeKey) async => openRooms;
+
+  Future<String> createRoom(String modeKey, RoomSettings settings) async {
+    roomCalls.add('create $modeKey groups=${settings.groupIds}');
+    return code;
+  }
+
+  Future<String> joinRoom(
+    String code, {
+    required String displayName,
+    String? avatarId,
+  }) async {
+    roomCalls.add('join $code $displayName');
+    players = [...players, RoomPlayer(userId: myId, name: displayName)];
+    return 'r1';
+  }
+
+  Future<void> leaveRoom(String roomId) async => roomCalls.add('leave');
+
+  Future<RoomSnapshot> roomState(String roomId) async => RoomSnapshot(
+    serverNow: DateTime.now(),
+    myStatus: myStatus,
+    id: roomId,
+    code: code,
+    status: status,
+    hostId: myId,
+    modeKey: 'quick',
+    modeName: 'سؤال سريع',
+    isBoard: false,
+    creatorOptions: const ['categories', 'teams'],
+    isPrivate: false,
+    groupIds: const ['g1'],
+    questionTimeMs: 20000,
+    rounds: 10,
+    maxPlayers: 8,
+    lifelines: false,
+    teamsEnabled: false,
+    teamCount: 2,
+    readyDeadline: deadline,
+    pickQuota: 1,
+    hostImmune: false,
+    maxTeams: 2,
+    players: players,
+    picks: picks,
+    votes: const [],
+  );
+
+  Stream<void> roomChanges(String roomId) => _changes.stream;
+
+  Stream<Set<String>> roomPresence(String roomId) => _presence.stream;
+
+  Future<void> closeRoom(String roomId) async {}
+
+  Future<void> pickCategories(String roomId, List<String> categoryIds) async {
+    roomCalls.add('pick $categoryIds');
+    picks = {...picks, myId: categoryIds};
+  }
+
+  Future<void> setReady(String roomId, {required bool ready}) async {
+    roomCalls.add('ready $ready');
+    players = [
+      for (final p in players)
+        p.userId == myId
+            ? RoomPlayer(userId: p.userId, name: p.name, ready: ready)
+            : p,
+    ];
+  }
+
+  Future<void> advanceRoom(String roomId) async => roomCalls.add('advance');
+
+  Future<void> setTeams(
+    String roomId, {
+    required bool enabled,
+    int teamCount = 2,
+  }) async => roomCalls.add('teams $enabled');
+
+  Future<void> placeInTeam(String roomId, String userId, int team) async =>
+      roomCalls.add('team $userId $team');
+
+  Future<void> voteKick(String roomId, String targetUserId) async =>
+      roomCalls.add('kick $targetUserId');
+
+  Future<void> touchRoom(String roomId) async {}
+}
+
+/// Thrown by fakes to mimic a server rule refusing an action.
+BackendFailure roomRefusal(String reason) =>
+    BackendFailure(reason, code: '22023');

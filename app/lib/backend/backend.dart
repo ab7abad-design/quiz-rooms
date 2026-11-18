@@ -72,6 +72,61 @@ abstract class Backend {
 
   /// Tells the server the player is active.
   Future<void> touchLastSeen();
+
+  // --- Rooms ---------------------------------------------------------------
+
+  /// Groups and their enabled categories for [modeKey]'s question bank.
+  Future<List<CategoryGroup>> categoryTree(String modeKey);
+
+  /// Open public rooms of a mode that still wait for players.
+  Future<List<RoomSummary>> listRooms(String modeKey);
+
+  /// Creates a room and returns its code (the creator joins next).
+  Future<String> createRoom(String modeKey, RoomSettings settings);
+
+  /// Joins by code with this room's name and avatar; returns the room id.
+  Future<String> joinRoom(
+    String code, {
+    required String displayName,
+    String? avatarId,
+  });
+
+  Future<void> leaveRoom(String roomId);
+
+  Future<RoomSnapshot> roomState(String roomId);
+
+  /// Fires whenever anything in the room changes (then read [roomState]).
+  /// While listened to, this device counts as present in the room.
+  Stream<void> roomChanges(String roomId);
+
+  /// User ids whose app is open in the room right now (others look away).
+  Stream<Set<String>> roomPresence(String roomId);
+
+  /// Stops [roomChanges] / [roomPresence] for this room.
+  Future<void> closeRoom(String roomId);
+
+  Future<void> pickCategories(String roomId, List<String> categoryIds);
+
+  Future<void> setReady(String roomId, {required bool ready});
+
+  /// The countdown ended on this phone: asks the server to start if due.
+  Future<void> advanceRoom(String roomId);
+
+  /// Host only.
+  Future<void> setTeams(
+    String roomId, {
+    required bool enabled,
+    int teamCount = 2,
+  });
+
+  /// A player joins a team; the host may place anyone.
+  Future<void> placeInTeam(String roomId, String userId, int team);
+
+  /// Starts a kick vote or adds this player's yes vote. Cannot be undone.
+  Future<void> voteKick(String roomId, String targetUserId);
+
+  /// Keeps this player present while in the room.
+  Future<void> touchRoom(String roomId);
 }
 
 enum SignInOutcome {

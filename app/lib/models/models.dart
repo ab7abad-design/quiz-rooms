@@ -14,12 +14,26 @@ class GameModeInfo {
     required this.name,
     required this.description,
     this.iconUrl,
+    this.creatorOptions = const [],
+    this.isBoard = false,
+    this.hasLifelines = false,
   });
 
   final String key;
   final String name;
   final String description;
   final String? iconUrl;
+
+  /// Room settings the creator may change in this mode.
+  final List<String> creatorOptions;
+
+  /// Category board (turns on a board) instead of questions for everyone.
+  final bool isBoard;
+
+  /// The mode has at least one lifeline enabled.
+  final bool hasLifelines;
+
+  bool allows(String option) => creatorOptions.contains(option);
 }
 
 class AppVersionRule {
@@ -80,7 +94,14 @@ class AccountInfo {
     required this.notifications,
     required this.locale,
     required this.matchesPlayed,
+    this.limits = const {},
   });
+
+  /// The player's tier limits (max_players, max_rounds, max_teams, ...).
+  final Map<String, Object?> limits;
+
+  int limit(String key, int fallback) =>
+      (limits[key] as num?)?.toInt() ?? fallback;
 
   final String userId;
   final bool isGuest;
@@ -105,4 +126,185 @@ class AccountInfo {
 
   /// The picture to show: custom photo first, then the ready avatar.
   String? get pictureUrl => customAvatarUrl ?? avatarUrl;
+}
+
+// --- Rooms -------------------------------------------------------------------
+
+class CategoryInfo {
+  const CategoryInfo({required this.id, required this.name});
+
+  final String id;
+  final String name;
+}
+
+/// A group (تصنيف) with its enabled categories (فئات).
+class CategoryGroup {
+  const CategoryGroup({
+    required this.id,
+    required this.name,
+    required this.categories,
+  });
+
+  final String id;
+  final String name;
+  final List<CategoryInfo> categories;
+}
+
+/// What the creator chose. Keys the mode does not let them change are
+/// ignored by the server.
+class RoomSettings {
+  const RoomSettings({
+    required this.groupIds,
+    required this.questionTimeMs,
+    this.rounds,
+    this.categoryCount,
+    required this.maxPlayers,
+    this.lifelines = false,
+    this.isPrivate = false,
+  });
+
+  final List<String> groupIds;
+  final int questionTimeMs;
+  final int? rounds;
+  final int? categoryCount;
+  final int maxPlayers;
+  final bool lifelines;
+  final bool isPrivate;
+
+  Map<String, Object?> toJson() => {
+    'group_ids': groupIds,
+    'question_time_ms': questionTimeMs,
+    'rounds': ?rounds,
+    'category_count': ?categoryCount,
+    'max_players': maxPlayers,
+    'lifelines': lifelines,
+    'is_private': isPrivate,
+  };
+}
+
+/// One line of the open rooms list.
+class RoomSummary {
+  const RoomSummary({
+    required this.id,
+    required this.code,
+    required this.hostName,
+    required this.players,
+    required this.maxPlayers,
+    required this.teamsEnabled,
+  });
+
+  final String id;
+  final String code;
+  final String hostName;
+  final int players;
+  final int maxPlayers;
+  final bool teamsEnabled;
+
+  bool get isFull => players >= maxPlayers;
+}
+
+class RoomPlayer {
+  const RoomPlayer({
+    required this.userId,
+    required this.name,
+    this.avatarId,
+    this.team,
+    this.teamLeader = false,
+    this.ready = false,
+  });
+
+  final String userId;
+  final String name;
+  final String? avatarId;
+  final int? team;
+  final bool teamLeader;
+  final bool ready;
+}
+
+class KickVoteInfo {
+  const KickVoteInfo({
+    required this.id,
+    required this.targetId,
+    required this.yes,
+    required this.eligible,
+    required this.iVoted,
+    required this.iCanVote,
+  });
+
+  final String id;
+  final String targetId;
+  final int yes;
+  final int eligible;
+  final bool iVoted;
+  final bool iCanVote;
+}
+
+enum RoomStatus { waiting, playing, finished, closed }
+
+/// Everything the waiting room shows, as the server sees it right now.
+class RoomSnapshot {
+  const RoomSnapshot({
+    required this.serverNow,
+    required this.myStatus,
+    required this.id,
+    required this.code,
+    required this.status,
+    required this.hostId,
+    required this.modeKey,
+    required this.modeName,
+    required this.isBoard,
+    required this.creatorOptions,
+    required this.isPrivate,
+    required this.groupIds,
+    required this.questionTimeMs,
+    this.rounds,
+    this.categoryCount,
+    required this.maxPlayers,
+    required this.lifelines,
+    required this.teamsEnabled,
+    required this.teamCount,
+    this.readyDeadline,
+    required this.pickQuota,
+    required this.hostImmune,
+    required this.maxTeams,
+    required this.players,
+    required this.picks,
+    required this.votes,
+  });
+
+  final DateTime serverNow;
+
+  /// active, left or kicked.
+  final String myStatus;
+  final String id;
+  final String code;
+  final RoomStatus status;
+  final String? hostId;
+  final String modeKey;
+  final String modeName;
+  final bool isBoard;
+  final List<String> creatorOptions;
+  final bool isPrivate;
+  final List<String> groupIds;
+  final int questionTimeMs;
+  final int? rounds;
+  final int? categoryCount;
+  final int maxPlayers;
+  final bool lifelines;
+  final bool teamsEnabled;
+  final int teamCount;
+  final DateTime? readyDeadline;
+  final int pickQuota;
+  final bool hostImmune;
+  final int maxTeams;
+  final List<RoomPlayer> players;
+
+  /// user id -> picked category ids.
+  final Map<String, List<String>> picks;
+  final List<KickVoteInfo> votes;
+
+  RoomPlayer? player(String userId) =>
+      players.where((p) => p.userId == userId).firstOrNull;
+
+  bool allows(String option) => creatorOptions.contains(option);
 }
