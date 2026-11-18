@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quiz_rooms/backend/backend.dart';
 import 'package:quiz_rooms/core/texts.dart';
 import 'package:quiz_rooms/main.dart';
 import 'package:quiz_rooms/models/models.dart';
+
 import 'fake_rooms.dart';
 export 'fake_rooms.dart';
 
@@ -30,6 +32,8 @@ class FakeBackend with FakeRooms implements Backend {
   final _sessions = StreamController<PlayerSession?>.broadcast();
   String? displayName;
   bool sounds = true;
+  bool guest = true;
+  bool testMode = false;
   int matches = 0;
   Map<String, String> serverTexts = {'home.tab.games': 'الألعاب'};
 
@@ -93,9 +97,12 @@ class FakeBackend with FakeRooms implements Backend {
   @override
   Future<AccountInfo> myAccount() async => AccountInfo(
     userId: 'g1',
-    isGuest: true,
+    isGuest: guest,
+    email: guest ? null : 'player@test.local',
     displayName: displayName,
-    tierName: 'زائر',
+    tierName: guest ? 'زائر' : 'عادي',
+    tierRank: guest ? 0 : 10,
+    testMode: testMode,
     stats: {'matches': matches, 'correct_pct': 75},
     soundsOn: sounds,
     notifications: true,
@@ -149,4 +156,3 @@ Future<void> pumpApp(WidgetTester tester, FakeBackend backend) async {
   await app.state.start();
   await tester.pumpAndSettle();
 }
-

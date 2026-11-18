@@ -26,6 +26,12 @@ mixin FakeRooms {
       categories: [
         CategoryInfo(id: 'c1', name: 'عواصم'),
         CategoryInfo(id: 'c2', name: 'أعلام'),
+        CategoryInfo(
+          id: 'c3',
+          name: 'خرائط',
+          requiredTierName: 'ذهبي',
+          requiredTierRank: 20,
+        ),
       ],
     ),
   ];
@@ -104,6 +110,11 @@ mixin FakeRooms {
   }
 
   Future<void> advanceRoom(String roomId) async => roomCalls.add('advance');
+
+  Future<void> forceStart(String roomId) async {
+    roomCalls.add('force');
+    status = RoomStatus.playing;
+  }
 
   Future<void> setTeams(
     String roomId, {

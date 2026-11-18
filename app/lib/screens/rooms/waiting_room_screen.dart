@@ -357,17 +357,33 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
             runSpacing: AppSpacing.xs,
             children: [
               for (final c in g.categories)
-                FilterChip(
-                  label: Text(c.name),
-                  selected: mine.contains(c.id),
-                  onSelected:
-                      _busy ||
-                          !iPick ||
-                          (room.teamsEnabled &&
-                              room.player(_me)?.team == null) ||
-                          (room.isBoard && takenByOthers.contains(c.id))
-                      ? null
-                      : (_) => _togglePick(room, c.id),
+                Builder(
+                  builder: (context) {
+                    final account = context.app.account;
+                    // Reserved for a higher tier: shown, locked, labelled.
+                    final locked =
+                        !(account?.testMode ?? false) &&
+                        !c.openTo(account?.tierRank ?? 0);
+                    final chip = FilterChip(
+                      avatar: locked ? const Icon(Icons.lock, size: 16) : null,
+                      label: Text(
+                        locked
+                            ? '${c.name} · ${context.t('waiting.tier_only', {'tier': c.requiredTierName})}'
+                            : c.name,
+                      ),
+                      selected: mine.contains(c.id),
+                      onSelected:
+                          locked ||
+                              _busy ||
+                              !iPick ||
+                              (room.teamsEnabled &&
+                                  room.player(_me)?.team == null) ||
+                              (room.isBoard && takenByOthers.contains(c.id))
+                          ? null
+                          : (_) => _togglePick(room, c.id),
+                    );
+                    return chip;
+                  },
                 ),
             ],
           ),
@@ -513,6 +529,23 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
                 ),
               ),
             ),
+            // Test mode (owner / testers): start now, no requirements.
+            if ((context.app.account?.testMode ?? false) &&
+                room.hostId == _me) ...[
+              const SizedBox(height: AppSpacing.sm),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _busy
+                      ? null
+                      : () => _act(
+                          () => context.app.backend.forceStart(widget.roomId),
+                        ),
+                  icon: const Icon(Icons.science_outlined),
+                  label: Text(context.t('waiting.force_start')),
+                ),
+              ),
+            ],
           ],
         ),
       ),

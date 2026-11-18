@@ -22,32 +22,79 @@ class AccountTab extends StatelessWidget {
         (app.config?.setting<num>('guest.signup_reminder_after_matches', 0) ??
                 0)
             .toInt();
+    // A guest sees only sign-in and settings; everything else appears once
+    // they sign in (owner's request).
+    final children = account.isGuest
+        ? [
+            if (reminderAfter > 0 &&
+                account.matchesPlayed >= reminderAfter) ...[
+              _ReminderCard(text: context.t('guest.signup_reminder')),
+              const SizedBox(height: AppSpacing.md),
+            ],
+            _LoginCard(account: account),
+            const SizedBox(height: AppSpacing.md),
+            const _SettingsButton(),
+          ]
+        : [
+            _ProfileCard(account: account),
+            const SizedBox(height: AppSpacing.md),
+            _StatsCard(stats: account.stats),
+            const SizedBox(height: AppSpacing.md),
+            _SubscriptionCard(account: account),
+            const SizedBox(height: AppSpacing.md),
+            _Section(
+              title: context.t('account.muted_title'),
+              child: Text(context.t('account.muted_soon')),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            const _SettingsButton(),
+            const SizedBox(height: AppSpacing.md),
+            _LoginCard(account: account),
+          ];
     return RefreshIndicator(
       onRefresh: app.refreshAccount,
       child: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
-        children: [
-          _ProfileCard(account: account),
-          if (account.isGuest &&
-              reminderAfter > 0 &&
-              account.matchesPlayed >= reminderAfter) ...[
-            const SizedBox(height: AppSpacing.md),
-            _ReminderCard(text: context.t('guest.signup_reminder')),
-          ],
-          const SizedBox(height: AppSpacing.md),
-          _StatsCard(stats: account.stats),
-          const SizedBox(height: AppSpacing.md),
-          _LoginCard(account: account),
-          const SizedBox(height: AppSpacing.md),
-          _SubscriptionCard(account: account),
-          const SizedBox(height: AppSpacing.md),
-          _SettingsCard(account: account),
-          const SizedBox(height: AppSpacing.md),
-          _Section(
-            title: context.t('account.muted_title'),
-            child: Text(context.t('account.muted_soon')),
+        children: children,
+      ),
+    );
+  }
+}
+
+/// Opens the settings in a bottom sheet.
+class _SettingsButton extends StatelessWidget {
+  const _SettingsButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.settings_outlined),
+        title: Text(context.t('account.settings_title')),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => showModalBottomSheet<void>(
+          context: context,
+          showDragHandle: true,
+          builder: (sheetContext) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                0,
+                AppSpacing.lg,
+                AppSpacing.lg,
+              ),
+              // Rebuilds with the account after each change.
+              child: Builder(
+                builder: (context) {
+                  final account = context.app.account;
+                  return account == null
+                      ? const SizedBox.shrink()
+                      : _SettingsCard(account: account);
+                },
+              ),
+            ),
           ),
-        ],
+        ),
       ),
     );
   }

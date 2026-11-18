@@ -269,6 +269,8 @@ class SupabaseBackend implements Backend {
       locale: settings['locale'] as String? ?? 'ar',
       matchesPlayed: (a['matches_played'] as num? ?? 0).toInt(),
       limits: (tierWrap['limits'] as Map?)?.cast<String, Object?>() ?? const {},
+      tierRank: (tier['rank'] as num? ?? 0).toInt(),
+      testMode: a['test_mode'] == true,
     );
   });
 
@@ -364,7 +366,7 @@ class SupabaseBackend implements Backend {
     final groups = await groupsQuery.eq('enabled', true).order('sort');
     final cats = await _db
         .from('question_categories')
-        .select('id, group_id, name')
+        .select('id, group_id, name, required_tier:tiers(name, rank)')
         .eq('enabled', true)
         .order('sort');
     return [
@@ -375,7 +377,15 @@ class SupabaseBackend implements Backend {
           categories: [
             for (final c in cats)
               if (c['group_id'] == g['id'])
-                CategoryInfo(id: c['id'] as String, name: _ar(c['name'])),
+                CategoryInfo(
+                  id: c['id'] as String,
+                  name: _ar(c['name']),
+                  requiredTierName: c['required_tier'] == null
+                      ? null
+                      : _ar((c['required_tier'] as Map)['name']),
+                  requiredTierRank:
+                      ((c['required_tier'] as Map?)?['rank'] as num?)?.toInt(),
+                ),
           ],
         ),
     ];
@@ -548,6 +558,10 @@ class SupabaseBackend implements Backend {
   Future<void> setReady(String roomId, {required bool ready}) => _guard(
     () => _db.rpc('set_ready', params: {'room': roomId, 'ready': ready}),
   );
+
+  @override
+  Future<void> forceStart(String roomId) =>
+      _guard(() => _db.rpc('force_start', params: {'room': roomId}));
 
   @override
   Future<void> advanceRoom(String roomId) =>

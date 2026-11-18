@@ -1128,4 +1128,24 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get avatarDeleteBody =>
       'من يستخدم هذه الصورة سيظهر بدون صورة حتى يختار غيرها.';
+
+  @override
+  String get categoryTier => 'من يستطيع اختيارها';
+
+  @override
+  String get categoryTierHelp =>
+      'الفئة المحجوزة تظهر للجميع في صفحة الانتظار، لكنها مقفلة لمن هو أقل من المستوى المختار.';
+
+  @override
+  String get everyone => 'الجميع';
+
+  @override
+  String tierAndAbove(String tier) {
+    return '$tier فأعلى';
+  }
+
+  @override
+  String categoryTierOnly(String tier) {
+    return '$tier فقط';
+  }
 }

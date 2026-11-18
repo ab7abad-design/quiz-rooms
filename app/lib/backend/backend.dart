@@ -109,6 +109,9 @@ abstract class Backend {
 
   Future<void> setReady(String roomId, {required bool ready});
 
+  /// Test mode only (host): start now, with no minimum or requirements.
+  Future<void> forceStart(String roomId);
+
   /// The countdown ended on this phone: asks the server to start if due.
   Future<void> advanceRoom(String roomId);
 

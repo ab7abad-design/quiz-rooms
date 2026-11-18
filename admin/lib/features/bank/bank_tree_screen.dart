@@ -16,7 +16,13 @@ class BankTreeScreen extends StatefulWidget {
 }
 
 class _BankData {
-  _BankData(this.groups, this.categories, this.counts, this.separateModes);
+  _BankData(
+    this.groups,
+    this.categories,
+    this.counts,
+    this.separateModes,
+    this.tiers,
+  );
 
   final List<DbRow> groups;
   final List<DbRow> categories;
@@ -24,6 +30,11 @@ class _BankData {
   /// category id -> status -> count
   final Map<String, Map<String, int>> counts;
   final List<DbRow> separateModes;
+
+  /// Tiers a category can be reserved for (lowest rank first).
+  final List<DbRow> tiers;
+
+  DbRow? tier(Object? id) => tiers.where((t) => t['id'] == id).firstOrNull;
 
   List<DbRow> categoriesOf(DbRow group) => [
     for (final c in categories)
@@ -58,7 +69,8 @@ class _BankData {
       where: const {'separate_bank': true},
       orderBy: const [OrderBy('sort')],
     );
-    return _BankData(groups, cats, counts, modes);
+    final tiers = await b.fetch('tiers', orderBy: const [OrderBy('rank')]);
+    return _BankData(groups, cats, counts, modes, tiers);
   }
 }
 
@@ -432,6 +444,55 @@ class _CategoryTile extends StatelessWidget {
   final List<DbRow> groups;
   final VoidCallback onChanged;
 
+  /// Who may pick this category: '' = everyone, else a tier id.
+  Future<String?> _pickTier(BuildContext context) async {
+    final l10n = context.l10n;
+    String chosen = category['required_tier_id'] as String? ?? '';
+    return showDialog<String>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setLocal) => AlertDialog(
+          title: Text(l10n.categoryTier),
+          content: SizedBox(
+            width: 360,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.categoryTierHelp),
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<String>(
+                  isExpanded: true,
+                  initialValue: chosen,
+                  items: [
+                    DropdownMenuItem(value: '', child: Text(l10n.everyone)),
+                    for (final t in data.tiers)
+                      if (t['default_for'] == null)
+                        DropdownMenuItem(
+                          value: t['id'] as String,
+                          child: Text(l10n.tierAndAbove(arText(t['name']))),
+                        ),
+                  ],
+                  onChanged: (v) => setLocal(() => chosen = v ?? ''),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, chosen),
+              child: Text(l10n.save),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<String?> _pickGroup(BuildContext context, String title) async {
     final l10n = context.l10n;
     String? chosen = category['group_id'] as String;
@@ -494,10 +555,16 @@ class _CategoryTile extends StatelessWidget {
       ),
       title: Text(arText(category['name'])),
       subtitle: Text(
-        l10n.categoryCounts(
-          data.count(id, 'approved'),
-          data.count(id, 'pending'),
-        ),
+        [
+          l10n.categoryCounts(
+            data.count(id, 'approved'),
+            data.count(id, 'pending'),
+          ),
+          if (data.tier(category['required_tier_id']) != null)
+            l10n.categoryTierOnly(
+              arText(data.tier(category['required_tier_id'])!['name']),
+            ),
+        ].join(' · '),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -562,6 +629,17 @@ class _CategoryTile extends StatelessWidget {
                       ),
                     );
                   }
+                case 'tier':
+                  final choice = await _pickTier(context);
+                  if (choice != null && context.mounted) {
+                    await act(
+                      () => backend.update(
+                        'question_categories',
+                        {'id': id},
+                        {'required_tier_id': choice.isEmpty ? null : choice},
+                      ),
+                    );
+                  }
                 case 'copy':
                   final target = await _pickGroup(context, l10n.categoryCopy);
                   if (target != null && context.mounted) {
@@ -599,6 +677,7 @@ class _CategoryTile extends StatelessWidget {
                 PopupMenuItem(value: 'up', child: Text(l10n.moveUp)),
               if (index < siblings.length - 1)
                 PopupMenuItem(value: 'down', child: Text(l10n.moveDown)),
+              PopupMenuItem(value: 'tier', child: Text(l10n.categoryTier)),
               PopupMenuItem(value: 'move', child: Text(l10n.categoryMove)),
               PopupMenuItem(value: 'copy', child: Text(l10n.categoryCopy)),
               PopupMenuItem(value: 'delete', child: Text(l10n.delete)),

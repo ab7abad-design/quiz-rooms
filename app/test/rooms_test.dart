@@ -154,4 +154,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(backend.roomCalls, contains('kick p2'));
   });
+
+  testWidgets('a gold-only category is shown locked to a guest', (
+    tester,
+  ) async {
+    final backend = FakeBackend();
+    await enterWaitingRoom(tester, backend);
+    final chip = find.widgetWithText(FilterChip, 'خرائط · ذهبي فقط');
+    expect(chip, findsOneWidget);
+    expect(tester.widget<FilterChip>(chip).onSelected, isNull);
+  });
+
+  testWidgets('test mode: the host can start alone at once', (tester) async {
+    final backend = FakeBackend()..testMode = true;
+    await enterWaitingRoom(tester, backend);
+    // Test mode also unlocks reserved categories.
+    expect(find.widgetWithText(FilterChip, 'خرائط'), findsOneWidget);
+    await tester.tap(find.text('ابدأ الآن (وضع التجربة)'));
+    await tester.pumpAndSettle();
+    expect(backend.roomCalls, contains('force'));
+    expect(find.text('بدأت اللعبة!'), findsOneWidget);
+  });
+
+  testWidgets('players do not see the test-mode button', (tester) async {
+    await enterWaitingRoom(tester, FakeBackend());
+    expect(find.text('ابدأ الآن (وضع التجربة)'), findsNothing);
+  });
 }

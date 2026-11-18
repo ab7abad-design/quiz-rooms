@@ -392,5 +392,12 @@
   "avatarsEmpty": "لا توجد صور بعد",
   "avatarAdd": "إضافة صورة",
   "avatarDeleteTitle": "حذف الصورة؟",
-  "avatarDeleteBody": "من يستخدم هذه الصورة سيظهر بدون صورة حتى يختار غيرها."
+  "avatarDeleteBody": "من يستخدم هذه الصورة سيظهر بدون صورة حتى يختار غيرها.",
+  "categoryTier": "من يستطيع اختيارها",
+  "categoryTierHelp": "الفئة المحجوزة تظهر للجميع في صفحة الانتظار، لكنها مقفلة لمن هو أقل من المستوى المختار.",
+  "everyone": "الجميع",
+  "tierAndAbove": "{tier} فأعلى",
+  "@tierAndAbove": {"placeholders": {"tier": {"type": "String"}}},
+  "categoryTierOnly": "{tier} فقط",
+  "@categoryTierOnly": {"placeholders": {"tier": {"type": "String"}}}
 }

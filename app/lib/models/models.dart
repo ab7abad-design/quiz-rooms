@@ -95,7 +95,15 @@ class AccountInfo {
     required this.locale,
     required this.matchesPlayed,
     this.limits = const {},
+    this.tierRank = 0,
+    this.testMode = false,
   });
+
+  /// Higher = more privileges (gold above normal above guest).
+  final int tierRank;
+
+  /// Owner/tester: may start a room at once and go beyond tier limits.
+  final bool testMode;
 
   /// The player's tier limits (max_players, max_rounds, max_teams, ...).
   final Map<String, Object?> limits;
@@ -131,10 +139,23 @@ class AccountInfo {
 // --- Rooms -------------------------------------------------------------------
 
 class CategoryInfo {
-  const CategoryInfo({required this.id, required this.name});
+  const CategoryInfo({
+    required this.id,
+    required this.name,
+    this.requiredTierName,
+    this.requiredTierRank,
+  });
 
   final String id;
   final String name;
+
+  /// Set when the category is reserved for a tier (e.g. gold) and above.
+  final String? requiredTierName;
+  final int? requiredTierRank;
+
+  /// Whether a player of [tierRank] may pick it.
+  bool openTo(int tierRank) =>
+      requiredTierRank == null || tierRank >= requiredTierRank!;
 }
 
 /// A group (تصنيف) with its enabled categories (فئات).

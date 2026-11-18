@@ -2103,6 +2103,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'من يستخدم هذه الصورة سيظهر بدون صورة حتى يختار غيرها.'**
   String get avatarDeleteBody;
+
+  /// No description provided for @categoryTier.
+  ///
+  /// In ar, this message translates to:
+  /// **'من يستطيع اختيارها'**
+  String get categoryTier;
+
+  /// No description provided for @categoryTierHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفئة المحجوزة تظهر للجميع في صفحة الانتظار، لكنها مقفلة لمن هو أقل من المستوى المختار.'**
+  String get categoryTierHelp;
+
+  /// No description provided for @everyone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجميع'**
+  String get everyone;
+
+  /// No description provided for @tierAndAbove.
+  ///
+  /// In ar, this message translates to:
+  /// **'{tier} فأعلى'**
+  String tierAndAbove(String tier);
+
+  /// No description provided for @categoryTierOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'{tier} فقط'**
+  String categoryTierOnly(String tier);
 }
 
 class _AppLocalizationsDelegate

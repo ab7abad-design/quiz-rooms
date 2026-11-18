@@ -149,5 +149,8 @@
   "room.error.not_in_room": "اللاعب ليس في الغرفة",
   "room.error.room_not_open": "الغرفة مغلقة",
   "room.error.cannot_kick_self": "لا يمكنك التصويت على نفسك",
-  "room.error.host_immune": "منشئ الغرفة صاحب حساب ذهبي ولا يمكن طرده"
+  "room.error.host_immune": "منشئ الغرفة صاحب حساب ذهبي ولا يمكن طرده",
+  "waiting.tier_only": "{tier} فقط",
+  "waiting.force_start": "ابدأ الآن (وضع التجربة)",
+  "room.error.tier_required": "هذه الفئة لمستوى أعلى من مستواك"
 }

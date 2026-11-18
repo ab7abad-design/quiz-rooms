@@ -73,22 +73,44 @@ void main() {
     expect(find.text('سؤال سريع'), findsOneWidget);
   });
 
-  testWidgets('account tab: guest badge, stats, reminder, name, sounds', (
-    tester,
-  ) async {
+  testWidgets('guest account page: only sign-in and settings', (tester) async {
     final backend = FakeBackend()..matches = 3;
     await pumpApp(tester, backend);
     await tester.tap(find.text('حسابي'));
     await tester.pumpAndSettle();
 
-    expect(find.text('زائر'), findsWidgets);
-    expect(find.text('حساب زائر'), findsOneWidget);
-    expect(find.text('75%'), findsOneWidget);
     expect(find.textContaining('سجّل دخولك حتى لا تضيع'), findsOneWidget);
     expect(
       find.text('تسجيل الدخول بـ Google وApple يُفعّل قريباً.'),
       findsOneWidget,
     );
+    // Hidden until sign-in.
+    expect(find.text('إحصائياتي'), findsNothing);
+    expect(find.byTooltip('تعديل الاسم'), findsNothing);
+    expect(find.text('الاشتراك'), findsNothing);
+
+    // Settings open in a sheet.
+    await tester.tap(find.text('الإعدادات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الأصوات'));
+    await tester.pumpAndSettle();
+    expect(backend.calls, contains('updateSettings sounds=false'));
+  });
+
+  testWidgets('registered account page: profile, stats, name edit', (
+    tester,
+  ) async {
+    final backend = FakeBackend()
+      ..guest = false
+      ..matches = 3;
+    await pumpApp(tester, backend);
+    await tester.tap(find.text('حسابي'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('إحصائياتي'), findsOneWidget);
+    expect(find.text('75%'), findsOneWidget);
+    expect(find.text('حساب زائر'), findsNothing);
+    expect(find.textContaining('سجّل دخولك حتى لا تضيع'), findsNothing);
 
     await tester.tap(find.byTooltip('تعديل الاسم'));
     await tester.pumpAndSettle();
@@ -104,12 +126,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(backend.calls, contains('updateProfile أبو فهد'));
     expect(find.text('أبو فهد'), findsOneWidget);
-
-    await tester.scrollUntilVisible(find.text('الأصوات'), 200);
-    await tester.tap(find.text('الأصوات'));
-    await tester.pumpAndSettle();
-    expect(backend.calls, contains('updateSettings sounds=false'));
   });
+
   testWidgets('Google button links the guest and says so', (tester) async {
     final backend = FakeBackend(google: true);
     await pumpApp(tester, backend);
