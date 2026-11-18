@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import 'ads/ad_provider.dart';
 import 'backend/backend.dart';
 import 'backend/backend_config.dart';
 import 'backend/backend_factory.dart';
@@ -25,6 +26,7 @@ Future<void> main() async {
     texts: texts,
     appVersion: info.version,
     platform: _platform(),
+    ads: createAdProvider(),
   );
   runApp(QuizRoomsApp(state: state));
   try {

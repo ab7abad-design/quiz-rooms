@@ -845,6 +845,72 @@ class SupabaseBackend implements Backend {
   @override
   String mediaUrl(String path) => _publicUrl('question-media', path);
 
+  // --- Gold plans and rewarded ads ---------------------------------------------
+
+  @override
+  Future<List<StorePlan>> storePlans(String store) => _guard(() async {
+    final rows = await _db
+        .from('store_products')
+        .select(
+          'id, plan, product_id, store, duration_days, renewing, price, '
+          'strike_price, discount_pct, badge_text_key',
+        )
+        .eq('store', store)
+        .eq('enabled', true)
+        .order('sort');
+    return [for (final r in rows) StorePlan.fromJson(r)];
+  });
+
+  @override
+  Future<List<TierFeatureRow>> tierComparison() => _guard(() async {
+    final features = await _db
+        .from('tier_features')
+        .select('key, name, default_value')
+        .order('sort');
+    final tiers = await _db.from('tiers').select('id, key').inFilter('key', [
+      'normal',
+      'gold',
+    ]);
+    final ids = {for (final t in tiers) t['key'] as String: t['id'] as String};
+    final values = await _db
+        .from('tier_feature_values')
+        .select('tier_id, feature_key, value')
+        .inFilter('tier_id', ids.values.toList());
+    Object? valueOf(String tierKey, Map<String, dynamic> f) =>
+        values
+            .where(
+              (v) =>
+                  v['tier_id'] == ids[tierKey] && v['feature_key'] == f['key'],
+            )
+            .firstOrNull?['value'] ??
+        f['default_value'];
+    return [
+      for (final f in features)
+        TierFeatureRow(
+          key: f['key'] as String,
+          name: _ar(f['name']),
+          normal: valueOf('normal', f),
+          gold: valueOf('gold', f),
+        ),
+    ];
+  });
+
+  @override
+  Future<void> testPurchase(String productId) =>
+      _guard(() => _db.rpc('test_purchase', params: {'product': productId}));
+
+  @override
+  Future<AdStatus> adStatus() => _guard(() async {
+    final res = await _db.rpc('my_ad_status');
+    return AdStatus.fromJson((res as Map).cast<String, dynamic>());
+  });
+
+  @override
+  Future<AdStatus> recordTestAdView() => _guard(() async {
+    final res = await _db.rpc('ad_test_view');
+    return AdStatus.fromJson((res as Map).cast<String, dynamic>());
+  });
+
   // --- Helpers -------------------------------------------------------------
 
   String _publicUrl(String bucket, String path) =>

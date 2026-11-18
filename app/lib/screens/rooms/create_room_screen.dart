@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../models/models.dart';
+import '../store/ad_reward_card.dart';
 import 'join_identity_screen.dart';
 import 'room_ui.dart';
 
@@ -101,6 +102,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
             return ListView(
               padding: const EdgeInsets.all(AppSpacing.lg),
               children: [
+                const AdRewardCard(placement: 'create_room'),
                 Text(
                   context.t('create.groups'),
                   style: Theme.of(context).textTheme.titleMedium,

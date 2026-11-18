@@ -2535,6 +2535,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يُضاف فقط للأسئلة التي يسمح النمط بشكلها.'**
   String get bulkAddModeHelp;
+
+  /// No description provided for @displayPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر المعروض ({currency})'**
+  String displayPrice(String currency);
+
+  /// No description provided for @displayPriceHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'يظهر حتى يرسل المتجر سعره الفعلي (والسعر الحقيقي يُضبط في المتجر)'**
+  String get displayPriceHelp;
 }
 
 class _AppLocalizationsDelegate

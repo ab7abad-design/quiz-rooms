@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../backend/backend.dart';
 import '../core/app_state.dart';
+import 'store/ad_reward_card.dart';
+import 'store/upgrade_screen.dart';
 import '../models/models.dart';
 
 /// My account: profile, statistics, sign-in, subscription, settings.
@@ -719,12 +721,14 @@ class _SubscriptionCard extends StatelessWidget {
             ),
           const SizedBox(height: AppSpacing.md),
           FilledButton.tonalIcon(
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(context.t('account.upgrade_soon'))),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const UpgradeScreen()),
             ),
             icon: const Icon(Icons.workspace_premium),
             label: Text(context.t('account.upgrade')),
           ),
+          const SizedBox(height: AppSpacing.md),
+          const AdRewardCard(placement: 'account'),
         ],
       ),
     );

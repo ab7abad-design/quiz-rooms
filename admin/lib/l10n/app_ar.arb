@@ -474,5 +474,8 @@
   "@bulkDone": {"placeholders":{"n":{"type":"int"}}},
   "chooseMode": "اختر النمط",
   "chooseLevel": "اختر المستوى",
-  "bulkAddModeHelp": "يُضاف فقط للأسئلة التي يسمح النمط بشكلها."
+  "bulkAddModeHelp": "يُضاف فقط للأسئلة التي يسمح النمط بشكلها.",
+  "displayPrice": "السعر المعروض ({currency})",
+  "@displayPrice": {"placeholders": {"currency": {"type": "String"}}},
+  "displayPriceHelp": "يظهر حتى يرسل المتجر سعره الفعلي (والسعر الحقيقي يُضبط في المتجر)"
 }

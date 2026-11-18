@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../ads/ad_provider.dart';
 import '../backend/backend.dart';
 import '../models/models.dart';
 import 'texts.dart';
@@ -15,7 +16,11 @@ class AppState extends ChangeNotifier {
     required this.appVersion,
     required this.platform,
     this.locale = 'ar',
-  });
+    AdProvider? ads,
+  }) : ads = ads ?? const NoAds();
+
+  /// Rewarded ads (behind their own interface; none on the web preview).
+  final AdProvider ads;
 
   final Backend backend;
   final String appVersion;

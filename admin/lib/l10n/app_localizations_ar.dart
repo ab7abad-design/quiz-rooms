@@ -1367,4 +1367,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bulkAddModeHelp => 'يُضاف فقط للأسئلة التي يسمح النمط بشكلها.';
+
+  @override
+  String displayPrice(String currency) {
+    return 'السعر المعروض ($currency)';
+  }
+
+  @override
+  String get displayPriceHelp =>
+      'يظهر حتى يرسل المتجر سعره الفعلي (والسعر الحقيقي يُضبط في المتجر)';
 }

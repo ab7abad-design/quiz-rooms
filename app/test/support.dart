@@ -16,9 +16,13 @@ import 'fake_chat.dart';
 export 'fake_chat.dart';
 import 'fake_game.dart';
 export 'fake_game.dart';
+import 'fake_store.dart';
+export 'fake_store.dart';
 
 /// In-memory backend: a guest account with editable profile and settings.
-class FakeBackend with FakeRooms, FakeChat, FakeGame implements Backend {
+class FakeBackend
+    with FakeRooms, FakeChat, FakeGame, FakeStore
+    implements Backend {
   @override
   String get myId => 'g1';
 

@@ -1,6 +1,8 @@
 import '../models/game.dart';
 import '../models/models.dart';
+import '../models/store.dart';
 export '../models/game.dart';
+export '../models/store.dart';
 
 /// The only door between the app and the server.
 ///
@@ -159,6 +161,24 @@ abstract class Backend {
 
   /// Public address of a question's picture or video.
   String mediaUrl(String path);
+
+  // --- Gold plans and rewarded ads ---------------------------------------------
+
+  /// Gold plans of one store ("google" | "apple"), in order.
+  Future<List<StorePlan>> storePlans(String store);
+
+  /// Each tier feature with its value for the normal and the gold tier.
+  Future<List<TierFeatureRow>> tierComparison();
+
+  /// Test-mode accounts only: buys a plan without the store (same grant
+  /// path the store purchases use once the app is published).
+  Future<void> testPurchase(String productId);
+
+  /// This player's rewarded-ad progress today and any active reward.
+  Future<AdStatus> adStatus();
+
+  /// Test-mode accounts only: counts one ad view without the ad network.
+  Future<AdStatus> recordTestAdView();
 
   // --- Chat ----------------------------------------------------------------
 

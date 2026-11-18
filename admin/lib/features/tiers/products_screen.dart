@@ -98,6 +98,9 @@ class ProductsScreen extends StatelessWidget {
     final days = TextEditingController(
       text: row?['duration_days']?.toString() ?? '',
     );
+    final price = TextEditingController(
+      text: (row?['price'] as Map?)?[currency]?.toString() ?? '',
+    );
     final strike = TextEditingController(
       text: (row?['strike_price'] as Map?)?[currency]?.toString() ?? '',
     );
@@ -177,6 +180,12 @@ class ProductsScreen extends StatelessWidget {
                     help: l10n.durationDaysHelp,
                   ),
                   const SizedBox(height: AppSpacing.md),
+                  ltrField(
+                    price,
+                    l10n.displayPrice(currency),
+                    help: l10n.displayPriceHelp,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
                   ltrField(strike, l10n.strikePrice(currency)),
                   const SizedBox(height: AppSpacing.md),
                   ltrField(discount, l10n.discountPct),
@@ -227,6 +236,7 @@ class ProductsScreen extends StatelessWidget {
         productId.text.trim().isEmpty ||
         int.tryParse(sort.text.trim()) == null ||
         (days.text.trim().isNotEmpty && optInt(days.text) == null) ||
+        (price.text.trim().isNotEmpty && optNum(price.text) == null) ||
         (strike.text.trim().isNotEmpty && optNum(strike.text) == null) ||
         (discount.text.trim().isNotEmpty && optNum(discount.text) == null);
     if (badInput) {
@@ -239,6 +249,7 @@ class ProductsScreen extends StatelessWidget {
       'plan': plan.text.trim(),
       'product_id': productId.text.trim(),
       'duration_days': optInt(days.text),
+      'price': {if (optNum(price.text) != null) currency: optNum(price.text)},
       'strike_price': {
         if (optNum(strike.text) != null) currency: optNum(strike.text),
       },
