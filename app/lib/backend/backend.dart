@@ -217,6 +217,15 @@ abstract class Backend {
 
   Future<void> sendRoomChat(String roomId, String presetId);
 
+  /// Typed text in the room (where the mode allows typing).
+  Future<void> sendRoomText(String roomId, String text);
+
+  /// Whether this room's mode allows typed messages (quick ones always work).
+  Future<bool> roomChatTyped(String roomId);
+
+  /// Shares this (public, waiting) room in the public chat as an invite card.
+  Future<void> shareRoomToChat(String roomId);
+
   Future<List<RoomChatMessage>> roomChatHistory(String roomId);
 
   /// New room chat messages (shares the room's realtime channel).
@@ -229,9 +238,17 @@ abstract class Backend {
 
   Future<void> closePublicChat();
 
-  Future<void> sendPublicChat(String text);
+  Future<void> sendPublicChat(String text, {int? replyTo});
 
   Future<void> reportMessage(int messageId, {String? reason});
+
+  // --- News ------------------------------------------------------------------
+
+  /// Published news, featured first.
+  Future<List<NewsItem>> newsFeed();
+
+  /// «Remind me» on a dated news item (or take it back).
+  Future<void> remindNews(String newsId, {bool wants = true});
 
   Future<List<MutedUser>> mutedUsers();
 

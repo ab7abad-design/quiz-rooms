@@ -41,6 +41,23 @@ mixin FakeChat {
     roomSays(myId, presetId);
   }
 
+  Future<void> sendRoomText(String roomId, String text) async {
+    chatCalls.add('room-text $text');
+    _roomChat.add(
+      RoomChatMessage(
+        id: _nextId++,
+        userId: myId,
+        body: text,
+        createdAt: DateTime.now(),
+      ),
+    );
+  }
+
+  Future<bool> roomChatTyped(String roomId) async => true;
+
+  Future<void> shareRoomToChat(String roomId) async =>
+      chatCalls.add('share $roomId');
+
   Future<List<RoomChatMessage>> roomChatHistory(String roomId) async =>
       const [];
 
@@ -52,13 +69,20 @@ mixin FakeChat {
 
   Future<void> closePublicChat() async {}
 
-  Future<void> sendPublicChat(String text) async {
+  Future<void> sendPublicChat(String text, {int? replyTo}) async {
     chatCalls.add('public $text');
     publicSays(myId, 'أنا', text);
   }
 
   Future<void> reportMessage(int messageId, {String? reason}) async =>
       chatCalls.add('report $messageId');
+
+  final List<NewsItem> news = [];
+
+  Future<List<NewsItem>> newsFeed() async => news;
+
+  Future<void> remindNews(String newsId, {bool wants = true}) async =>
+      chatCalls.add('remind $newsId $wants');
 
   Future<List<MutedUser>> mutedUsers() async => [
     for (final id in mutedIds) MutedUser(userId: id, name: id),

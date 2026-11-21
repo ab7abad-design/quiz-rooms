@@ -1416,4 +1416,92 @@ class AppLocalizationsAr extends AppLocalizations {
   String ratingCounts(int up, int down) {
     return '👍 $up · 👎 $down';
   }
+
+  @override
+  String get sectionNews => 'الأخبار';
+
+  @override
+  String get newsSubtitle =>
+      'أخبار صفحة «آخر الأخبار» في التطبيق: المسودة لا تظهر حتى تنشرها، والمميّز يتصدّر الصفحة.';
+
+  @override
+  String get newsAdd => 'خبر جديد';
+
+  @override
+  String get newsEdit => 'تعديل الخبر';
+
+  @override
+  String get newsDeleteTitle => 'حذف هذا الخبر؟';
+
+  @override
+  String get newsKind => 'النوع';
+
+  @override
+  String get newsKindUpdate => 'تحديث';
+
+  @override
+  String get newsKindContest => 'مسابقة';
+
+  @override
+  String get newsKindCategory => 'فئة جديدة';
+
+  @override
+  String get newsKindGold => 'الذهبي';
+
+  @override
+  String get newsTitle => 'العنوان';
+
+  @override
+  String get newsBody => 'النص';
+
+  @override
+  String get newsCtaTarget => 'زر في الخبر';
+
+  @override
+  String get newsCtaLabel => 'نص الزر';
+
+  @override
+  String get newsTargetNone => 'بلا زر';
+
+  @override
+  String get newsTargetRooms => 'يفتح الغرف';
+
+  @override
+  String get newsTargetModes => 'يفتح أنماط اللعب';
+
+  @override
+  String get newsTargetProfile => 'يفتح الاسم والشخصية';
+
+  @override
+  String get newsTargetAccount => 'يفتح حسابي';
+
+  @override
+  String get newsTargetChat => 'يفتح المحادثة';
+
+  @override
+  String get newsTargetStore => 'يفتح المتجر';
+
+  @override
+  String get newsTargetUrl => 'رابط موقع';
+
+  @override
+  String get newsEventAt => 'موعد الحدث (لزر «ذكّرني»)';
+
+  @override
+  String get newsEventNone => 'بلا موعد';
+
+  @override
+  String get newsFeatured => 'خبر مميّز';
+
+  @override
+  String get newsFeaturedHelp => 'يظهر بطاقة كبيرة أعلى الصفحة';
+
+  @override
+  String get newsPublished => 'منشور';
+
+  @override
+  String get newsLive => 'منشور';
+
+  @override
+  String get newsDraft => 'مسودة';
 }

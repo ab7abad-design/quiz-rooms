@@ -398,13 +398,19 @@ class RoomChatMessage {
   const RoomChatMessage({
     required this.id,
     required this.userId,
-    required this.presetId,
+    this.presetId,
+    this.body,
     required this.createdAt,
   });
 
   final int id;
   final String userId;
-  final String presetId;
+
+  /// A quick message, or null for a typed one.
+  final String? presetId;
+
+  /// The typed text, or null for a quick message.
+  final String? body;
   final DateTime createdAt;
 }
 
@@ -418,12 +424,24 @@ class PublicMessage {
     this.avatarId,
     this.photoUrl,
     this.badge,
+    this.kind = 'text',
+    this.reply,
+    this.invite,
   });
 
   final int id;
   final String userId;
   final String name;
   final String body;
+
+  /// 'text' or 'invite' (a room shared as a card with «join»).
+  final String kind;
+
+  /// The message this one answers, if any.
+  final PublicReply? reply;
+
+  /// The shared room, for an invite.
+  final RoomInvite? invite;
   final DateTime createdAt;
   final String? avatarId;
   final String? photoUrl;
@@ -477,4 +495,71 @@ class MatchAward {
   final String key;
   final String userId;
   final Map<String, Object?> data;
+}
+
+/// The message a public chat reply answers (body is null when deleted).
+class PublicReply {
+  const PublicReply({
+    required this.id,
+    required this.userId,
+    required this.name,
+    this.body,
+  });
+
+  final int id;
+  final String userId;
+  final String name;
+  final String? body;
+}
+
+/// A room shared in the public chat.
+class RoomInvite {
+  const RoomInvite({
+    required this.code,
+    required this.status,
+    required this.modeKey,
+    required this.modeName,
+    required this.players,
+    required this.maxPlayers,
+  });
+
+  final String code;
+  final String status;
+  final String modeKey;
+  final String modeName;
+  final int players;
+  final int maxPlayers;
+
+  bool get open => status == 'waiting' && players < maxPlayers;
+}
+
+/// One news item, written in the dashboard.
+class NewsItem {
+  const NewsItem({
+    required this.id,
+    required this.kind,
+    required this.title,
+    required this.body,
+    this.ctaLabel,
+    this.ctaTarget,
+    this.featured = false,
+    required this.publishAt,
+    this.eventAt,
+    this.reminded = false,
+  });
+
+  final String id;
+
+  /// update, contest, category or gold.
+  final String kind;
+  final String title;
+  final String body;
+  final String? ctaLabel;
+
+  /// An app place (rooms, modes, profile, account, chat, store) or https://...
+  final String? ctaTarget;
+  final bool featured;
+  final DateTime publishAt;
+  final DateTime? eventAt;
+  final bool reminded;
 }

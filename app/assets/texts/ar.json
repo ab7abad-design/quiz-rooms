@@ -327,5 +327,13 @@
   "room.error.bad_team_name": "اسم الفريق غير مناسب",
   "room.error.teams_random": "التوزيع عشوائي: صاحب الغرفة يوزّع الفرق",
   "room.error.team_full": "هذا الفريق مكتمل",
-  "room.error.not_in_team": "هذا اللاعب ليس في فريق"
+  "room.error.not_in_team": "هذا اللاعب ليس في فريق",
+  "room.error.typed_chat_off": "الكتابة مقفلة في هذا النمط، استخدم الرسائل السريعة",
+  "room.error.private_room": "لا تُشارك الغرف الخاصة في الدردشة العامة",
+  "room.error.bad_reply": "الرسالة التي ترد عليها غير موجودة",
+  "room.error.news_not_found": "الخبر غير موجود",
+  "room.error.bad_lifelines": "وسائل المساعدة المختارة غير متاحة",
+  "room.error.bad_lifeline_uses": "عدد مرات الوسائل غير مسموح",
+  "room.error.not_finished": "اللعبة لم تنتهِ بعد",
+  "room.error.not_played": "لم يُطرح عليك هذا السؤال"
 }

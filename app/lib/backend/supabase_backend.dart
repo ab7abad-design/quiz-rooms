@@ -747,7 +747,8 @@ class SupabaseBackend implements Backend {
   RoomChatMessage _roomMessage(Map<String, dynamic> m) => RoomChatMessage(
     id: (m['id'] as num).toInt(),
     userId: m['user_id'] as String,
-    presetId: m['preset_id'] as String,
+    presetId: m['preset_id'] as String?,
+    body: m['body'] as String?,
     createdAt: DateTime.parse(m['created_at'] as String),
   );
 
@@ -762,6 +763,27 @@ class SupabaseBackend implements Backend {
         ? null
         : _publicUrl('avatars', m['photo'] as String),
     badge: (m['badge'] as Map?)?['ar'] as String?,
+    kind: m['kind'] as String? ?? 'text',
+    reply: switch (m['reply']) {
+      final Map r => PublicReply(
+        id: (r['id'] as num).toInt(),
+        userId: r['user_id'] as String,
+        name: r['name'] as String? ?? '',
+        body: r['body'] as String?,
+      ),
+      _ => null,
+    },
+    invite: switch (m['room']) {
+      final Map r => RoomInvite(
+        code: r['code'] as String,
+        status: r['status'] as String,
+        modeKey: r['mode_key'] as String,
+        modeName: (r['mode_name'] as Map?)?['ar'] as String? ?? '',
+        players: (r['players'] as num).toInt(),
+        maxPlayers: (r['max_players'] as num).toInt(),
+      ),
+      _ => null,
+    },
   );
 
   @override
@@ -771,6 +793,21 @@ class SupabaseBackend implements Backend {
       params: {'room': roomId, 'preset': presetId},
     ),
   );
+
+  @override
+  Future<void> sendRoomText(String roomId, String text) => _guard(
+    () => _db.rpc('send_room_text', params: {'room': roomId, 'body': text}),
+  );
+
+  @override
+  Future<bool> roomChatTyped(String roomId) => _guard(
+    () async =>
+        await _db.rpc('room_chat_typed', params: {'room': roomId}) != false,
+  );
+
+  @override
+  Future<void> shareRoomToChat(String roomId) =>
+      _guard(() => _db.rpc('share_room_to_chat', params: {'room': roomId}));
 
   @override
   Future<List<RoomChatMessage>> roomChatHistory(
@@ -833,8 +870,40 @@ class SupabaseBackend implements Backend {
   }
 
   @override
-  Future<void> sendPublicChat(String text) =>
-      _guard(() => _db.rpc('send_public_message', params: {'body': text}));
+  Future<void> sendPublicChat(String text, {int? replyTo}) => _guard(
+    () => _db.rpc(
+      'send_public_message',
+      params: {'body': text, 'reply_to': replyTo},
+    ),
+  );
+
+  @override
+  Future<List<NewsItem>> newsFeed() => _guard(() async {
+    final rows = await _db.rpc('news_feed') as List;
+    String ar(Object? v) => (v as Map?)?['ar'] as String? ?? '';
+    return [
+      for (final r in rows.cast<Map<String, dynamic>>())
+        NewsItem(
+          id: r['id'] as String,
+          kind: r['kind'] as String,
+          title: ar(r['title']),
+          body: ar(r['body']),
+          ctaLabel: r['cta_label'] == null ? null : ar(r['cta_label']),
+          ctaTarget: r['cta_target'] as String?,
+          featured: r['featured'] == true,
+          publishAt: DateTime.parse(r['publish_at'] as String),
+          eventAt: r['event_at'] == null
+              ? null
+              : DateTime.parse(r['event_at'] as String),
+          reminded: r['reminded'] == true,
+        ),
+    ];
+  });
+
+  @override
+  Future<void> remindNews(String newsId, {bool wants = true}) => _guard(
+    () => _db.rpc('remind_news', params: {'news': newsId, 'wants': wants}),
+  );
 
   @override
   Future<void> reportMessage(int messageId, {String? reason}) => _guard(

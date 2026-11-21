@@ -2619,6 +2619,180 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'👍 {up} · 👎 {down}'**
   String ratingCounts(int up, int down);
+
+  /// No description provided for @sectionNews.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأخبار'**
+  String get sectionNews;
+
+  /// No description provided for @newsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخبار صفحة «آخر الأخبار» في التطبيق: المسودة لا تظهر حتى تنشرها، والمميّز يتصدّر الصفحة.'**
+  String get newsSubtitle;
+
+  /// No description provided for @newsAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'خبر جديد'**
+  String get newsAdd;
+
+  /// No description provided for @newsEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الخبر'**
+  String get newsEdit;
+
+  /// No description provided for @newsDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف هذا الخبر؟'**
+  String get newsDeleteTitle;
+
+  /// No description provided for @newsKind.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get newsKind;
+
+  /// No description provided for @newsKindUpdate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث'**
+  String get newsKindUpdate;
+
+  /// No description provided for @newsKindContest.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسابقة'**
+  String get newsKindContest;
+
+  /// No description provided for @newsKindCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'فئة جديدة'**
+  String get newsKindCategory;
+
+  /// No description provided for @newsKindGold.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذهبي'**
+  String get newsKindGold;
+
+  /// No description provided for @newsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get newsTitle;
+
+  /// No description provided for @newsBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'النص'**
+  String get newsBody;
+
+  /// No description provided for @newsCtaTarget.
+  ///
+  /// In ar, this message translates to:
+  /// **'زر في الخبر'**
+  String get newsCtaTarget;
+
+  /// No description provided for @newsCtaLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص الزر'**
+  String get newsCtaLabel;
+
+  /// No description provided for @newsTargetNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا زر'**
+  String get newsTargetNone;
+
+  /// No description provided for @newsTargetRooms.
+  ///
+  /// In ar, this message translates to:
+  /// **'يفتح الغرف'**
+  String get newsTargetRooms;
+
+  /// No description provided for @newsTargetModes.
+  ///
+  /// In ar, this message translates to:
+  /// **'يفتح أنماط اللعب'**
+  String get newsTargetModes;
+
+  /// No description provided for @newsTargetProfile.
+  ///
+  /// In ar, this message translates to:
+  /// **'يفتح الاسم والشخصية'**
+  String get newsTargetProfile;
+
+  /// No description provided for @newsTargetAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'يفتح حسابي'**
+  String get newsTargetAccount;
+
+  /// No description provided for @newsTargetChat.
+  ///
+  /// In ar, this message translates to:
+  /// **'يفتح المحادثة'**
+  String get newsTargetChat;
+
+  /// No description provided for @newsTargetStore.
+  ///
+  /// In ar, this message translates to:
+  /// **'يفتح المتجر'**
+  String get newsTargetStore;
+
+  /// No description provided for @newsTargetUrl.
+  ///
+  /// In ar, this message translates to:
+  /// **'رابط موقع'**
+  String get newsTargetUrl;
+
+  /// No description provided for @newsEventAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد الحدث (لزر «ذكّرني»)'**
+  String get newsEventAt;
+
+  /// No description provided for @newsEventNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا موعد'**
+  String get newsEventNone;
+
+  /// No description provided for @newsFeatured.
+  ///
+  /// In ar, this message translates to:
+  /// **'خبر مميّز'**
+  String get newsFeatured;
+
+  /// No description provided for @newsFeaturedHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'يظهر بطاقة كبيرة أعلى الصفحة'**
+  String get newsFeaturedHelp;
+
+  /// No description provided for @newsPublished.
+  ///
+  /// In ar, this message translates to:
+  /// **'منشور'**
+  String get newsPublished;
+
+  /// No description provided for @newsLive.
+  ///
+  /// In ar, this message translates to:
+  /// **'منشور'**
+  String get newsLive;
+
+  /// No description provided for @newsDraft.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسودة'**
+  String get newsDraft;
 }
 
 class _AppLocalizationsDelegate

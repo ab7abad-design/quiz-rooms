@@ -55,7 +55,7 @@ class RoomChatView extends StatelessWidget {
                               text: '${nameOf[m.userId] ?? ''}: ',
                               style: theme.textTheme.labelLarge,
                             ),
-                            TextSpan(text: textOf[m.presetId] ?? ''),
+                            TextSpan(text: m.body ?? textOf[m.presetId] ?? ''),
                           ],
                         ),
                         style: theme.textTheme.bodyLarge,

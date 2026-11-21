@@ -140,7 +140,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
       _chat.add(m);
       if (!context.app.muted.contains(m.userId)) {
         _bubbles[m.userId] = (
-          _presetText(m.presetId),
+          m.body ?? _presetText(m.presetId ?? ''),
           DateTime.now().add(Duration(milliseconds: ms)),
         );
         if (_tab != 1) _unread++;

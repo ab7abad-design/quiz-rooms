@@ -9,6 +9,7 @@ import '../features/game/lifelines_screen.dart';
 import '../features/game/modes_screen.dart';
 import '../features/game/rules_screen.dart';
 import '../features/game/transitions_screen.dart';
+import '../features/news/news_screen.dart';
 import '../features/settings/avatars_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/staff/audit_screen.dart';
@@ -145,6 +146,14 @@ final List<AdminSection> allSections = [
     label: (l) => l.sectionBannedWords,
     group: _chat,
     builder: (_) => const BannedWordsScreen(),
+  ),
+  AdminSection(
+    id: 'news',
+    permissions: ['news.manage'],
+    icon: Icons.campaign,
+    label: (l) => l.sectionNews,
+    group: _general,
+    builder: (_) => const NewsScreen(),
   ),
   AdminSection(
     id: 'settings',
