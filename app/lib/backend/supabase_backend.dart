@@ -535,6 +535,14 @@ class SupabaseBackend implements Backend {
       pickQuota: (s['pick_quota'] as num).toInt(),
       hostImmune: s['host_immune'] == true,
       maxTeams: (s['max_teams'] as num).toInt(),
+      teamNames: {
+        for (final e in ((r['team_names'] as Map?) ?? const {}).entries)
+          int.parse(e.key as String): e.value as String,
+      },
+      teamJoin: r['team_join'] as String? ?? 'free',
+      questionPasses: s['question_passes'] == true,
+      teamCapacity:
+          optInt(s['team_capacity']) ?? (r['max_players'] as num).toInt(),
       players: [
         for (final p in (s['players'] as List).cast<Map<String, dynamic>>())
           RoomPlayer(
@@ -652,6 +660,32 @@ class SupabaseBackend implements Backend {
     () => _db.rpc(
       'place_in_team',
       params: {'room': roomId, 'player': userId, 'team': team},
+    ),
+  );
+
+  @override
+  Future<void> shuffleTeams(String roomId) =>
+      _guard(() => _db.rpc('shuffle_teams', params: {'room': roomId}));
+
+  @override
+  Future<void> setTeamJoin(String roomId, String joinMode) => _guard(
+    () => _db.rpc(
+      'set_team_join',
+      params: {'room': roomId, 'join_mode': joinMode},
+    ),
+  );
+
+  @override
+  Future<void> setTeamLeader(String roomId, String userId) => _guard(
+    () =>
+        _db.rpc('set_team_leader', params: {'room': roomId, 'player': userId}),
+  );
+
+  @override
+  Future<void> setTeamName(String roomId, int team, String name) => _guard(
+    () => _db.rpc(
+      'set_team_name',
+      params: {'room': roomId, 'team': team, 'team_name': name},
     ),
   );
 

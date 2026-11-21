@@ -2547,6 +2547,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يظهر حتى يرسل المتجر سعره الفعلي (والسعر الحقيقي يُضبط في المتجر)'**
   String get displayPriceHelp;
+
+  /// No description provided for @paramBoardTransfers.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرات انتقال السؤال في اللوحة'**
+  String get paramBoardTransfers;
+
+  /// No description provided for @paramBoardPassTwoTeamsOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتقل السؤال فقط مع فريقين (في الفردي أو 3 فرق فأكثر تحترق الخانة)'**
+  String get paramBoardPassTwoTeamsOnly;
+
+  /// No description provided for @paramTeamsDefault.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبدأ الغرفة بالفرق مفعّلة'**
+  String get paramTeamsDefault;
+
+  /// No description provided for @paramTeamsDefaultCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الفرق الافتراضي'**
+  String get paramTeamsDefaultCount;
 }
 
 class _AppLocalizationsDelegate

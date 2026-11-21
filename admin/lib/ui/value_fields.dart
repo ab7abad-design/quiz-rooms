@@ -188,7 +188,20 @@ class _ParamsEditorState extends State<ParamsEditor> {
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: Row(
               children: [
-                SizedBox(width: 180, child: KeyLabel(key)),
+                SizedBox(
+                  width: 180,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (paramLabel(context, key) case final label?)
+                        Text(
+                          label,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      KeyLabel(key),
+                    ],
+                  ),
+                ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Align(
@@ -206,4 +219,16 @@ class _ParamsEditorState extends State<ParamsEditor> {
       ],
     );
   }
+}
+
+/// The Arabic name of a known parameter key, or null for keys shown as is.
+String? paramLabel(BuildContext context, String key) {
+  final l10n = context.l10n;
+  return switch (key) {
+    'board_transfers' => l10n.paramBoardTransfers,
+    'board_pass_two_teams_only' => l10n.paramBoardPassTwoTeamsOnly,
+    'teams_default' => l10n.paramTeamsDefault,
+    'teams_default_count' => l10n.paramTeamsDefaultCount,
+    _ => null,
+  };
 }

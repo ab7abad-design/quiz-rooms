@@ -74,6 +74,12 @@ create or replace function pg_temp.order_ids() returns jsonb language sql securi
 create or replace function pg_temp.points(uid text, rnd int) returns int language sql as $$
   select points from room_answers where room_id = pg_temp.room() and round = rnd and user_id = uid::uuid $$;
 
+-- These checks cover the transfer mechanics in a two-player solo room, so the
+-- step-23 rule (pass only with exactly two teams; board starts in teams) is
+-- switched off here. teams_board_pass.test.sql covers the rule itself.
+update game_modes set params = params || '{"board_pass_two_teams_only": false, "teams_default": false}'::jsonb
+ where key = 'board';
+
 -- --- Room and board ------------------------------------------------------------
 select pg_temp.as_('00000000-0000-0000-0000-00000000b101');
 insert into t values ('code', create_room('board', jsonb_build_object(

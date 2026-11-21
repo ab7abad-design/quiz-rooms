@@ -125,7 +125,9 @@ select throws_ok($$select set_teams(pg_temp.room(), true, 6)$$, '22023', 'bad_te
 select lives_ok($$select set_teams(pg_temp.room(), true, 2)$$, 'host turns teams on');
 select pg_temp.as_(2);
 select lives_ok($$select pick_categories(pg_temp.room(), array[pg_temp.cat('عواصم')])$$, 'pick in team mode');
-select throws_ok($$select set_ready(pg_temp.room(), true)$$, '22023', 'choose_team_first', 'choose a team before ready');
+-- Step 23: turning teams on places everyone in a team at once (no «choose a team first»).
+select ok((select team is not null from room_players where room_id = pg_temp.room() and user_id = pg_temp.uid(2)),
+          'turning teams on places everyone in a team');
 
 -- --- Absence --------------------------------------------------------------------
 select pg_temp.root();

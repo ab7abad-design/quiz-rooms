@@ -133,6 +133,18 @@ abstract class Backend {
   /// A player joins a team; the host may place anyone.
   Future<void> placeInTeam(String roomId, String userId, int team);
 
+  /// Host only: everyone into random, even teams.
+  Future<void> shuffleTeams(String roomId);
+
+  /// Host only: 'free' (players pick a team) or 'random' (shuffles at once).
+  Future<void> setTeamJoin(String roomId, String joinMode);
+
+  /// The host (or the team's leader) makes a team member its leader.
+  Future<void> setTeamLeader(String roomId, String userId);
+
+  /// The team's leader (or the host) names the team; empty clears the name.
+  Future<void> setTeamName(String roomId, int team, String name);
+
   /// Starts a kick vote or adds this player's yes vote. Cannot be undone.
   Future<void> voteKick(String roomId, String targetUserId);
 

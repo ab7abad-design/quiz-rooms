@@ -478,4 +478,9 @@
   "displayPrice": "السعر المعروض ({currency})",
   "@displayPrice": {"placeholders": {"currency": {"type": "String"}}},
   "displayPriceHelp": "يظهر حتى يرسل المتجر سعره الفعلي (والسعر الحقيقي يُضبط في المتجر)"
+,
+  "paramBoardTransfers": "مرات انتقال السؤال في اللوحة",
+  "paramBoardPassTwoTeamsOnly": "ينتقل السؤال فقط مع فريقين (في الفردي أو 3 فرق فأكثر تحترق الخانة)",
+  "paramTeamsDefault": "تبدأ الغرفة بالفرق مفعّلة",
+  "paramTeamsDefaultCount": "عدد الفرق الافتراضي"
 }

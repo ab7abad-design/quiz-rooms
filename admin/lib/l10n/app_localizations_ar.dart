@@ -1376,4 +1376,17 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get displayPriceHelp =>
       'يظهر حتى يرسل المتجر سعره الفعلي (والسعر الحقيقي يُضبط في المتجر)';
+
+  @override
+  String get paramBoardTransfers => 'مرات انتقال السؤال في اللوحة';
+
+  @override
+  String get paramBoardPassTwoTeamsOnly =>
+      'ينتقل السؤال فقط مع فريقين (في الفردي أو 3 فرق فأكثر تحترق الخانة)';
+
+  @override
+  String get paramTeamsDefault => 'تبدأ الغرفة بالفرق مفعّلة';
+
+  @override
+  String get paramTeamsDefaultCount => 'عدد الفرق الافتراضي';
 }

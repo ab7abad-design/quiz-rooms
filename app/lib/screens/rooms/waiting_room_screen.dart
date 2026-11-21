@@ -520,7 +520,9 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
                 if (isHost)
                   Switch(
                     value: room.teamsEnabled,
-                    onChanged: _busy || room.players.length < 2
+                    // Works even alone: the board starts in teams and the
+                    // host must be able to turn them off before others join.
+                    onChanged: _busy
                         ? null
                         : (v) => _act(
                             () => context.app.backend.setTeams(
@@ -532,29 +534,25 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
                   ),
               ],
             ),
-            if (room.teamsEnabled && isHost && room.maxTeams > 2)
+            // A stepper, not one chip per number: test mode lifts the limit
+            // to 100, and a team needs at least one seat.
+            if (room.teamsEnabled && isHost && _teamMax(room) > 2)
               Row(
                 children: [
                   Expanded(child: Text(context.t('waiting.teams_count'))),
-                  for (var n = 2; n <= room.maxTeams; n++)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        start: AppSpacing.xs,
-                      ),
-                      child: ChoiceChip(
-                        label: Text('$n'),
-                        selected: room.teamCount == n,
-                        onSelected: _busy
-                            ? null
-                            : (_) => _act(
-                                () => context.app.backend.setTeams(
-                                  widget.roomId,
-                                  enabled: true,
-                                  teamCount: n,
-                                ),
-                              ),
-                      ),
-                    ),
+                  IconButton(
+                    icon: const Icon(Icons.remove_circle_outline),
+                    onPressed: _busy || room.teamCount <= 2
+                        ? null
+                        : () => _setTeamCount(room, room.teamCount - 1),
+                  ),
+                  Text('${room.teamCount}', style: theme.textTheme.titleMedium),
+                  IconButton(
+                    icon: const Icon(Icons.add_circle_outline),
+                    onPressed: _busy || room.teamCount >= _teamMax(room)
+                        ? null
+                        : () => _setTeamCount(room, room.teamCount + 1),
+                  ),
                 ],
               ),
             if (room.teamsEnabled)
@@ -593,6 +591,19 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
       ),
     );
   }
+
+  /// Most teams the host may choose: the tier limit, but never more teams
+  /// than the room has seats.
+  int _teamMax(RoomSnapshot room) =>
+      room.maxTeams < room.maxPlayers ? room.maxTeams : room.maxPlayers;
+
+  void _setTeamCount(RoomSnapshot room, int n) => _act(
+    () => context.app.backend.setTeams(
+      widget.roomId,
+      enabled: true,
+      teamCount: n,
+    ),
+  );
 
   Widget _readyBar(BuildContext context, RoomSnapshot room) {
     final me = room.player(_me);

@@ -292,6 +292,10 @@ class RoomSnapshot {
     required this.pickQuota,
     required this.hostImmune,
     required this.maxTeams,
+    this.teamNames = const {},
+    this.teamJoin = 'free',
+    this.questionPasses = false,
+    this.teamCapacity = 8,
     required this.players,
     required this.picks,
     required this.votes,
@@ -322,6 +326,19 @@ class RoomSnapshot {
   final int pickQuota;
   final bool hostImmune;
   final int maxTeams;
+
+  /// Team number -> the name its leader gave it (optional).
+  final Map<int, String> teamNames;
+
+  /// How players join teams: 'free' (they pick) or 'random' (the host shuffles).
+  final String teamJoin;
+
+  /// Board: a wrong or missing answer passes the question to the other team
+  /// (only with exactly two teams, unless the dashboard says otherwise).
+  final bool questionPasses;
+
+  /// Most players one team may hold.
+  final int teamCapacity;
   final List<RoomPlayer> players;
 
   /// user id -> picked category ids.

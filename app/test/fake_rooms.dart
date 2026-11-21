@@ -105,6 +105,17 @@ mixin FakeRooms {
 
   Future<void> closeRoom(String roomId) async {}
 
+  Future<void> shuffleTeams(String roomId) async => roomCalls.add('shuffle');
+
+  Future<void> setTeamJoin(String roomId, String joinMode) async =>
+      roomCalls.add('join-mode $joinMode');
+
+  Future<void> setTeamLeader(String roomId, String userId) async =>
+      roomCalls.add('leader $userId');
+
+  Future<void> setTeamName(String roomId, int team, String name) async =>
+      roomCalls.add('team-name $team $name');
+
   Future<void> pickCategories(String roomId, List<String> categoryIds) async {
     roomCalls.add('pick $categoryIds');
     picks = {...picks, myId: categoryIds};
