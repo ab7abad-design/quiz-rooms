@@ -113,7 +113,7 @@
   "kick.vote": "أوافق",
   "kick.voted": "صوّتّ",
   "kick.move_team": "نقله",
-  "room.kicked": "طُردت من الغرفة بالتصويت.",
+  "room.kicked": "أُخرجت من هذه الغرفة.",
   "room.closed": "أُغلقت الغرفة.",
   "room.error.mode_unavailable": "هذا النمط غير متاح الآن",
   "room.error.no_groups": "اختر تصنيفاً واحداً على الأقل",
@@ -315,5 +315,17 @@
   "ads.rewarded": "مبروك! حصلت على مكافأتك الذهبية",
   "ads.phone_only": "الإعلانات متاحة في تطبيق الجوال",
   "room.error.sign_in_first": "سجّل الدخول أولاً",
-  "room.error.bad_product": "هذه الخطة غير متاحة"
+  "room.error.bad_product": "هذه الخطة غير متاحة",
+  "kick.host": "أخرِجه من الغرفة",
+  "kick.host_confirm": "تُخرج {name} من الغرفة؟ لن يستطيع العودة إليها.",
+  "waiting.start_now": "ابدأ الآن",
+  "room.error.kick_by_vote": "بعد بدء اللعبة يكون الطرد بالتصويت",
+  "room.error.kick_by_host": "قبل البدء يطرد صاحب الغرفة فقط",
+  "room.error.early_start_off": "البدء المبكر غير متاح في هذا النمط",
+  "room.error.teams_unbalanced": "كل فريق يحتاج لاعباً واحداً على الأقل",
+  "room.error.not_leader": "قائد الفريق أو صاحب الغرفة فقط",
+  "room.error.bad_team_name": "اسم الفريق غير مناسب",
+  "room.error.teams_random": "التوزيع عشوائي: صاحب الغرفة يوزّع الفرق",
+  "room.error.team_full": "هذا الفريق مكتمل",
+  "room.error.not_in_team": "هذا اللاعب ليس في فريق"
 }

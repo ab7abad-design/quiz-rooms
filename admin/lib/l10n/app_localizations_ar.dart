@@ -1389,4 +1389,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get paramTeamsDefaultCount => 'عدد الفرق الافتراضي';
+
+  @override
+  String get paramLobbyStartMinReady =>
+      'عدد الجاهزين لبدء مؤقت الانطلاق (في الفرق: جاهز من كل فريق)';
+
+  @override
+  String get paramLobbyCountdownMs => 'مدة مؤقت الانطلاق (ملّي ثانية)';
+
+  @override
+  String get paramLobbyResetOnJoin => 'يُعاد المؤقت عند دخول لاعب جديد';
+
+  @override
+  String get paramLobbyMaxResets => 'أقصى مرات إعادة المؤقت';
+
+  @override
+  String get paramLobbyEarlyStart => 'زر «ابدأ الآن» لصاحب الغرفة';
+
+  @override
+  String get paramLobbyCategoryLimit => 'عدد الفئات لكل لاعب';
 }

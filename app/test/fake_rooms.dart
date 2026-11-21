@@ -105,6 +105,11 @@ mixin FakeRooms {
 
   Future<void> closeRoom(String roomId) async {}
 
+  Future<void> hostKick(String roomId, String targetUserId) async =>
+      roomCalls.add('host-kick $targetUserId');
+
+  Future<void> startNow(String roomId) async => roomCalls.add('start-now');
+
   Future<void> shuffleTeams(String roomId) async => roomCalls.add('shuffle');
 
   Future<void> setTeamJoin(String roomId, String joinMode) async =>

@@ -229,6 +229,12 @@ String? paramLabel(BuildContext context, String key) {
     'board_pass_two_teams_only' => l10n.paramBoardPassTwoTeamsOnly,
     'teams_default' => l10n.paramTeamsDefault,
     'teams_default_count' => l10n.paramTeamsDefaultCount,
+    'lobby_start_min_ready' => l10n.paramLobbyStartMinReady,
+    'lobby_countdown_ms' => l10n.paramLobbyCountdownMs,
+    'lobby_reset_on_join' => l10n.paramLobbyResetOnJoin,
+    'lobby_max_resets' => l10n.paramLobbyMaxResets,
+    'lobby_early_start' => l10n.paramLobbyEarlyStart,
+    'lobby_category_limit' => l10n.paramLobbyCategoryLimit,
     _ => null,
   };
 }

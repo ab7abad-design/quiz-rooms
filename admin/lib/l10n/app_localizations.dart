@@ -2571,6 +2571,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عدد الفرق الافتراضي'**
   String get paramTeamsDefaultCount;
+
+  /// No description provided for @paramLobbyStartMinReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الجاهزين لبدء مؤقت الانطلاق (في الفرق: جاهز من كل فريق)'**
+  String get paramLobbyStartMinReady;
+
+  /// No description provided for @paramLobbyCountdownMs.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدة مؤقت الانطلاق (ملّي ثانية)'**
+  String get paramLobbyCountdownMs;
+
+  /// No description provided for @paramLobbyResetOnJoin.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُعاد المؤقت عند دخول لاعب جديد'**
+  String get paramLobbyResetOnJoin;
+
+  /// No description provided for @paramLobbyMaxResets.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقصى مرات إعادة المؤقت'**
+  String get paramLobbyMaxResets;
+
+  /// No description provided for @paramLobbyEarlyStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'زر «ابدأ الآن» لصاحب الغرفة'**
+  String get paramLobbyEarlyStart;
+
+  /// No description provided for @paramLobbyCategoryLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الفئات لكل لاعب'**
+  String get paramLobbyCategoryLimit;
 }
 
 class _AppLocalizationsDelegate

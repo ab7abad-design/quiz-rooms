@@ -540,6 +540,9 @@ class SupabaseBackend implements Backend {
           int.parse(e.key as String): e.value as String,
       },
       teamJoin: r['team_join'] as String? ?? 'free',
+      startMinReady: optInt((s['lobby'] as Map?)?['start_min_ready']) ?? 2,
+      countdownMs: optInt((s['lobby'] as Map?)?['countdown_ms']) ?? 30000,
+      earlyStart: (s['lobby'] as Map?)?['early_start'] == true,
       questionPasses: s['question_passes'] == true,
       teamCapacity:
           optInt(s['team_capacity']) ?? (r['max_players'] as num).toInt(),
@@ -662,6 +665,16 @@ class SupabaseBackend implements Backend {
       params: {'room': roomId, 'player': userId, 'team': team},
     ),
   );
+
+  @override
+  Future<void> hostKick(String roomId, String targetUserId) => _guard(
+    () =>
+        _db.rpc('host_kick', params: {'room': roomId, 'target': targetUserId}),
+  );
+
+  @override
+  Future<void> startNow(String roomId) =>
+      _guard(() => _db.rpc('start_now', params: {'room': roomId}));
 
   @override
   Future<void> shuffleTeams(String roomId) =>

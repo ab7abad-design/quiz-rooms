@@ -647,8 +647,25 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
                 ),
               ),
             ),
+            // The mode lets the host start without everyone ready.
+            if (room.earlyStart && room.hostId == _me) ...[
+              const SizedBox(height: AppSpacing.sm),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _busy
+                      ? null
+                      : () => _act(
+                          () => context.app.backend.startNow(widget.roomId),
+                        ),
+                  icon: const Icon(Icons.play_arrow_rounded),
+                  label: Text(context.t('waiting.start_now')),
+                ),
+              ),
+            ],
             // Test mode (owner / testers): start now, no requirements.
             if ((context.app.account?.testMode ?? false) &&
+                !room.earlyStart &&
                 room.hostId == _me) ...[
               const SizedBox(height: AppSpacing.sm),
               SizedBox(
@@ -688,11 +705,14 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
-            ListTile(
-              leading: const Icon(Icons.how_to_vote_outlined),
-              title: Text(context.t('kick.start')),
-              onTap: () => Navigator.pop(sheetContext, ('kick', null)),
-            ),
+            // Before the start only the host removes a player; votes come
+            // during the game.
+            if (isHost)
+              ListTile(
+                leading: const Icon(Icons.person_remove_outlined),
+                title: Text(context.t('kick.host')),
+                onTap: () => Navigator.pop(sheetContext, ('kick', null)),
+              ),
             ListTile(
               leading: Icon(
                 context.app.muted.contains(p.userId)
@@ -744,7 +764,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
     final yes = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        content: Text(context.t('kick.confirm', {'name': p.name})),
+        content: Text(context.t('kick.host_confirm', {'name': p.name})),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -752,12 +772,14 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(context.t('kick.start')),
+            child: Text(context.t('kick.host')),
           ),
         ],
       ),
     );
-    if (yes == true) await _vote(p.userId);
+    if (yes == true) {
+      await _act(() => context.app.backend.hostKick(widget.roomId, p.userId));
+    }
   }
 }
 

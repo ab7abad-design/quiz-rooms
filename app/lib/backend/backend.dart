@@ -133,6 +133,13 @@ abstract class Backend {
   /// A player joins a team; the host may place anyone.
   Future<void> placeInTeam(String roomId, String userId, int team);
 
+  /// Host only, before the start: removes a player (who cannot come back).
+  /// After the start, kicks are by vote ([voteKick]).
+  Future<void> hostKick(String roomId, String targetUserId);
+
+  /// Host only, where the mode allows it: start without everyone ready.
+  Future<void> startNow(String roomId);
+
   /// Host only: everyone into random, even teams.
   Future<void> shuffleTeams(String roomId);
 

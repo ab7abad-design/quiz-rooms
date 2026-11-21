@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(39);
+select plan(38);
 
 insert into auth.users (id, aud, role, email, is_anonymous, instance_id)
 select ('00000000-0000-0000-0000-0000000000d' || n)::uuid, 'authenticated', 'authenticated', null, true,
@@ -71,27 +71,25 @@ select throws_ok($$select pick_categories(pg_temp.room(), array[pg_temp.cat('أ�
                  '22023', 'bad_category', 'only categories from the room''s groups');
 select lives_ok($$select pick_categories(pg_temp.room(), array[pg_temp.cat('عواصم')])$$, 'player picks');
 select lives_ok($$select set_ready(pg_temp.room(), true)$$, 'player is ready');
-select ok((room_state(pg_temp.room()) -> 'room' ->> 'ready_deadline') is not null, 'first ready starts the countdown');
+-- Step 23: the countdown waits for lobby_start_min_ready (2) ready players.
+select ok((room_state(pg_temp.room()) -> 'room' ->> 'ready_deadline') is null, 'one ready player: no countdown yet');
 
 select pg_temp.as_(3);
 select lives_ok($$select pick_categories(pg_temp.room(), array[pg_temp.cat('عواصم')])$$,
                 'quick mode allows the same category twice');
 
--- --- Kick by vote (needs 75% of the others) --------------------------------
+-- --- Kick before the start: the host only (votes come after the start) -----
+-- Vote kicks during play are covered in lobby_rules.test.sql.
 select pg_temp.as_(2);
-select throws_ok($$select vote_kick(pg_temp.room(), pg_temp.uid(2))$$, '22023', 'cannot_kick_self', 'no self kick');
-insert into t values ('vote', vote_kick(pg_temp.room(), pg_temp.uid(3)));
-select is((select (v ->> 'yes')::int from jsonb_array_elements(room_state(pg_temp.room()) -> 'votes') v), 1,
-          'one yes vote so far');
-select ok(exists (select 1 from room_players where room_id = pg_temp.room() and user_id = pg_temp.uid(3)),
-          '1 of 2 voters is not enough');
-select pg_temp.as_(2);
-select lives_ok($$select vote_kick(pg_temp.room(), pg_temp.uid(3))$$, 'voting twice changes nothing');
+select throws_ok($$select vote_kick(pg_temp.room(), pg_temp.uid(3))$$, '22023', 'kick_by_host',
+                 'no kick vote before the start');
+select throws_ok($$select host_kick(pg_temp.room(), pg_temp.uid(3))$$, '42501', null, 'only the host kicks');
 select pg_temp.as_(1);
-select lives_ok($$select vote_kick(pg_temp.room(), pg_temp.uid(3))$$, 'second voter agrees');
+select throws_ok($$select host_kick(pg_temp.room(), pg_temp.uid(1))$$, '22023', 'cannot_kick_self', 'no self kick');
+select lives_ok($$select host_kick(pg_temp.room(), pg_temp.uid(3))$$, 'the host kicks before the start');
 select pg_temp.root();
 select is((select status from room_players where room_id = pg_temp.room() and user_id = pg_temp.uid(3)), 'kicked',
-          '2 of 2 voters kick the player');
+          'the player is out');
 select pg_temp.as_(3);
 select throws_ok($$select join_room((select v from t where k = 'code'), 'نورة')$$, '22023', 'banned',
                  'a kicked player cannot come back');
@@ -106,7 +104,7 @@ select is((room_state(pg_temp.room()) -> 'room' ->> 'host_id')::uuid, pg_temp.ui
 select pg_temp.as_(4);
 select lives_ok($$select join_room((select v from t where k = 'code'), 'خالد')$$, 'a new player joins');
 select pg_temp.root();
-select is((select countdown_resets from rooms where id = pg_temp.room()), 1, 'a newcomer restarts the countdown once');
+select is((select countdown_resets from rooms where id = pg_temp.room()), 0, 'no countdown running: nothing to restart');
 select pg_temp.as_(4);
 select lives_ok($$select pick_categories(pg_temp.room(), array[pg_temp.cat('معالم')])$$, 'newcomer picks');
 select lives_ok($$select set_ready(pg_temp.room(), true)$$, 'newcomer is ready');

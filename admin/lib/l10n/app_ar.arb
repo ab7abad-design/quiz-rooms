@@ -483,4 +483,11 @@
   "paramBoardPassTwoTeamsOnly": "ينتقل السؤال فقط مع فريقين (في الفردي أو 3 فرق فأكثر تحترق الخانة)",
   "paramTeamsDefault": "تبدأ الغرفة بالفرق مفعّلة",
   "paramTeamsDefaultCount": "عدد الفرق الافتراضي"
+,
+  "paramLobbyStartMinReady": "عدد الجاهزين لبدء مؤقت الانطلاق (في الفرق: جاهز من كل فريق)",
+  "paramLobbyCountdownMs": "مدة مؤقت الانطلاق (ملّي ثانية)",
+  "paramLobbyResetOnJoin": "يُعاد المؤقت عند دخول لاعب جديد",
+  "paramLobbyMaxResets": "أقصى مرات إعادة المؤقت",
+  "paramLobbyEarlyStart": "زر «ابدأ الآن» لصاحب الغرفة",
+  "paramLobbyCategoryLimit": "عدد الفئات لكل لاعب"
 }

@@ -144,11 +144,11 @@ void main() {
     backend.myStatus = 'kicked';
     backend.serverChanged();
     await tester.pumpAndSettle();
-    expect(find.text('طُردت من الغرفة بالتصويت.'), findsOneWidget);
+    expect(find.text('أُخرجت من هذه الغرفة.'), findsOneWidget);
     expect(find.text('إنشاء غرفة'), findsOneWidget);
   });
 
-  testWidgets('another player can be voted out from their menu', (
+  testWidgets('the host removes another player from their menu', (
     tester,
   ) async {
     final backend = FakeBackend();
@@ -161,11 +161,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('نورة'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('تصويت لطرده'));
+    // Before the start the host removes a player directly (no vote).
+    await tester.tap(find.text('أخرِجه من الغرفة'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'تصويت لطرده'));
+    await tester.tap(find.widgetWithText(FilledButton, 'أخرِجه من الغرفة'));
     await tester.pumpAndSettle();
-    expect(backend.roomCalls, contains('kick p2'));
+    expect(backend.roomCalls, contains('host-kick p2'));
   });
 
   testWidgets('a gold-only category is shown locked to a guest', (

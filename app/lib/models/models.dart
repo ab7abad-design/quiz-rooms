@@ -296,6 +296,9 @@ class RoomSnapshot {
     this.teamJoin = 'free',
     this.questionPasses = false,
     this.teamCapacity = 8,
+    this.startMinReady = 2,
+    this.countdownMs = 30000,
+    this.earlyStart = false,
     required this.players,
     required this.picks,
     required this.votes,
@@ -339,6 +342,12 @@ class RoomSnapshot {
 
   /// Most players one team may hold.
   final int teamCapacity;
+
+  /// Lobby rules of this mode (dashboard): ready players needed before the
+  /// start countdown runs, its length, and whether the host may start early.
+  final int startMinReady;
+  final int countdownMs;
+  final bool earlyStart;
   final List<RoomPlayer> players;
 
   /// user id -> picked category ids.
