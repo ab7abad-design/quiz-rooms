@@ -165,6 +165,19 @@ class _BasicsCardState extends State<_BasicsCard> {
   late String _teamDelivery = widget.mode['team_delivery'] as String;
   late String _ruleMode = widget.mode['rule_mode'] as String;
   late bool _separateBank = widget.mode['separate_bank'] == true;
+  late String _icon = widget.mode['icon'] as String? ?? 'bolt';
+  late Object? _color = widget.mode['color'] as String?;
+
+  /// Icons a mode may use (drawn by the app).
+  static const icons = [
+    'bolt',
+    'cup',
+    'grid',
+    'star',
+    'target',
+    'brain',
+    'flag',
+  ];
   late final Set<String> _options = {
     for (final o in (widget.mode['creator_options'] as List? ?? const []))
       o as String,
@@ -190,7 +203,10 @@ class _BasicsCardState extends State<_BasicsCard> {
   Future<void> _save() async {
     final l10n = context.l10n;
     final sort = int.tryParse(_sort.text.trim());
-    if (_name.text.trim().isEmpty || sort == null || _params == null) {
+    if (_name.text.trim().isEmpty ||
+        sort == null ||
+        _params == null ||
+        identical(_color, invalid)) {
       showErrorSnack(context, UserMessage(l10n.fixInvalidFields));
       return;
     }
@@ -205,6 +221,8 @@ class _BasicsCardState extends State<_BasicsCard> {
           'delivery': _delivery,
           'team_delivery': _teamDelivery,
           'rule_mode': _ruleMode,
+          'icon': _icon,
+          'color': (_color as String?)?.isEmpty ?? true ? null : _color,
           'separate_bank': _separateBank,
           'sort': sort,
           'creator_options': [
@@ -307,6 +325,41 @@ class _BasicsCardState extends State<_BasicsCard> {
                 _ruleMode,
                 ruleModes,
                 (v) => _ruleMode = v,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Wrap(
+            spacing: AppSpacing.lg,
+            runSpacing: AppSpacing.md,
+            children: [
+              SizedBox(
+                width: 260,
+                child: ChoiceDropdown(
+                  label: l10n.modeIcon,
+                  value: _icon,
+                  choices: [
+                    for (final i in icons)
+                      Choice(i, switch (i) {
+                        'cup' => l10n.iconCup,
+                        'grid' => l10n.iconGrid,
+                        'star' => l10n.iconStar,
+                        'target' => l10n.iconTarget,
+                        'brain' => l10n.iconBrain,
+                        'flag' => l10n.iconFlag,
+                        _ => l10n.iconBolt,
+                      }),
+                  ],
+                  onChanged: (v) => setState(() => _icon = v),
+                ),
+              ),
+              SizedBox(
+                width: 320,
+                child: ColorField(
+                  label: l10n.modeColor,
+                  value: _color as String?,
+                  onChanged: (v) => _color = v,
+                ),
               ),
             ],
           ),

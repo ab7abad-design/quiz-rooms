@@ -140,6 +140,13 @@ abstract class Backend {
   /// Host only, where the mode allows it: start without everyone ready.
   Future<void> startNow(String roomId);
 
+  /// Saves this player's quiz-bot (part keys; gold parts need the gold tier).
+  Future<void> setMyBot({
+    required String color,
+    required String face,
+    required String extra,
+  });
+
   /// After the end: this player wants (or no longer wants) to play again in
   /// the same room. True when everyone agreed and the room went back to
   /// waiting.

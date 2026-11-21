@@ -24,14 +24,53 @@ class SettingsScreen extends StatelessWidget {
         'ads' => l10n.settingsSectionAds,
         'media' => l10n.settingsSectionMedia,
         'staff' => l10n.settingsSectionStaff,
+        'game' => l10n.settingsSectionGame,
+        'theme' => l10n.settingsSectionTheme,
+        'brand' => l10n.settingsSectionBrand,
+        'teams' => l10n.settingsSectionTeams,
+        'character' => l10n.settingsSectionCharacter,
         _ => section,
       };
+
+  /// Lists some settings draw their choices from (choices_from).
+  static Future<Map<String, List<Choice>>> _sources(AdminBackend b) async {
+    List<Choice> of(List<DbRow> rows) => [
+      for (final r in rows) Choice(r['key'] as String, arText(r['name'])),
+    ];
+    final parts = await b.fetch(
+      'avatar_parts',
+      orderBy: const [OrderBy('sort')],
+    );
+    return {
+      'tiers': of(await b.fetch('tiers', orderBy: const [OrderBy('rank')])),
+      'tier_features': of(
+        await b.fetch('tier_features', orderBy: const [OrderBy('sort')]),
+      ),
+      'palettes': of(
+        await b.fetch('theme_palettes', orderBy: const [OrderBy('sort')]),
+      ),
+      for (final kind in const ['color', 'face', 'extra'])
+        'part_$kind': of(parts.where((p) => p['kind'] == kind).toList()),
+    };
+  }
+
+  /// The setting's own choices, or the list it names.
+  static List<Choice>? choicesFor(DbRow s, Map<String, List<Choice>> sources) {
+    final own = s['choices'] as List?;
+    if (own != null) {
+      return [
+        for (final c in own.cast<Map>())
+          Choice(c['value'] as String, arText(c['label'])),
+      ];
+    }
+    return sources[s['choices_from'] as String?];
+  }
 
   @override
   Widget build(BuildContext context) {
     final backend = context.backend;
     final l10n = context.l10n;
-    return AsyncLoader<(List<DbRow>, List<DbRow>)>(
+    return AsyncLoader<(List<DbRow>, List<DbRow>, Map<String, List<Choice>>)>(
       load: () async => (
         await backend.fetch(
           'app_settings',
@@ -41,9 +80,10 @@ class SettingsScreen extends StatelessWidget {
           'app_versions',
           orderBy: const [OrderBy('platform')],
         ),
+        await _sources(backend),
       ),
       builder: (context, data, reload) {
-        final (settings, versions) = data;
+        final (settings, versions, sources) = data;
         final bySection = <String, List<DbRow>>{};
         for (final s in settings) {
           bySection.putIfAbsent(s['section'] as String, () => []).add(s);
@@ -60,7 +100,11 @@ class SettingsScreen extends StatelessWidget {
                 title: sectionName(l10n, entry.key),
                 children: [
                   for (final s in entry.value)
-                    SettingTile(key: ValueKey(s['key']), setting: s),
+                    SettingTile(
+                      key: ValueKey(s['key']),
+                      setting: s,
+                      choices: choicesFor(s, sources),
+                    ),
                 ],
               ),
             _SectionCard(
@@ -120,9 +164,12 @@ class _SectionCard extends StatelessWidget {
 
 /// One setting: its description, key and an editor with its own save button.
 class SettingTile extends StatefulWidget {
-  const SettingTile({super.key, required this.setting});
+  const SettingTile({super.key, required this.setting, this.choices});
 
   final DbRow setting;
+
+  /// Allowed values, when the setting has a list (select / multi).
+  final List<Choice>? choices;
 
   @override
   State<SettingTile> createState() => _SettingTileState();
@@ -160,14 +207,41 @@ class _SettingTileState extends State<SettingTile> {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final description = arText(widget.setting['description']);
-    final editor = ValueEditor(
-      value: _kind == ValueKind.bool ? _draft : _saved,
-      kind: _kind,
-      onChanged: (v) {
-        setState(() => _draft = v);
-        if (_kind == ValueKind.bool) _save(v);
-      },
-    );
+    final input = widget.setting['input'] as String?;
+    final choices = widget.choices;
+    // Lists save at once; colours and typed values use the save button.
+    final instant =
+        _kind == ValueKind.bool || (choices != null && input != 'color');
+    final Widget editor = switch (input) {
+      'select' when choices != null => ChoiceDropdown(
+        value: _saved as String?,
+        choices: choices,
+        onChanged: (v) {
+          setState(() => _draft = v);
+          _save(v);
+        },
+      ),
+      'multi' when choices != null => ChoiceChips(
+        values: [for (final v in (_draft as List? ?? const [])) '$v'],
+        choices: choices,
+        onChanged: (v) {
+          setState(() => _draft = v);
+          _save(v);
+        },
+      ),
+      'color' => ColorField(
+        value: _saved as String?,
+        onChanged: (v) => setState(() => _draft = v),
+      ),
+      _ => ValueEditor(
+        value: _kind == ValueKind.bool ? _draft : _saved,
+        kind: _kind,
+        onChanged: (v) {
+          setState(() => _draft = v);
+          if (_kind == ValueKind.bool) _save(v);
+        },
+      ),
+    };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Wrap(
@@ -189,7 +263,10 @@ class _SettingTileState extends State<SettingTile> {
             ),
           ),
           SizedBox(
-            width: _kind == ValueKind.json ? 420 : 200,
+            width:
+                input == 'multi' || _kind == ValueKind.json || input == 'color'
+                ? 420
+                : 240,
             child: _kind == ValueKind.bool
                 ? Align(
                     alignment: AlignmentDirectional.centerStart,
@@ -197,7 +274,7 @@ class _SettingTileState extends State<SettingTile> {
                   )
                 : editor,
           ),
-          if (_kind != ValueKind.bool)
+          if (!instant)
             FilledButton.tonal(
               onPressed: _dirty && !_saving ? () => _save(_draft) : null,
               child: Text(l10n.save),

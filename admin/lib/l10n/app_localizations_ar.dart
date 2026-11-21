@@ -1504,4 +1504,188 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get newsDraft => 'مسودة';
+
+  @override
+  String get settingsSectionGame => 'اللعب';
+
+  @override
+  String get settingsSectionTheme => 'الألوان والمظهر';
+
+  @override
+  String get settingsSectionBrand => 'المستوى الذهبي';
+
+  @override
+  String get settingsSectionTeams => 'الفرق';
+
+  @override
+  String get settingsSectionCharacter => 'صفحة الشخصية';
+
+  @override
+  String get invalidColor => 'اكتب اللون بصيغة #RRGGBB';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get modeQuick => 'سؤال سريع';
+
+  @override
+  String get modeTopTen => 'توب تن';
+
+  @override
+  String get modeBoard => 'لوحة الفئات';
+
+  @override
+  String get groupLook => 'المظهر';
+
+  @override
+  String get sectionPalettes => 'لوحات الألوان';
+
+  @override
+  String get palettesSubtitle =>
+      'اختر لوحة الألوان المستعملة في التطبيق، أو عدّل لوحة، أو انسخها لتصنع لوحة جديدة.';
+
+  @override
+  String get paletteInUse => 'المستعملة الآن';
+
+  @override
+  String get paletteUse => 'استعملها';
+
+  @override
+  String get paletteCopy => 'نسخ إلى لوحة جديدة';
+
+  @override
+  String get paletteEdit => 'تعديل اللوحة';
+
+  @override
+  String get paletteBg1 => 'الخلفية (الوسط)';
+
+  @override
+  String get paletteBg2 => 'الخلفية (الأطراف)';
+
+  @override
+  String get paletteTitle => 'العناوين';
+
+  @override
+  String get paletteSub => 'النصوص الثانوية';
+
+  @override
+  String get paletteAccent => 'الأزرار الرئيسية';
+
+  @override
+  String get paletteOnAccent => 'نص الأزرار الرئيسية';
+
+  @override
+  String get paletteInk => 'الحدود والنص الداكن';
+
+  @override
+  String get paletteBar => 'الشريط السفلي';
+
+  @override
+  String get paletteBarIcon => 'أيقونات الشريط السفلي';
+
+  @override
+  String get paletteModes => 'ألوان الأنماط';
+
+  @override
+  String get paletteMain => 'أساسي';
+
+  @override
+  String get paletteLight => 'فاتح';
+
+  @override
+  String get paletteTiles => 'ألوان مربعات الخلفية';
+
+  @override
+  String get paletteTile => 'مربع';
+
+  @override
+  String get sectionCharacterParts => 'أجزاء الشخصية';
+
+  @override
+  String get characterPartsSubtitle =>
+      'ألوان شخصية الروبوت ووجوهها وإضافاتها. كل جزء مجاني أو ذهبي، ويمكن إيقافه.';
+
+  @override
+  String get partColors => 'الألوان';
+
+  @override
+  String get partFaces => 'الوجوه';
+
+  @override
+  String get partExtras => 'الإضافات';
+
+  @override
+  String get partAdd => 'جزء جديد';
+
+  @override
+  String get partEdit => 'تعديل الجزء';
+
+  @override
+  String get partKey => 'المفتاح';
+
+  @override
+  String get partKeyHelp =>
+      'حروف إنجليزية صغيرة وأرقام و _ فقط، ولا يتغير بعد الحفظ';
+
+  @override
+  String get partColorMain => 'اللون الأساسي';
+
+  @override
+  String get partColorLight => 'اللون الفاتح';
+
+  @override
+  String get partColorDark => 'لون الحدود';
+
+  @override
+  String get partDrawing => 'الرسمة (SVG)';
+
+  @override
+  String get partDrawingHelp =>
+      'تُرسم على شاشة الشخصية بمقاس 120×120. يجهّزها المصمم.';
+
+  @override
+  String get partGold => 'ذهبي فقط';
+
+  @override
+  String get partGoldHelp => 'لا يختاره إلا المشتركون في المستوى الذهبي';
+
+  @override
+  String get partFree => 'مجاني';
+
+  @override
+  String get textColor => 'لون النص (اختياري)';
+
+  @override
+  String get textHidden => 'إخفاء هذا النص في التطبيق';
+
+  @override
+  String get textHiddenChip => 'مخفي';
+
+  @override
+  String get modeIcon => 'أيقونة النمط';
+
+  @override
+  String get modeColor => 'لون النمط (فارغ = من لوحة الألوان)';
+
+  @override
+  String get iconBolt => 'برق';
+
+  @override
+  String get iconCup => 'كأس';
+
+  @override
+  String get iconGrid => 'شبكة';
+
+  @override
+  String get iconStar => 'نجمة';
+
+  @override
+  String get iconTarget => 'هدف';
+
+  @override
+  String get iconBrain => 'دماغ';
+
+  @override
+  String get iconFlag => 'علم';
 }

@@ -110,6 +110,12 @@ mixin FakeRooms {
 
   Future<void> startNow(String roomId) async => roomCalls.add('start-now');
 
+  Future<void> setMyBot({
+    required String color,
+    required String face,
+    required String extra,
+  }) async => roomCalls.add('bot $color $face $extra');
+
   Future<bool> playAgain(String roomId, {bool wants = true}) async {
     roomCalls.add('again $wants');
     return false;

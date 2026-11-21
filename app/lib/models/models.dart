@@ -247,6 +247,7 @@ class RoomPlayer {
     this.teamLeader = false,
     this.ready = false,
     this.wantsAgain = false,
+    this.bot,
   });
 
   final String userId;
@@ -257,6 +258,9 @@ class RoomPlayer {
 
   /// After the end: tapped «play again».
   final bool wantsAgain;
+
+  /// The player's quiz-bot: {color, face, extra} part keys (null = default).
+  final Map<String, String>? bot;
   final bool ready;
 }
 

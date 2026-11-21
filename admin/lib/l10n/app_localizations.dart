@@ -2793,6 +2793,366 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مسودة'**
   String get newsDraft;
+
+  /// No description provided for @settingsSectionGame.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللعب'**
+  String get settingsSectionGame;
+
+  /// No description provided for @settingsSectionTheme.
+  ///
+  /// In ar, this message translates to:
+  /// **'الألوان والمظهر'**
+  String get settingsSectionTheme;
+
+  /// No description provided for @settingsSectionBrand.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستوى الذهبي'**
+  String get settingsSectionBrand;
+
+  /// No description provided for @settingsSectionTeams.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرق'**
+  String get settingsSectionTeams;
+
+  /// No description provided for @settingsSectionCharacter.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة الشخصية'**
+  String get settingsSectionCharacter;
+
+  /// No description provided for @invalidColor.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اللون بصيغة #RRGGBB'**
+  String get invalidColor;
+
+  /// No description provided for @edit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get edit;
+
+  /// No description provided for @modeQuick.
+  ///
+  /// In ar, this message translates to:
+  /// **'سؤال سريع'**
+  String get modeQuick;
+
+  /// No description provided for @modeTopTen.
+  ///
+  /// In ar, this message translates to:
+  /// **'توب تن'**
+  String get modeTopTen;
+
+  /// No description provided for @modeBoard.
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحة الفئات'**
+  String get modeBoard;
+
+  /// No description provided for @groupLook.
+  ///
+  /// In ar, this message translates to:
+  /// **'المظهر'**
+  String get groupLook;
+
+  /// No description provided for @sectionPalettes.
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحات الألوان'**
+  String get sectionPalettes;
+
+  /// No description provided for @palettesSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر لوحة الألوان المستعملة في التطبيق، أو عدّل لوحة، أو انسخها لتصنع لوحة جديدة.'**
+  String get palettesSubtitle;
+
+  /// No description provided for @paletteInUse.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستعملة الآن'**
+  String get paletteInUse;
+
+  /// No description provided for @paletteUse.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعملها'**
+  String get paletteUse;
+
+  /// No description provided for @paletteCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ إلى لوحة جديدة'**
+  String get paletteCopy;
+
+  /// No description provided for @paletteEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل اللوحة'**
+  String get paletteEdit;
+
+  /// No description provided for @paletteBg1.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخلفية (الوسط)'**
+  String get paletteBg1;
+
+  /// No description provided for @paletteBg2.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخلفية (الأطراف)'**
+  String get paletteBg2;
+
+  /// No description provided for @paletteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العناوين'**
+  String get paletteTitle;
+
+  /// No description provided for @paletteSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'النصوص الثانوية'**
+  String get paletteSub;
+
+  /// No description provided for @paletteAccent.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأزرار الرئيسية'**
+  String get paletteAccent;
+
+  /// No description provided for @paletteOnAccent.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص الأزرار الرئيسية'**
+  String get paletteOnAccent;
+
+  /// No description provided for @paletteInk.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحدود والنص الداكن'**
+  String get paletteInk;
+
+  /// No description provided for @paletteBar.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشريط السفلي'**
+  String get paletteBar;
+
+  /// No description provided for @paletteBarIcon.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيقونات الشريط السفلي'**
+  String get paletteBarIcon;
+
+  /// No description provided for @paletteModes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألوان الأنماط'**
+  String get paletteModes;
+
+  /// No description provided for @paletteMain.
+  ///
+  /// In ar, this message translates to:
+  /// **'أساسي'**
+  String get paletteMain;
+
+  /// No description provided for @paletteLight.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتح'**
+  String get paletteLight;
+
+  /// No description provided for @paletteTiles.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألوان مربعات الخلفية'**
+  String get paletteTiles;
+
+  /// No description provided for @paletteTile.
+  ///
+  /// In ar, this message translates to:
+  /// **'مربع'**
+  String get paletteTile;
+
+  /// No description provided for @sectionCharacterParts.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجزاء الشخصية'**
+  String get sectionCharacterParts;
+
+  /// No description provided for @characterPartsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألوان شخصية الروبوت ووجوهها وإضافاتها. كل جزء مجاني أو ذهبي، ويمكن إيقافه.'**
+  String get characterPartsSubtitle;
+
+  /// No description provided for @partColors.
+  ///
+  /// In ar, this message translates to:
+  /// **'الألوان'**
+  String get partColors;
+
+  /// No description provided for @partFaces.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوجوه'**
+  String get partFaces;
+
+  /// No description provided for @partExtras.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإضافات'**
+  String get partExtras;
+
+  /// No description provided for @partAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'جزء جديد'**
+  String get partAdd;
+
+  /// No description provided for @partEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الجزء'**
+  String get partEdit;
+
+  /// No description provided for @partKey.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفتاح'**
+  String get partKey;
+
+  /// No description provided for @partKeyHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'حروف إنجليزية صغيرة وأرقام و _ فقط، ولا يتغير بعد الحفظ'**
+  String get partKeyHelp;
+
+  /// No description provided for @partColorMain.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللون الأساسي'**
+  String get partColorMain;
+
+  /// No description provided for @partColorLight.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللون الفاتح'**
+  String get partColorLight;
+
+  /// No description provided for @partColorDark.
+  ///
+  /// In ar, this message translates to:
+  /// **'لون الحدود'**
+  String get partColorDark;
+
+  /// No description provided for @partDrawing.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرسمة (SVG)'**
+  String get partDrawing;
+
+  /// No description provided for @partDrawingHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُرسم على شاشة الشخصية بمقاس 120×120. يجهّزها المصمم.'**
+  String get partDrawingHelp;
+
+  /// No description provided for @partGold.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذهبي فقط'**
+  String get partGold;
+
+  /// No description provided for @partGoldHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يختاره إلا المشتركون في المستوى الذهبي'**
+  String get partGoldHelp;
+
+  /// No description provided for @partFree.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجاني'**
+  String get partFree;
+
+  /// No description provided for @textColor.
+  ///
+  /// In ar, this message translates to:
+  /// **'لون النص (اختياري)'**
+  String get textColor;
+
+  /// No description provided for @textHidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء هذا النص في التطبيق'**
+  String get textHidden;
+
+  /// No description provided for @textHiddenChip.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخفي'**
+  String get textHiddenChip;
+
+  /// No description provided for @modeIcon.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيقونة النمط'**
+  String get modeIcon;
+
+  /// No description provided for @modeColor.
+  ///
+  /// In ar, this message translates to:
+  /// **'لون النمط (فارغ = من لوحة الألوان)'**
+  String get modeColor;
+
+  /// No description provided for @iconBolt.
+  ///
+  /// In ar, this message translates to:
+  /// **'برق'**
+  String get iconBolt;
+
+  /// No description provided for @iconCup.
+  ///
+  /// In ar, this message translates to:
+  /// **'كأس'**
+  String get iconCup;
+
+  /// No description provided for @iconGrid.
+  ///
+  /// In ar, this message translates to:
+  /// **'شبكة'**
+  String get iconGrid;
+
+  /// No description provided for @iconStar.
+  ///
+  /// In ar, this message translates to:
+  /// **'نجمة'**
+  String get iconStar;
+
+  /// No description provided for @iconTarget.
+  ///
+  /// In ar, this message translates to:
+  /// **'هدف'**
+  String get iconTarget;
+
+  /// No description provided for @iconBrain.
+  ///
+  /// In ar, this message translates to:
+  /// **'دماغ'**
+  String get iconBrain;
+
+  /// No description provided for @iconFlag.
+  ///
+  /// In ar, this message translates to:
+  /// **'علم'**
+  String get iconFlag;
 }
 
 class _AppLocalizationsDelegate

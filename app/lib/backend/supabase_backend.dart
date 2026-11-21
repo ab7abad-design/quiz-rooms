@@ -557,6 +557,7 @@ class SupabaseBackend implements Backend {
             teamLeader: p['team_leader'] == true,
             ready: p['ready'] == true,
             wantsAgain: p['wants_again'] == true,
+            bot: (p['bot'] as Map?)?.map((k, v) => MapEntry('$k', '$v')),
           ),
       ],
       picks: picks,
@@ -665,6 +666,18 @@ class SupabaseBackend implements Backend {
     () => _db.rpc(
       'place_in_team',
       params: {'room': roomId, 'player': userId, 'team': team},
+    ),
+  );
+
+  @override
+  Future<void> setMyBot({
+    required String color,
+    required String face,
+    required String extra,
+  }) => _guard(
+    () => _db.rpc(
+      'set_my_bot',
+      params: {'color': color, 'face': face, 'extra': extra},
     ),
   );
 

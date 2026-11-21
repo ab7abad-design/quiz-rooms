@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/admin_scope.dart';
 import '../../backend/admin_backend.dart';
 import '../../ui/common.dart';
+import '../../ui/value_fields.dart';
 
 /// Every word the app shows, in one place. Search, edit, add, delete.
 class TextsScreen extends StatefulWidget {
@@ -32,6 +33,8 @@ class _TextsScreenState extends State<TextsScreen> {
     );
     final noteCtl = TextEditingController(text: row?['note'] as String? ?? '');
     String? keyError;
+    Object? color = row?['color'] as String?;
+    var hidden = row?['hidden'] == true;
     final saved = await showDialog<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
@@ -69,6 +72,18 @@ class _TextsScreenState extends State<TextsScreen> {
                   controller: noteCtl,
                   decoration: InputDecoration(labelText: l10n.textNote),
                 ),
+                const SizedBox(height: AppSpacing.md),
+                ColorField(
+                  label: l10n.textColor,
+                  value: color as String?,
+                  onChanged: (v) => color = v,
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.textHidden),
+                  value: hidden,
+                  onChanged: (v) => setLocal(() => hidden = v),
+                ),
               ],
             ),
           ),
@@ -79,6 +94,7 @@ class _TextsScreenState extends State<TextsScreen> {
             ),
             FilledButton(
               onPressed: () {
+                if (identical(color, invalid)) return;
                 if (!TextsScreen.keyPattern.hasMatch(keyCtl.text.trim())) {
                   setLocal(() => keyError = l10n.textKeyInvalid);
                   return;
@@ -95,6 +111,8 @@ class _TextsScreenState extends State<TextsScreen> {
     final values = {
       'value': valueCtl.text,
       'note': noteCtl.text.trim().isEmpty ? null : noteCtl.text.trim(),
+      'color': (color as String?)?.isEmpty ?? true ? null : color,
+      'hidden': hidden,
     };
     final ok = await runSave(
       context,
@@ -194,8 +212,24 @@ class _TextsScreenState extends State<TextsScreen> {
                       itemBuilder: (context, i) {
                         final r = shown[i];
                         return ListTile(
-                          title: Text(r['value'] as String),
+                          title: Text(
+                            r['value'] as String,
+                            style: r['hidden'] == true
+                                ? const TextStyle(
+                                    decoration: TextDecoration.lineThrough,
+                                  )
+                                : null,
+                          ),
                           subtitle: KeyLabel(r['key'] as String),
+                          leading: r['color'] == null
+                              ? null
+                              : CircleAvatar(
+                                  radius: 8,
+                                  backgroundColor: ColorField.parse(
+                                    r['color'] as String?,
+                                  ),
+                                ),
+
                           onTap: () => _edit(context, r, reload),
                           trailing: IconButton(
                             tooltip: l10n.delete,

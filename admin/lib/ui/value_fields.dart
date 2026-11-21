@@ -238,3 +238,215 @@ String? paramLabel(BuildContext context, String key) {
     _ => null,
   };
 }
+
+/// One allowed value of a setting with a list, and its Arabic label.
+class Choice {
+  const Choice(this.value, this.label);
+
+  final String value;
+  final String label;
+}
+
+/// A #RRGGBB colour: a swatch, the code, and a row of quick picks.
+class ColorField extends StatefulWidget {
+  const ColorField({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.label,
+  });
+
+  final String? value;
+
+  /// Reports the code, '' when cleared, or [invalid] while the typed code
+  /// is not #RRGGBB.
+  final ValueChanged<Object?> onChanged;
+  final String? label;
+
+  static final RegExp pattern = RegExp(r'^#[0-9a-fA-F]{6}$');
+
+  /// Our palette's colours, offered as quick picks.
+  static const presets = [
+    '#e0287f',
+    '#d3237a',
+    '#6b3ef0',
+    '#7c4dff',
+    '#12a6c8',
+    '#19b6d9',
+    '#ffd23f',
+    '#ffc83d',
+    '#34c46e',
+    '#ff7a1a',
+    '#ef3b4f',
+    '#cfd6ee',
+    '#1b0936',
+    '#3d1b75',
+    '#ffffff',
+  ];
+
+  static Color? parse(String? hex) => hex != null && pattern.hasMatch(hex)
+      ? Color(int.parse('ff${hex.substring(1)}', radix: 16))
+      : null;
+
+  @override
+  State<ColorField> createState() => _ColorFieldState();
+}
+
+class _ColorFieldState extends State<ColorField> {
+  late final _c = TextEditingController(text: widget.value ?? '');
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _set(String hex) {
+    _c.text = hex;
+    setState(() {});
+    widget.onChanged(hex);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = ColorField.parse(_c.text.trim());
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: color ?? Colors.transparent,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outline,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: TextField(
+                  controller: _c,
+                  decoration: InputDecoration(
+                    labelText: widget.label,
+                    hintText: '#RRGGBB',
+                    errorText: color == null && _c.text.trim().isNotEmpty
+                        ? context.l10n.invalidColor
+                        : null,
+                  ),
+                  onChanged: (v) {
+                    setState(() {});
+                    widget.onChanged(
+                      v.trim().isEmpty
+                          ? ''
+                          : (ColorField.pattern.hasMatch(v.trim())
+                                ? v.trim()
+                                : invalid),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Wrap(
+          spacing: 4,
+          runSpacing: 4,
+          children: [
+            for (final p in ColorField.presets)
+              InkWell(
+                onTap: () => _set(p),
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(
+                    color: ColorField.parse(p),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.outlineVariant,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// One value out of a list.
+class ChoiceDropdown extends StatelessWidget {
+  const ChoiceDropdown({
+    super.key,
+    required this.value,
+    required this.choices,
+    required this.onChanged,
+    this.label,
+  });
+
+  final String? value;
+  final List<Choice> choices;
+  final ValueChanged<String> onChanged;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final known = choices.any((c) => c.value == value);
+    return DropdownButtonFormField<String>(
+      isExpanded: true,
+      initialValue: known ? value : null,
+      decoration: InputDecoration(labelText: label),
+      items: [
+        for (final c in choices)
+          DropdownMenuItem(value: c.value, child: Text(c.label)),
+      ],
+      onChanged: (v) {
+        if (v != null) onChanged(v);
+      },
+    );
+  }
+}
+
+/// Several values out of a list, kept in the list's order.
+class ChoiceChips extends StatelessWidget {
+  const ChoiceChips({
+    super.key,
+    required this.values,
+    required this.choices,
+    required this.onChanged,
+  });
+
+  final List<String> values;
+  final List<Choice> choices;
+  final ValueChanged<List<String>> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: AppSpacing.xs,
+    runSpacing: AppSpacing.xs,
+    children: [
+      for (final c in choices)
+        FilterChip(
+          label: Text(c.label),
+          selected: values.contains(c.value),
+          onSelected: (on) {
+            final next = {...values};
+            on ? next.add(c.value) : next.remove(c.value);
+            onChanged([
+              for (final x in choices)
+                if (next.contains(x.value)) x.value,
+            ]);
+          },
+        ),
+    ],
+  );
+}

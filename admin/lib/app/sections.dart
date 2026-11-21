@@ -9,6 +9,8 @@ import '../features/game/lifelines_screen.dart';
 import '../features/game/modes_screen.dart';
 import '../features/game/rules_screen.dart';
 import '../features/game/transitions_screen.dart';
+import '../features/look/character_parts_screen.dart';
+import '../features/look/palettes_screen.dart';
 import '../features/news/news_screen.dart';
 import '../features/settings/avatars_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -47,6 +49,7 @@ String _game(AppLocalizations l) => l.groupGame;
 String _accounts(AppLocalizations l) => l.groupAccounts;
 String _chat(AppLocalizations l) => l.groupChat;
 String _general(AppLocalizations l) => l.groupGeneral;
+String _look(AppLocalizations l) => l.groupLook;
 String _staff(AppLocalizations l) => l.groupStaff;
 
 /// Every section, in menu order. Later steps add their sections here.
@@ -170,6 +173,22 @@ final List<AdminSection> allSections = [
     label: (l) => l.sectionAvatars,
     group: _general,
     builder: (_) => const AvatarsScreen(),
+  ),
+  AdminSection(
+    id: 'palettes',
+    permissions: ['settings.manage'],
+    icon: Icons.palette,
+    label: (l) => l.sectionPalettes,
+    group: _look,
+    builder: (_) => const PalettesScreen(),
+  ),
+  AdminSection(
+    id: 'character_parts',
+    permissions: ['settings.manage'],
+    icon: Icons.smart_toy,
+    label: (l) => l.sectionCharacterParts,
+    group: _look,
+    builder: (_) => const CharacterPartsScreen(),
   ),
   AdminSection(
     id: 'texts',

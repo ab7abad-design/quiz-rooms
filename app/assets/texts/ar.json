@@ -335,5 +335,6 @@
   "room.error.bad_lifelines": "وسائل المساعدة المختارة غير متاحة",
   "room.error.bad_lifeline_uses": "عدد مرات الوسائل غير مسموح",
   "room.error.not_finished": "اللعبة لم تنتهِ بعد",
-  "room.error.not_played": "لم يُطرح عليك هذا السؤال"
+  "room.error.not_played": "لم يُطرح عليك هذا السؤال",
+  "room.error.bad_character": "هذا الجزء من الشخصية غير متاح لك"
 }
