@@ -185,6 +185,8 @@ class RoomSettings {
     this.categoryCount,
     required this.maxPlayers,
     this.lifelines = false,
+    this.lifelineKeys,
+    this.lifelineUses,
     this.isPrivate = false,
   });
 
@@ -194,6 +196,12 @@ class RoomSettings {
   final int? categoryCount;
   final int maxPlayers;
   final bool lifelines;
+
+  /// The mode's lifelines this room offers (null = all of them).
+  final List<String>? lifelineKeys;
+
+  /// Lifelines each player may use in the whole match (null = default).
+  final int? lifelineUses;
   final bool isPrivate;
 
   Map<String, Object?> toJson() => {
@@ -203,6 +211,8 @@ class RoomSettings {
     'category_count': ?categoryCount,
     'max_players': maxPlayers,
     'lifelines': lifelines,
+    'lifeline_keys': ?lifelineKeys,
+    'lifeline_uses': ?lifelineUses,
     'is_private': isPrivate,
   };
 }
@@ -236,6 +246,7 @@ class RoomPlayer {
     this.team,
     this.teamLeader = false,
     this.ready = false,
+    this.wantsAgain = false,
   });
 
   final String userId;
@@ -243,6 +254,9 @@ class RoomPlayer {
   final String? avatarId;
   final int? team;
   final bool teamLeader;
+
+  /// After the end: tapped «play again».
+  final bool wantsAgain;
   final bool ready;
 }
 
@@ -299,6 +313,7 @@ class RoomSnapshot {
     this.startMinReady = 2,
     this.countdownMs = 30000,
     this.earlyStart = false,
+    this.lifelineUsesLeft,
     required this.players,
     required this.picks,
     required this.votes,
@@ -348,6 +363,9 @@ class RoomSnapshot {
   final int startMinReady;
   final int countdownMs;
   final bool earlyStart;
+
+  /// Lifelines this player may still use in the match (null = no room limit).
+  final int? lifelineUsesLeft;
   final List<RoomPlayer> players;
 
   /// user id -> picked category ids.
@@ -436,4 +454,27 @@ class MutedUser {
 
   final String userId;
   final String name;
+}
+
+/// An end-of-match award (fastest, accurate, climber). [data] holds the
+/// numbers behind it (avg_ms; correct/of; from/to).
+class MatchAward {
+  const MatchAward({
+    required this.key,
+    required this.userId,
+    this.data = const {},
+  });
+
+  factory MatchAward.fromJson(Map<String, dynamic> j) => MatchAward(
+    key: j['key'] as String,
+    userId: j['user_id'] as String,
+    data: {
+      for (final e in j.entries)
+        if (e.key != 'key' && e.key != 'user_id') e.key: e.value,
+    },
+  );
+
+  final String key;
+  final String userId;
+  final Map<String, Object?> data;
 }

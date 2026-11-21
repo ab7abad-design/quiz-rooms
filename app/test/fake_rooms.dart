@@ -110,6 +110,19 @@ mixin FakeRooms {
 
   Future<void> startNow(String roomId) async => roomCalls.add('start-now');
 
+  Future<bool> playAgain(String roomId, {bool wants = true}) async {
+    roomCalls.add('again $wants');
+    return false;
+  }
+
+  Future<void> rateQuestion(String questionId, int value) async =>
+      roomCalls.add('rate $questionId $value');
+
+  Future<void> rateMatch(String roomId, int value) async =>
+      roomCalls.add('rate-match $value');
+
+  Future<List<MatchAward>> matchAwards(String roomId) async => const [];
+
   Future<void> shuffleTeams(String roomId) async => roomCalls.add('shuffle');
 
   Future<void> setTeamJoin(String roomId, String joinMode) async =>

@@ -2607,6 +2607,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عدد الفئات لكل لاعب'**
   String get paramLobbyCategoryLimit;
+
+  /// No description provided for @weakestRated.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأضعف تقييماً من اللاعبين'**
+  String get weakestRated;
+
+  /// No description provided for @ratingCounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'👍 {up} · 👎 {down}'**
+  String ratingCounts(int up, int down);
 }
 
 class _AppLocalizationsDelegate

@@ -88,6 +88,9 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
   String? _format;
   String? _modeId;
   int? _level;
+
+  /// Worst rated by players first (only questions with a 👎).
+  bool _weakFirst = false;
   String _search = '';
   int _page = 0;
   int _version = 0;
@@ -115,6 +118,7 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
         'format_key': ?_format,
         'level': ?_level,
         'mode_id': ?_modeId,
+        if (_weakFirst) 'sort': 'weak',
         if (_search.trim().isNotEmpty) 'search': _search.trim(),
       },
       'lim': QuestionsScreen.pageSize,
@@ -262,6 +266,8 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
               format: _format,
               modeId: _modeId,
               level: _level,
+              weakFirst: _weakFirst,
+              onWeakFirst: (v) => _filter(() => _weakFirst = v),
               onStatus: (v) => _filter(() => _status = v),
               onCategory: (v) => _filter(() => _categoryId = v),
               onFormat: (v) => _filter(() => _format = v),
@@ -272,7 +278,7 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
             Expanded(
               child: AsyncLoader<(List<DbRow>, int)>(
                 key: ValueKey(
-                  '$_version|$_status|$_categoryId|$_format|$_modeId|$_level|$_search|$_page',
+                  '$_version|$_status|$_categoryId|$_format|$_modeId|$_level|$_weakFirst|$_search|$_page',
                 ),
                 load: () => _loadPage(backend),
                 builder: (context, data, _) {
@@ -413,6 +419,8 @@ class _Filters extends StatelessWidget {
     required this.format,
     required this.modeId,
     required this.level,
+    required this.weakFirst,
+    required this.onWeakFirst,
     required this.onStatus,
     required this.onCategory,
     required this.onFormat,
@@ -427,6 +435,8 @@ class _Filters extends StatelessWidget {
   final String? format;
   final String? modeId;
   final int? level;
+  final bool weakFirst;
+  final ValueChanged<bool> onWeakFirst;
   final ValueChanged<String?> onStatus;
   final ValueChanged<String?> onCategory;
   final ValueChanged<String?> onFormat;
@@ -458,6 +468,12 @@ class _Filters extends StatelessWidget {
             ],
             selected: {status},
             onSelectionChanged: (s) => onStatus(s.single),
+          ),
+          FilterChip(
+            avatar: const Icon(Icons.thumb_down_alt_outlined, size: 16),
+            label: Text(l10n.weakestRated),
+            selected: weakFirst,
+            onSelected: onWeakFirst,
           ),
           SizedBox(
             width: 280,
@@ -618,6 +634,22 @@ class _QuestionCard extends StatelessWidget {
                         Chip(
                           label: Text(l10n.levelN(question['level'] as int)),
                         ),
+                        // Players' ratings from the game (👍 / 👎).
+                        if (((question['rating_up'] as num?) ?? 0) +
+                                ((question['rating_down'] as num?) ?? 0) >
+                            0)
+                          Chip(
+                            avatar: const Icon(
+                              Icons.thumbs_up_down_outlined,
+                              size: 16,
+                            ),
+                            label: Text(
+                              l10n.ratingCounts(
+                                (question['rating_up'] as num?)?.toInt() ?? 0,
+                                (question['rating_down'] as num?)?.toInt() ?? 0,
+                              ),
+                            ),
+                          ),
                         for (final m in lookups.modes)
                           if (modeIds.contains(m['id']))
                             Chip(

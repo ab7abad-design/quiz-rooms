@@ -1408,4 +1408,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get paramLobbyCategoryLimit => 'عدد الفئات لكل لاعب';
+
+  @override
+  String get weakestRated => 'الأضعف تقييماً من اللاعبين';
+
+  @override
+  String ratingCounts(int up, int down) {
+    return '👍 $up · 👎 $down';
+  }
 }

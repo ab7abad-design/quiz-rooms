@@ -490,4 +490,8 @@
   "paramLobbyMaxResets": "أقصى مرات إعادة المؤقت",
   "paramLobbyEarlyStart": "زر «ابدأ الآن» لصاحب الغرفة",
   "paramLobbyCategoryLimit": "عدد الفئات لكل لاعب"
+,
+  "weakestRated": "الأضعف تقييماً من اللاعبين",
+  "ratingCounts": "👍 {up} · 👎 {down}",
+  "@ratingCounts": {"placeholders": {"up": {"type": "int"}, "down": {"type": "int"}}}
 }

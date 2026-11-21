@@ -140,6 +140,20 @@ abstract class Backend {
   /// Host only, where the mode allows it: start without everyone ready.
   Future<void> startNow(String roomId);
 
+  /// After the end: this player wants (or no longer wants) to play again in
+  /// the same room. True when everyone agreed and the room went back to
+  /// waiting.
+  Future<bool> playAgain(String roomId, {bool wants = true});
+
+  /// 👍 (1) or 👎 (-1) on a question this player was asked.
+  Future<void> rateQuestion(String questionId, int value);
+
+  /// 👍 (1) or 👎 (-1) on every question this player was asked in the match.
+  Future<void> rateMatch(String roomId, int value);
+
+  /// End-of-match awards (which ones show is a dashboard setting).
+  Future<List<MatchAward>> matchAwards(String roomId);
+
   /// Host only: everyone into random, even teams.
   Future<void> shuffleTeams(String roomId);
 

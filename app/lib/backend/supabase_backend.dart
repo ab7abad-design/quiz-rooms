@@ -543,6 +543,7 @@ class SupabaseBackend implements Backend {
       startMinReady: optInt((s['lobby'] as Map?)?['start_min_ready']) ?? 2,
       countdownMs: optInt((s['lobby'] as Map?)?['countdown_ms']) ?? 30000,
       earlyStart: (s['lobby'] as Map?)?['early_start'] == true,
+      lifelineUsesLeft: optInt(s['lifeline_uses_left']),
       questionPasses: s['question_passes'] == true,
       teamCapacity:
           optInt(s['team_capacity']) ?? (r['max_players'] as num).toInt(),
@@ -555,6 +556,7 @@ class SupabaseBackend implements Backend {
             team: optInt(p['team']),
             teamLeader: p['team_leader'] == true,
             ready: p['ready'] == true,
+            wantsAgain: p['wants_again'] == true,
           ),
       ],
       picks: picks,
@@ -665,6 +667,34 @@ class SupabaseBackend implements Backend {
       params: {'room': roomId, 'player': userId, 'team': team},
     ),
   );
+
+  @override
+  Future<bool> playAgain(String roomId, {bool wants = true}) => _guard(
+    () async =>
+        await _db.rpc('play_again', params: {'room': roomId, 'wants': wants}) ==
+        true,
+  );
+
+  @override
+  Future<void> rateQuestion(String questionId, int value) => _guard(
+    () => _db.rpc(
+      'rate_question',
+      params: {'question': questionId, 'value': value},
+    ),
+  );
+
+  @override
+  Future<void> rateMatch(String roomId, int value) => _guard(
+    () => _db.rpc('rate_match', params: {'room': roomId, 'value': value}),
+  );
+
+  @override
+  Future<List<MatchAward>> matchAwards(String roomId) => _guard(() async {
+    final rows = await _db.rpc('game_awards', params: {'room': roomId}) as List;
+    return [
+      for (final r in rows.cast<Map<String, dynamic>>()) MatchAward.fromJson(r),
+    ];
+  });
 
   @override
   Future<void> hostKick(String roomId, String targetUserId) => _guard(

@@ -89,6 +89,9 @@ insert into t values ('code', create_room('quick', jsonb_build_object(
   'group_ids', jsonb_build_array((select v from t where k = 'group')), 'rounds', 4, 'lifelines', true)));
 select pg_temp.root();
 insert into t select 'room', id from rooms where code = (select v from t where k = 'code');
+-- These checks use more lifelines than the room default (3 per match, step 23);
+-- no room limit here. round_extras.test.sql covers the limit.
+update rooms set lifeline_uses = null where id = pg_temp.room();
 select pg_temp.a(); select join_room((select v from t where k = 'code'), 'أ');
 select pg_temp.b(); select join_room((select v from t where k = 'code'), 'ب');
 select pg_temp.root();
