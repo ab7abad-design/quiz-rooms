@@ -213,10 +213,18 @@ class CategoryInfo {
     required this.name,
     this.requiredTierName,
     this.requiredTierRank,
+    this.imageUrl,
+    this.description = '',
   });
 
   final String id;
   final String name;
+
+  /// The category's picture (dashboard), or null for the icon card.
+  final String? imageUrl;
+
+  /// The info text behind ⓘ (dashboard), may be empty.
+  final String description;
 
   /// Set when the category is reserved for a tier (e.g. gold) and above.
   final String? requiredTierName;
@@ -422,7 +430,11 @@ class RoomSnapshot {
     required this.players,
     required this.picks,
     required this.votes,
+    this.name,
   });
+
+  /// The name the host gave the room (null = «غرفة» + the host's name).
+  final String? name;
 
   final DateTime serverNow;
 

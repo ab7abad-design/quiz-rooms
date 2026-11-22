@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/admin_scope.dart';
 import '../../backend/admin_backend.dart';
+import '../../platform/media_pick.dart';
 import '../../ui/common.dart';
+import 'question_editor.dart' show mediaFileName;
 
 /// Groups (تصنيفات) and categories (فئات): add, rename, reorder, move, copy,
 /// turn off and delete. Shared tree by default; a mode with a separate bank
@@ -192,13 +194,40 @@ Future<String?> askName(
   return t.isEmpty ? null : t;
 }
 
+/// Asks for a longer Arabic text (may be emptied). Returns null when
+/// cancelled.
+Future<String?> askText(
+  BuildContext context, {
+  required String title,
+  required String label,
+  String initial = '',
+}) async {
+  final text = await showDialog<String>(
+    context: context,
+    builder: (_) => _NameDialog(
+      title: title,
+      initial: initial,
+      label: label,
+      multiline: true,
+    ),
+  );
+  return text?.trim();
+}
+
 /// Owns its text controller so it is disposed only after the dialog's
 /// closing animation, not while the field is still on screen.
 class _NameDialog extends StatefulWidget {
-  const _NameDialog({required this.title, required this.initial});
+  const _NameDialog({
+    required this.title,
+    required this.initial,
+    this.label,
+    this.multiline = false,
+  });
 
   final String title;
   final String initial;
+  final String? label;
+  final bool multiline;
 
   @override
   State<_NameDialog> createState() => _NameDialogState();
@@ -219,12 +248,16 @@ class _NameDialogState extends State<_NameDialog> {
     return AlertDialog(
       title: Text(widget.title),
       content: SizedBox(
-        width: 360,
+        width: widget.multiline ? 480 : 360,
         child: TextField(
           controller: _c,
           autofocus: true,
-          decoration: InputDecoration(labelText: l10n.nameAr),
-          onSubmitted: (v) => Navigator.pop(context, v),
+          minLines: widget.multiline ? 3 : 1,
+          maxLines: widget.multiline ? 8 : 1,
+          decoration: InputDecoration(labelText: widget.label ?? l10n.nameAr),
+          onSubmitted: widget.multiline
+              ? null
+              : (v) => Navigator.pop(context, v),
         ),
       ),
       actions: [
@@ -549,10 +582,24 @@ class _CategoryTile extends StatelessWidget {
         start: AppSpacing.xxl,
         end: AppSpacing.sm,
       ),
-      leading: Icon(
-        enabled ? Icons.label_outline : Icons.label_off_outlined,
-        color: enabled ? null : theme.disabledColor,
-      ),
+      leading: category['icon_path'] is String
+          ? ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              child: Opacity(
+                opacity: enabled ? 1 : .4,
+                child: Image.network(
+                  backend.fileUrl('app-assets', category['icon_path'] as String),
+                  width: 40,
+                  height: 40,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const Icon(Icons.broken_image),
+                ),
+              ),
+            )
+          : Icon(
+              enabled ? Icons.label_outline : Icons.label_off_outlined,
+              color: enabled ? null : theme.disabledColor,
+            ),
       title: Text(arText(category['name'])),
       subtitle: Text(
         [
@@ -564,6 +611,7 @@ class _CategoryTile extends StatelessWidget {
             l10n.categoryTierOnly(
               arText(data.tier(category['required_tier_id'])!['name']),
             ),
+          if (arText(category['description']).isNotEmpty) l10n.categoryHasInfo,
         ].join(' · '),
       ),
       trailing: Row(
@@ -598,6 +646,56 @@ class _CategoryTile extends StatelessWidget {
                       ),
                     );
                   }
+                case 'info':
+                  final text = await askText(
+                    context,
+                    title: l10n.categoryInfo,
+                    label: l10n.categoryInfoLabel,
+                    initial: arText(category['description']),
+                  );
+                  if (text != null && context.mounted) {
+                    await act(
+                      () => backend.update(
+                        'question_categories',
+                        {'id': id},
+                        {'description': withAr(category['description'], text)},
+                      ),
+                    );
+                  }
+                case 'image':
+                  final PickedMedia? picked;
+                  try {
+                    picked = await pickMedia(video: false);
+                  } catch (_) {
+                    if (context.mounted) {
+                      showErrorSnack(context, UserMessage(l10n.mediaUnreadable));
+                    }
+                    return;
+                  }
+                  if (picked == null || !context.mounted) return;
+                  final path =
+                      'categories/${mediaFileName(picked.extension)}';
+                  await act(() async {
+                    await backend.uploadFile(
+                      'app-assets',
+                      path,
+                      picked!.bytes,
+                      contentType: picked.mimeType,
+                    );
+                    await backend.update(
+                      'question_categories',
+                      {'id': id},
+                      {'icon_path': path},
+                    );
+                  });
+                case 'image_remove':
+                  await act(
+                    () => backend.update(
+                      'question_categories',
+                      {'id': id},
+                      {'icon_path': null},
+                    ),
+                  );
                 case 'up':
                   await act(
                     () => swapSort(
@@ -673,6 +771,13 @@ class _CategoryTile extends StatelessWidget {
             },
             itemBuilder: (context) => [
               PopupMenuItem(value: 'rename', child: Text(l10n.rename)),
+              PopupMenuItem(value: 'image', child: Text(l10n.categoryImage)),
+              if (category['icon_path'] is String)
+                PopupMenuItem(
+                  value: 'image_remove',
+                  child: Text(l10n.categoryImageRemove),
+                ),
+              PopupMenuItem(value: 'info', child: Text(l10n.categoryInfo)),
               if (index > 0)
                 PopupMenuItem(value: 'up', child: Text(l10n.moveUp)),
               if (index < siblings.length - 1)

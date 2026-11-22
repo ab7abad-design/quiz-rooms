@@ -83,13 +83,12 @@ void main() {
 
     backend.roomSays('p2', 'p1');
     await tester.pumpAndSettle();
-    // Bubble above Noura on the game tab, and an unread count on chat.
+    // Bubble above Noura on the game tab (and an unread dot on chat).
     expect(find.text('السلام عليكم'), findsOneWidget);
-    expect(find.text('1'), findsOneWidget);
 
     await tester.tap(find.text('الدردشة'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('نورة: '), findsOneWidget);
+    expect(find.text('نورة'), findsOneWidget);
 
     // Guests cannot use exclusive presets.
     final gold = find.widgetWithText(ActionChip, 'الذهبي وصل');

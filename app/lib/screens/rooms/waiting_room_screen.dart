@@ -8,18 +8,28 @@ import 'package:material_ui/material_ui.dart';
 import '../../backend/backend.dart';
 import '../../core/app_state.dart';
 import '../../models/models.dart';
-import '../account_tab.dart' show PlayerAvatar;
 import '../game/game_view.dart';
+import '../../ui/look.dart';
+import '../../ui/pill_button.dart';
+import '../../ui/quiz_bot.dart';
 import 'room_chat_view.dart';
+import 'waiting_parts.dart';
 import 'room_ui.dart';
 
 /// Players, code, categories, teams, ready + countdown, kick votes.
 /// Everything shown comes from the server's room_state, refreshed on every
 /// realtime change signal.
 class WaitingRoomScreen extends StatefulWidget {
-  const WaitingRoomScreen({super.key, required this.roomId});
+  const WaitingRoomScreen({
+    super.key,
+    required this.roomId,
+    this.showShare = false,
+  });
 
   final String roomId;
+
+  /// Just created: open the invite sheet once the room is loaded.
+  final bool showShare;
 
   @override
   State<WaitingRoomScreen> createState() => _WaitingRoomScreenState();
@@ -38,6 +48,9 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
   bool _advanceSent = false;
   bool _busy = false;
   bool _gone = false;
+
+  /// The mode allows typed chat (asked once).
+  bool _typed = false;
 
   // Bottom tabs: 0 = game, 1 = chat.
   int _tab = 0;
@@ -97,8 +110,17 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
     } catch (_) {
       // Avatars are decoration; the room works without them.
     }
+    backend
+        .roomChatTyped(widget.roomId)
+        .then((v) {
+          if (mounted) setState(() => _typed = v);
+        })
+        .catchError((_) {});
     await _refresh();
     final room = _room;
+    if (room != null && widget.showShare && mounted) {
+      _share(room).ignore();
+    }
     if (room != null) {
       try {
         final tree = await backend.categoryTree(room.modeKey);
@@ -300,295 +322,39 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
 
   // --- Build ---------------------------------------------------------------
 
-  @override
-  Widget build(BuildContext context) {
-    final room = _room;
-    return PopScope(
-      canPop: _gone,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _leave();
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(room?.modeName ?? ''),
-          actions: [
-            IconButton(
-              tooltip: context.t('waiting.leave'),
-              onPressed: _leave,
-              icon: const Icon(Icons.logout),
-            ),
-          ],
-        ),
-        body: SafeArea(
-          child: room == null
-              ? const Center(child: CircularProgressIndicator())
-              : _tab == 1
-              ? RoomChatView(
-                  messages: _chat,
-                  players: room.players,
-                  onSend: (presetId) => _act(
-                    () => context.app.backend.sendRoomChat(
-                      widget.roomId,
-                      presetId,
-                    ),
-                  ),
-                )
-              : room.status == RoomStatus.playing ||
-                    room.status == RoomStatus.finished
-              ? GameView(
-                  roomId: widget.roomId,
-                  avatarUrls: _avatarUrls,
-                  bubbleFor: _bubble,
-                )
-              : _body(context, room),
-        ),
-        bottomNavigationBar: room == null
-            ? null
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (_tab == 0 && room.status == RoomStatus.waiting)
-                    _readyBar(context, room),
-                  NavigationBar(
-                    selectedIndex: _tab,
-                    onDestinationSelected: (i) => setState(() {
-                      _tab = i;
-                      if (i == 1) _unread = 0;
-                    }),
-                    destinations: [
-                      NavigationDestination(
-                        icon: const Icon(Icons.sports_esports_outlined),
-                        selectedIcon: const Icon(Icons.sports_esports),
-                        label: context.t('room.tab.game'),
-                      ),
-                      NavigationDestination(
-                        icon: Badge(
-                          isLabelVisible: _unread > 0,
-                          label: Text('$_unread'),
-                          child: const Icon(Icons.chat_bubble_outline),
-                        ),
-                        selectedIcon: const Icon(Icons.chat_bubble),
-                        label: context.t('room.tab.chat'),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+  bool _away(String userId) => _present != null && !_present!.contains(userId);
+
+  BotLook get _myLook => BotLook.fromMap(context.app.account?.bot);
+
+  Future<void> _share(RoomSnapshot room) => showShareSheet(
+    context,
+    room: room,
+    myLook: _myLook,
+    onShareToChat: () async {
+      final messenger = ScaffoldMessenger.of(context);
+      final done = context.t('waiting.shared_chat');
+      try {
+        await context.app.backend.shareRoomToChat(widget.roomId);
+        messenger.showSnackBar(SnackBar(content: Text(done)));
+      } catch (e) {
+        if (mounted) showRoomError(context, e);
+      }
+    },
+  );
+
+  Future<void> _rename(RoomSnapshot room, int team) async {
+    final (current, _) = teamLook(context, room, team);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (_) => _TeamNameDialog(
+        initial: room.teamNames[team] ?? '',
+        hint: current,
+        maxLength: settingInt(context, 'room.team_name_max', 16),
       ),
     );
-  }
-
-  Widget _body(BuildContext context, RoomSnapshot room) {
-    final theme = Theme.of(context);
-    final clock = _clock;
-    final left = room.readyDeadline == null || clock == null
-        ? null
-        : clock.until(room.readyDeadline!, DateTime.now());
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      children: [
-        for (final v in room.votes)
-          _VoteBanner(room: room, vote: v, onVote: _vote),
-        if (left != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: _Countdown(left: left),
-          ),
-        Text(
-          context.t('waiting.players', {
-            'n': room.players.length,
-            'max': room.maxPlayers,
-          }),
-          style: theme.textTheme.titleMedium,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Wrap(
-          spacing: AppSpacing.md,
-          runSpacing: AppSpacing.md,
-          children: [
-            for (final p in room.players)
-              _PlayerChip(
-                player: p,
-                avatarUrl: _avatarUrls[p.avatarId],
-                isHost: p.userId == room.hostId,
-                isMe: p.userId == _me,
-                away: _present != null && !_present!.contains(p.userId),
-                bubble: _bubble(p.userId),
-                onTap: p.userId == _me ? null : () => _playerMenu(room, p),
-              ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        _CodeCard(code: room.code),
-        const SizedBox(height: AppSpacing.lg),
-        if (room.allows('teams')) ...[
-          _teams(context, room),
-          const SizedBox(height: AppSpacing.lg),
-        ],
-        _categories(context, room),
-      ],
-    );
-  }
-
-  Widget _categories(BuildContext context, RoomSnapshot room) {
-    final theme = Theme.of(context);
-    final leaderOnly = _teamLeaderPicks(room);
-    final leader = _myLeader(room);
-    final iPick = !leaderOnly || leader == null || leader.userId == _me;
-    final mine = _myPicks(room).toSet();
-    final takenByOthers = {
-      for (final e in room.picks.entries)
-        if (e.key != _me) ...e.value,
-    };
-    final hint = !iPick
-        ? context.t('waiting.leader_picks')
-        : room.pickQuota == 1
-        ? context.t('waiting.pick_hint_one')
-        : context.t('waiting.pick_hint_many', {'n': room.pickQuota});
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          context.t('waiting.categories'),
-          style: theme.textTheme.titleMedium,
-        ),
-        Text(hint, style: theme.textTheme.bodySmall),
-        const SizedBox(height: AppSpacing.sm),
-        for (final g in _groups) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.sm),
-            child: Text(g.name, style: theme.textTheme.labelLarge),
-          ),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            children: [
-              for (final c in g.categories)
-                Builder(
-                  builder: (context) {
-                    final account = context.app.account;
-                    // Reserved for a higher tier: shown, locked, labelled.
-                    final locked =
-                        !(account?.testMode ?? false) &&
-                        !c.openTo(account?.tierRank ?? 0);
-                    final chip = FilterChip(
-                      avatar: locked ? const Icon(Icons.lock, size: 16) : null,
-                      label: Text(
-                        locked
-                            ? '${c.name} · ${context.t('waiting.tier_only', {'tier': c.requiredTierName})}'
-                            : c.name,
-                      ),
-                      selected: mine.contains(c.id),
-                      onSelected:
-                          locked ||
-                              _busy ||
-                              !iPick ||
-                              (room.teamsEnabled &&
-                                  room.player(_me)?.team == null) ||
-                              (room.isBoard && takenByOthers.contains(c.id))
-                          ? null
-                          : (_) => _togglePick(room, c.id),
-                    );
-                    return chip;
-                  },
-                ),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _teams(BuildContext context, RoomSnapshot room) {
-    final theme = Theme.of(context);
-    final isHost = room.hostId == _me;
-    final me = room.player(_me);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    context.t('waiting.teams'),
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ),
-                if (isHost)
-                  Switch(
-                    value: room.teamsEnabled,
-                    // Works even alone: the board starts in teams and the
-                    // host must be able to turn them off before others join.
-                    onChanged: _busy
-                        ? null
-                        : (v) => _act(
-                            () => context.app.backend.setTeams(
-                              widget.roomId,
-                              enabled: v,
-                              teamCount: room.teamCount,
-                            ),
-                          ),
-                  ),
-              ],
-            ),
-            // A stepper, not one chip per number: test mode lifts the limit
-            // to 100, and a team needs at least one seat.
-            if (room.teamsEnabled && isHost && _teamMax(room) > 2)
-              Row(
-                children: [
-                  Expanded(child: Text(context.t('waiting.teams_count'))),
-                  IconButton(
-                    icon: const Icon(Icons.remove_circle_outline),
-                    onPressed: _busy || room.teamCount <= 2
-                        ? null
-                        : () => _setTeamCount(room, room.teamCount - 1),
-                  ),
-                  Text('${room.teamCount}', style: theme.textTheme.titleMedium),
-                  IconButton(
-                    icon: const Icon(Icons.add_circle_outline),
-                    onPressed: _busy || room.teamCount >= _teamMax(room)
-                        ? null
-                        : () => _setTeamCount(room, room.teamCount + 1),
-                  ),
-                ],
-              ),
-            if (room.teamsEnabled)
-              for (var t = 1; t <= room.teamCount; t++)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: CircleAvatar(child: Text('$t')),
-                  title: Text(context.t('waiting.team_n', {'n': t})),
-                  subtitle: Text(
-                    room.players
-                        .where((p) => p.team == t)
-                        .map(
-                          (p) => p.teamLeader
-                              ? '${p.name} (${context.t('waiting.leader')})'
-                              : p.name,
-                        )
-                        .join('، '),
-                  ),
-                  trailing: me?.team == t
-                      ? const Icon(Icons.check_circle)
-                      : TextButton(
-                          onPressed: _busy
-                              ? null
-                              : () => _act(
-                                  () => context.app.backend.placeInTeam(
-                                    widget.roomId,
-                                    _me,
-                                    t,
-                                  ),
-                                ),
-                          child: Text(context.t('waiting.join_team')),
-                        ),
-                ),
-          ],
-        ),
-      ),
+    if (name == null || !mounted) return;
+    await _act(
+      () => context.app.backend.setTeamName(widget.roomId, team, name),
     );
   }
 
@@ -605,7 +371,272 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
     ),
   );
 
-  Widget _readyBar(BuildContext context, RoomSnapshot room) {
+  @override
+  Widget build(BuildContext context) {
+    final room = _room;
+    final playing =
+        room != null &&
+        (room.status == RoomStatus.playing ||
+            room.status == RoomStatus.finished);
+    final name = room == null
+        ? ''
+        : (room.name?.isNotEmpty ?? false)
+        ? room.name!
+        : context.t('rooms.host', {
+            'name': room.player(room.hostId ?? '')?.name ?? '',
+          });
+    return PopScope(
+      canPop: _gone,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            tooltip: context.t('waiting.leave'),
+            onPressed: _leave,
+            icon: const Icon(Icons.close_rounded),
+          ),
+          title: room == null
+              ? null
+              : Column(
+                  children: [
+                    Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(
+                      context.t('waiting.mode_code', {
+                        'mode': room.modeName,
+                        'code': room.code,
+                      }),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: context.palette.sub),
+                    ),
+                  ],
+                ),
+          actions: [
+            if (room != null && !playing)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: AppSpacing.md),
+                child: PillButton(
+                  expand: false,
+                  height: 38,
+                  icon: Icons.person_add_alt_1_rounded,
+                  label: context.t('waiting.invite'),
+                  onPressed: () => _share(room),
+                ),
+              ),
+          ],
+        ),
+        body: room == null
+            ? const Center(child: CircularProgressIndicator())
+            : _tab == 1
+            ? SafeArea(
+                child: RoomChatView(
+                  messages: _chat,
+                  players: room.players,
+                  me: _me,
+                  onSend: (presetId) => _act(
+                    () => context.app.backend.sendRoomChat(
+                      widget.roomId,
+                      presetId,
+                    ),
+                  ),
+                  onSendText: _typed
+                      ? (text) async {
+                          final backend = context.app.backend;
+                          try {
+                            await backend.sendRoomText(
+                              widget.roomId,
+                              text,
+                            );
+                            return true;
+                          } catch (e) {
+                            if (mounted) showRoomError(this.context, e);
+                            return false;
+                          }
+                        }
+                      : null,
+                ),
+              )
+            : playing
+            ? SafeArea(
+                child: GameView(
+                  roomId: widget.roomId,
+                  avatarUrls: _avatarUrls,
+                  bubbleFor: _bubble,
+                ),
+              )
+            : _body(context, room),
+        bottomNavigationBar: room == null
+            ? null
+            : _tab == 0 && room.status == RoomStatus.waiting
+            ? _readyPanel(context, room)
+            : SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: Center(heightFactor: 1, child: _pill()),
+                ),
+              ),
+      ),
+    );
+  }
+
+  Widget _pill() => GameChatPill(
+    chat: _tab == 1,
+    unread: _unread,
+    onChanged: (chat) => setState(() {
+      _tab = chat ? 1 : 0;
+      if (chat) _unread = 0;
+    }),
+  );
+
+  Widget _body(BuildContext context, RoomSnapshot room) {
+    final theme = Theme.of(context);
+    final isHost = room.hostId == _me;
+    final me = room.player(_me);
+    final freeTeam = room.teamJoin == 'free' || isHost;
+    final iPick =
+        !_teamLeaderPicks(room) ||
+        _myLeader(room) == null ||
+        _myLeader(room)!.userId == _me;
+    final hint = !iPick
+        ? context.t('waiting.leader_picks')
+        : room.pickQuota == 1
+        ? context.t('waiting.pick_hint_one')
+        : context.t('waiting.pick_hint_many', {'n': room.pickQuota});
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        AppSpacing.xl,
+      ),
+      children: [
+        for (final v in room.votes)
+          VoteBanner(room: room, vote: v, onVote: _vote),
+        if (!room.teamsEnabled)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final p in room.players)
+                  PlayerBadge(
+                    player: p,
+                    isHost: p.userId == room.hostId,
+                    isMe: p.userId == _me,
+                    away: _away(p.userId),
+                    bubble: _bubble(p.userId),
+                    onTap: p.userId == _me ? null : () => _playerMenu(room, p),
+                  ),
+                if (room.players.length < room.maxPlayers)
+                  InviteSlot(onTap: () => _share(room)),
+              ],
+            ),
+          ),
+        if (isHost && room.allows('teams')) ...[
+          const SizedBox(height: AppSpacing.md),
+          TeamSetupCard(
+            room: room,
+            busy: _busy,
+            maxTeams: _teamMax(room),
+            onTeams: (on) => _act(
+              () => context.app.backend.setTeams(
+                widget.roomId,
+                enabled: on,
+                teamCount: room.teamCount,
+              ),
+            ),
+            onCount: (n) => _setTeamCount(room, n),
+            onJoin: (mode) => _act(
+              () => context.app.backend.setTeamJoin(widget.roomId, mode),
+            ),
+            onShuffle: () =>
+                _act(() => context.app.backend.shuffleTeams(widget.roomId)),
+          ),
+        ],
+        if (room.teamsEnabled) ...[
+          const SizedBox(height: AppSpacing.md),
+          for (var t = 1; t <= room.teamCount; t++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: TeamCard(
+                room: room,
+                team: t,
+                me: _me,
+                away: _away,
+                bubbleFor: _bubble,
+                onPlayer: (p) => _playerMenu(room, p),
+                onJoin:
+                    _busy || me?.team == t || !freeTeam || (me?.ready ?? false)
+                    ? null
+                    : () => _act(
+                        () => context.app.backend.placeInTeam(
+                          widget.roomId,
+                          _me,
+                          t,
+                        ),
+                      ),
+                onRename: isHost || (me?.team == t && (me?.teamLeader ?? false))
+                    ? () => _rename(room, t)
+                    : null,
+              ),
+            ),
+        ],
+        // The board passes a question only between exactly two teams.
+        if (room.isBoard && !room.questionPasses) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: context.palette.title,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+            ),
+            child: AppText(
+              'waiting.board_no_pass',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: context.palette.ink,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.lg),
+        Row(
+          children: [
+            Text(
+              context.t('waiting.categories'),
+              style: theme.textTheme.titleLarge,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                (me?.ready ?? false) ? context.t('waiting.ready_locked') : hint,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: context.palette.sub,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        CategorySections(
+          groups: _groups,
+          room: room,
+          me: _me,
+          canPick:
+              !_busy &&
+              iPick &&
+              !(me?.ready ?? false) &&
+              !(room.teamsEnabled && me?.team == null),
+          onToggle: (id) => _togglePick(room, id),
+        ),
+      ],
+    );
+  }
+
+  Widget _readyPanel(BuildContext context, RoomSnapshot room) {
+    final theme = Theme.of(context);
+    final p = context.palette;
     final me = room.player(_me);
     final minPlayers = settingInt(context, 'room.min_players', 2);
     final String? blocker = room.players.length < minPlayers
@@ -616,74 +647,92 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
         ? 'waiting.pick_first'
         : null;
     final ready = me?.ready ?? false;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (blocker != null && !ready)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: Text(context.t(blocker)),
-              ),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: _busy || (blocker != null && !ready)
-                    ? null
-                    : () {
-                        HapticFeedback.lightImpact();
-                        _act(
-                          () => context.app.backend.setReady(
-                            widget.roomId,
-                            ready: !ready,
-                          ),
-                        );
-                      },
-                icon: Icon(ready ? Icons.close : Icons.check),
-                label: Text(
-                  context.t(ready ? 'waiting.not_ready' : 'waiting.ready'),
-                ),
-              ),
-            ),
-            // The mode lets the host start without everyone ready.
-            if (room.earlyStart && room.hostId == _me) ...[
-              const SizedBox(height: AppSpacing.sm),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: _busy
-                      ? null
-                      : () => _act(
-                          () => context.app.backend.startNow(widget.roomId),
-                        ),
-                  icon: const Icon(Icons.play_arrow_rounded),
-                  label: Text(context.t('waiting.start_now')),
-                ),
-              ),
-            ],
-            // Test mode (owner / testers): start now, no requirements.
-            if ((context.app.account?.testMode ?? false) &&
-                !room.earlyStart &&
-                room.hostId == _me) ...[
-              const SizedBox(height: AppSpacing.sm),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: _busy
-                      ? null
-                      : () => _act(
-                          () => context.app.backend.forceStart(widget.roomId),
-                        ),
-                  icon: const Icon(Icons.science_outlined),
-                  label: Text(context.t('waiting.force_start')),
-                ),
-              ),
-            ],
-          ],
+    final readyCount = room.players.where((x) => x.ready).length;
+    final total = room.players.length;
+    final clock = _clock;
+    final left = room.readyDeadline == null || clock == null
+        ? null
+        : clock.until(room.readyDeadline!, DateTime.now());
+    final teamsWaiting =
+        room.teamsEnabled &&
+        readyCount > 0 &&
+        [
+          for (var t = 1; t <= room.teamCount; t++)
+            room.players.any((x) => x.team == t && x.ready),
+        ].contains(false);
+    final mine = (room.picks[_me] ?? const []).length;
+    final String status;
+    var urgent = false;
+    if (left != null) {
+      final s = (left.inMilliseconds / 1000).ceil();
+      urgent = s <= 10;
+      status = context.t('waiting.starts_in', {
+        't': '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}',
+      });
+    } else if (blocker != null && !ready) {
+      status = context.t(blocker);
+    } else if (teamsWaiting) {
+      status = context.t('waiting.timer_needs_teams');
+    } else {
+      status = context.t('waiting.status', {
+        'ready': readyCount,
+        'n': total,
+        'mine': mine,
+        'quota': room.pickQuota,
+      });
+    }
+    return ReadyPanel(
+      status: Text(
+        status,
+        textAlign: TextAlign.center,
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: urgent ? theme.colorScheme.error : p.sub,
+          fontWeight: left != null ? FontWeight.w700 : null,
         ),
       ),
+      button: PillButton(
+        label: ready
+            ? context.t('waiting.wait_others')
+            : context.t('waiting.ready_n', {'ready': readyCount, 'n': total}),
+        icon: ready ? Icons.hourglass_top_rounded : Icons.check_rounded,
+        color: ready ? Colors.white.withValues(alpha: .18) : null,
+        progress: total == 0 ? 0 : readyCount / total,
+        onPressed: _busy || (blocker != null && !ready)
+            ? null
+            : () {
+                HapticFeedback.lightImpact();
+                _act(
+                  () => context.app.backend.setReady(
+                    widget.roomId,
+                    ready: !ready,
+                  ),
+                );
+              },
+      ),
+      extra: [
+        // The mode lets the host start without everyone ready.
+        if (room.earlyStart && room.hostId == _me)
+          OutlinedButton.icon(
+            onPressed: _busy
+                ? null
+                : () => _act(() => context.app.backend.startNow(widget.roomId)),
+            icon: const Icon(Icons.play_arrow_rounded),
+            label: Text(context.t('waiting.start_now')),
+          ),
+        // Test mode (owner / testers): start now, no requirements.
+        if ((context.app.account?.testMode ?? false) &&
+            !room.earlyStart &&
+            room.hostId == _me)
+          OutlinedButton.icon(
+            onPressed: _busy
+                ? null
+                : () =>
+                      _act(() => context.app.backend.forceStart(widget.roomId)),
+            icon: const Icon(Icons.science_outlined),
+            label: Text(context.t('waiting.force_start')),
+          ),
+      ],
+      tabs: _pill(),
     );
   }
 
@@ -729,6 +778,12 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
               ),
               onTap: () => Navigator.pop(sheetContext, ('mute', null)),
             ),
+            if (isHost && room.teamsEnabled && p.team != null && !p.teamLeader)
+              ListTile(
+                leading: const Icon(Icons.workspace_premium_outlined),
+                title: Text(context.t('waiting.make_leader')),
+                onTap: () => Navigator.pop(sheetContext, ('leader', null)),
+              ),
             if (isHost && room.teamsEnabled)
               for (var t = 1; t <= room.teamCount; t++)
                 if (p.team != t)
@@ -752,6 +807,12 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
         () => app.muted.contains(p.userId)
             ? app.unmuteUser(p.userId)
             : app.muteUser(p.userId),
+      );
+      return;
+    }
+    if (action == 'leader') {
+      await _act(
+        () => context.app.backend.setTeamLeader(widget.roomId, p.userId),
       );
       return;
     }
@@ -783,227 +844,53 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
   }
 }
 
-class _PlayerChip extends StatelessWidget {
-  const _PlayerChip({
-    required this.player,
-    required this.avatarUrl,
-    required this.isHost,
-    required this.isMe,
-    required this.away,
-    required this.onTap,
-    this.bubble,
+/// The leader (or host) names the team; empty brings back the default.
+class _TeamNameDialog extends StatefulWidget {
+  const _TeamNameDialog({
+    required this.initial,
+    required this.hint,
+    required this.maxLength,
   });
 
-  /// The player's latest chat message, shown above them for a moment.
-  final String? bubble;
-  final RoomPlayer player;
-  final String? avatarUrl;
-  final bool isHost;
-  final bool isMe;
-  final bool away;
-  final VoidCallback? onTap;
+  final String initial;
+  final String hint;
+  final int maxLength;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final extras = theme.extension<BrandExtras>()!;
-    return Semantics(
-      label: [
-        player.name,
-        if (isHost) context.t('waiting.host'),
-        if (player.ready) context.t('waiting.ready'),
-        if (away) context.t('waiting.away'),
-      ].join('، '),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        onTap: onTap,
-        child: AnimatedOpacity(
-          duration: const Duration(milliseconds: 250),
-          opacity: away ? 0.4 : 1,
-          child: SizedBox(
-            width: 76,
-            child: Column(
-              children: [
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 200),
-                  child: bubble == null
-                      ? const SizedBox(height: 0, key: ValueKey('none'))
-                      : Container(
-                          key: ValueKey(bubble),
-                          margin: const EdgeInsets.only(bottom: AppSpacing.xs),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.sm,
-                            vertical: AppSpacing.xs,
-                          ),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.secondaryContainer,
-                            borderRadius: BorderRadius.circular(AppRadius.md),
-                          ),
-                          child: Text(
-                            bubble!,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: theme.colorScheme.onSecondaryContainer,
-                            ),
-                          ),
-                        ),
-                ),
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    PlayerAvatar(url: avatarUrl, radius: 28),
-                    if (player.ready)
-                      PositionedDirectional(
-                        end: -4,
-                        bottom: -4,
-                        child: Icon(Icons.check_circle, color: extras.success),
-                      ),
-                    if (isHost)
-                      PositionedDirectional(
-                        start: -4,
-                        top: -6,
-                        child: Icon(
-                          Icons.workspace_premium,
-                          color: extras.accent,
-                          size: 20,
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  player.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: isMe
-                      ? theme.textTheme.labelLarge
-                      : theme.textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  State<_TeamNameDialog> createState() => _TeamNameDialogState();
 }
 
-class _CodeCard extends StatelessWidget {
-  const _CodeCard({required this.code});
-
-  final String code;
+class _TeamNameDialogState extends State<_TeamNameDialog> {
+  late final _c = TextEditingController(text: widget.initial);
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      child: ListTile(
-        title: Text(context.t('waiting.code')),
-        subtitle: Text(
-          code,
-          textDirection: TextDirection.ltr,
-          style: theme.textTheme.headlineSmall?.copyWith(letterSpacing: 4),
-        ),
-        trailing: IconButton(
-          tooltip: context.t('waiting.copy'),
-          icon: const Icon(Icons.copy),
-          onPressed: () async {
-            final messenger = ScaffoldMessenger.of(context);
-            final copied = context.t('waiting.copied');
-            await Clipboard.setData(ClipboardData(text: code));
-            messenger.showSnackBar(SnackBar(content: Text(copied)));
-          },
-        ),
-      ),
-    );
+  void dispose() {
+    _c.dispose();
+    super.dispose();
   }
-}
-
-class _Countdown extends StatelessWidget {
-  const _Countdown({required this.left});
-
-  final Duration left;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final seconds = (left.inMilliseconds / 1000).ceil();
-    // The last seconds turn red.
-    final urgent = seconds <= 10;
-    final color = urgent ? theme.colorScheme.error : theme.colorScheme.primary;
-    return Card(
-      color: color.withValues(alpha: 0.1),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.timer_outlined, color: color),
-            const SizedBox(width: AppSpacing.sm),
-            // Wraps on narrow phones / large system fonts instead of overflowing.
-            Flexible(
-              child: Text(
-                context.t('waiting.countdown', {'s': seconds}),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium?.copyWith(color: color),
-              ),
-            ),
-          ],
-        ),
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(context.t('waiting.team_rename')),
+    content: TextField(
+      controller: _c,
+      autofocus: true,
+      maxLength: widget.maxLength,
+      decoration: InputDecoration(
+        hintText: widget.hint,
+        helperText: context.t('waiting.team_rename_hint'),
       ),
-    );
-  }
-}
-
-class _VoteBanner extends StatelessWidget {
-  const _VoteBanner({
-    required this.room,
-    required this.vote,
-    required this.onVote,
-  });
-
-  final RoomSnapshot room;
-  final KickVoteInfo vote;
-  final Future<void> Function(String targetId) onVote;
-
-  @override
-  Widget build(BuildContext context) {
-    final target = room.player(vote.targetId);
-    if (target == null) return const SizedBox.shrink();
-    final pct = settingInt(context, 'room.kick_vote_pct', 75);
-    final needed = kickVotesNeeded(
-      yesVotes: 0,
-      eligibleVoters: vote.eligible,
-      thresholdPercent: pct,
-    );
-    final scheme = Theme.of(context).colorScheme;
-    return Card(
-      color: scheme.errorContainer,
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: ListTile(
-        leading: Icon(Icons.how_to_vote, color: scheme.onErrorContainer),
-        title: Text(
-          context.t('kick.vote_banner', {
-            'name': target.name,
-            'yes': vote.yes,
-            'needed': needed,
-          }),
-          style: TextStyle(color: scheme.onErrorContainer),
-        ),
-        trailing: vote.iCanVote && !vote.iVoted
-            ? FilledButton(
-                onPressed: () => onVote(vote.targetId),
-                child: Text(context.t('kick.vote')),
-              )
-            : vote.iVoted
-            ? Text(
-                context.t('kick.voted'),
-                style: TextStyle(color: scheme.onErrorContainer),
-              )
-            : null,
+      onSubmitted: (v) => Navigator.pop(context, v.trim()),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(context.t('common.cancel')),
       ),
-    );
-  }
+      FilledButton(
+        onPressed: () => Navigator.pop(context, _c.text.trim()),
+        child: Text(context.t('common.save')),
+      ),
+    ],
+  );
 }

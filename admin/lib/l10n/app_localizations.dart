@@ -3153,6 +3153,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'علم'**
   String get iconFlag;
+
+  /// No description provided for @categoryImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الفئة'**
+  String get categoryImage;
+
+  /// No description provided for @categoryImageRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة الصورة'**
+  String get categoryImageRemove;
+
+  /// No description provided for @categoryInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص المعلومات (ⓘ)'**
+  String get categoryInfo;
+
+  /// No description provided for @categoryInfoLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'يظهر للاعبين عند الضغط على ⓘ في بطاقة الفئة'**
+  String get categoryInfoLabel;
+
+  /// No description provided for @categoryHasInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيها نص معلومات'**
+  String get categoryHasInfo;
 }
 
 class _AppLocalizationsDelegate

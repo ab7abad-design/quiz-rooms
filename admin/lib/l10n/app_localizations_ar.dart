@@ -1688,4 +1688,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get iconFlag => 'علم';
+
+  @override
+  String get categoryImage => 'صورة الفئة';
+
+  @override
+  String get categoryImageRemove => 'إزالة الصورة';
+
+  @override
+  String get categoryInfo => 'نص المعلومات (ⓘ)';
+
+  @override
+  String get categoryInfoLabel => 'يظهر للاعبين عند الضغط على ⓘ في بطاقة الفئة';
+
+  @override
+  String get categoryHasInfo => 'فيها نص معلومات';
 }

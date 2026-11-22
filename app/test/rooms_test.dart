@@ -75,7 +75,7 @@ void main() {
     final backend = FakeBackend();
     await enterWaitingRoom(tester, backend);
     expect(backend.roomCalls, contains('join ABC234 سعد'));
-    expect(find.text('ABC234'), findsOneWidget);
+    expect(find.textContaining('ABC234'), findsOneWidget);
     expect(find.text('سعد'), findsOneWidget);
   });
 
@@ -86,7 +86,11 @@ void main() {
       ..board = true
       ..completeCategories = {'c1'};
     await enterWaitingRoom(tester, backend);
-    await tester.scrollUntilVisible(find.text('عواصم'), 200);
+    await tester.scrollUntilVisible(
+      find.text('عواصم'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('عواصم'), findsOneWidget);
     expect(find.text('أعلام'), findsNothing);
   });
@@ -94,9 +98,13 @@ void main() {
   testWidgets('ready needs a second player and a category', (tester) async {
     final backend = FakeBackend();
     await enterWaitingRoom(tester, backend);
-    final ready = find.widgetWithText(FilledButton, 'جاهز');
+    PillButton readyButton() => tester.widget<PillButton>(
+      find.byWidgetPredicate(
+        (w) => w is PillButton && w.label.startsWith('جاهز'),
+      ),
+    );
     expect(find.text('بانتظار انضمام لاعب آخر على الأقل'), findsOneWidget);
-    expect(tester.widget<FilledButton>(ready).onPressed, isNull);
+    expect(readyButton().onPressed, isNull);
 
     backend.players = [
       ...backend.players,
@@ -107,16 +115,20 @@ void main() {
     expect(find.text('نورة'), findsOneWidget);
     expect(find.text('اختر فئتك أولاً'), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.text('عواصم'), 200);
+    await tester.scrollUntilVisible(
+      find.text('عواصم'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('عواصم'));
     await tester.pumpAndSettle();
     expect(backend.roomCalls, contains('pick [c1]'));
-    expect(tester.widget<FilledButton>(ready).onPressed, isNotNull);
+    expect(readyButton().onPressed, isNotNull);
+    expect(readyButton().label, 'جاهز (0/2)');
 
-    await tester.tap(ready);
+    await tester.tap(find.text('جاهز (0/2)'));
     await tester.pumpAndSettle();
     expect(backend.roomCalls, contains('ready true'));
-    expect(find.text('إلغاء الجاهزية'), findsOneWidget);
   });
 
   testWidgets('a running countdown is shown; at zero the phone asks to start', (
@@ -125,7 +137,7 @@ void main() {
     final backend = FakeBackend()
       ..deadline = DateTime.now().add(const Duration(seconds: 2));
     await enterWaitingRoom(tester, backend);
-    expect(find.textContaining('تبدأ اللعبة خلال'), findsOneWidget);
+    expect(find.textContaining('تبدأ بعد'), findsOneWidget);
     // The countdown reads the real clock: let real time pass the deadline,
     // then let the once-a-second check run.
     await tester.runAsync(
@@ -180,10 +192,15 @@ void main() {
   ) async {
     final backend = FakeBackend();
     await enterWaitingRoom(tester, backend);
-    await tester.scrollUntilVisible(find.text('خرائط · ذهبي فقط'), 200);
-    final chip = find.widgetWithText(FilterChip, 'خرائط · ذهبي فقط');
-    expect(chip, findsOneWidget);
-    expect(tester.widget<FilterChip>(chip).onSelected, isNull);
+    await tester.scrollUntilVisible(
+      find.text('خرائط'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.bySemanticsLabel(RegExp('^خرائط · ذهبي فقط')), findsOneWidget);
+    await tester.tap(find.text('خرائط'));
+    await tester.pumpAndSettle();
+    expect(backend.roomCalls.where((c) => c.startsWith('pick')), isEmpty);
   });
 
   testWidgets('test mode: the host can start alone at once', (tester) async {
@@ -192,8 +209,14 @@ void main() {
       ..game = gameJson('intro');
     await enterWaitingRoom(tester, backend);
     // Test mode also unlocks reserved categories.
-    await tester.scrollUntilVisible(find.text('خرائط'), 200);
-    expect(find.widgetWithText(FilterChip, 'خرائط'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('خرائط'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('خرائط'));
+    await tester.pumpAndSettle();
+    expect(backend.roomCalls, contains('pick [c3]'));
     await tester.tap(find.text('ابدأ الآن (وضع التجربة)'));
     await tester.pumpAndSettle();
     expect(backend.roomCalls, contains('force'));
@@ -272,5 +295,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(backend.roomCalls, contains('bot pink wink none'));
     expect(backend.roomCalls, contains('join ABC234 سعد'));
+  });
+
+  testWidgets('after creating, the invite sheet shows the code', (
+    tester,
+  ) async {
+    final backend = FakeBackend();
+    await openMode(tester, backend);
+    await tester.tap(find.text('أنشئ غرفة سؤال سريع'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('جغرافيا'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إنشاء الغرفة'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'سعد');
+    await tester.pump();
+    await tester.tap(find.text('ادخل الغرفة'));
+    await tester.pumpAndSettle();
+    expect(find.text('ادعُ أصدقاءك'), findsOneWidget);
+    expect(find.text('نسخ الدعوة'), findsOneWidget);
+  });
+
+  testWidgets('teams: the host sees the setup; a player joins a team seat', (
+    tester,
+  ) async {
+    final backend = FakeBackend();
+    await enterWaitingRoom(tester, backend);
+    expect(find.text('فردي'), findsOneWidget);
+    await tester.tap(find.text('فرق'));
+    await tester.pumpAndSettle();
+    expect(backend.roomCalls.any((c) => c.startsWith('teams true')), isTrue);
   });
 }

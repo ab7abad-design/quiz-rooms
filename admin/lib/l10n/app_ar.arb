@@ -586,4 +586,10 @@
   "iconTarget": "هدف",
   "iconBrain": "دماغ",
   "iconFlag": "علم"
+,
+  "categoryImage": "صورة الفئة",
+  "categoryImageRemove": "إزالة الصورة",
+  "categoryInfo": "نص المعلومات (ⓘ)",
+  "categoryInfoLabel": "يظهر للاعبين عند الضغط على ⓘ في بطاقة الفئة",
+  "categoryHasInfo": "فيها نص معلومات"
 }

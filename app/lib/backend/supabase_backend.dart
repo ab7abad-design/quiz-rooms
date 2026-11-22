@@ -477,7 +477,10 @@ class SupabaseBackend implements Backend {
     final groups = await groupsQuery.eq('enabled', true).order('sort');
     final cats = await _db
         .from('question_categories')
-        .select('id, group_id, name, required_tier:tiers(name, rank)')
+        .select(
+          'id, group_id, name, icon_path, description, '
+          'required_tier:tiers(name, rank)',
+        )
         .eq('enabled', true)
         .order('sort');
     return [
@@ -496,6 +499,10 @@ class SupabaseBackend implements Backend {
                       : _ar((c['required_tier'] as Map)['name']),
                   requiredTierRank:
                       ((c['required_tier'] as Map?)?['rank'] as num?)?.toInt(),
+                  imageUrl: c['icon_path'] == null
+                      ? null
+                      : _publicUrl('app-assets', c['icon_path'] as String),
+                  description: _ar(c['description']),
                 ),
           ],
         ),
@@ -594,6 +601,7 @@ class SupabaseBackend implements Backend {
           o as String,
       ],
       isPrivate: r['is_private'] == true,
+      name: r['name'] as String?,
       groupIds: [for (final g in (r['group_ids'] as List)) g as String],
       questionTimeMs: (r['question_time_ms'] as num).toInt(),
       rounds: optInt(r['rounds']),

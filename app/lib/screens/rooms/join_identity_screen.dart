@@ -38,6 +38,7 @@ class _JoinIdentityScreenState extends State<JoinIdentityScreen> {
     text: context.app.account?.displayName ?? '',
   );
   late BotLook _look = _startLook();
+
   /// The look already saved on the server (compared on entry).
   late final BotLook _saved = _startLook();
   String _tab = 'color';
@@ -142,7 +143,8 @@ class _JoinIdentityScreenState extends State<JoinIdentityScreen> {
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
-          builder: (_) => WaitingRoomScreen(roomId: roomId),
+          builder: (_) =>
+              WaitingRoomScreen(roomId: roomId, showShare: widget.created),
         ),
       );
     } catch (e) {
