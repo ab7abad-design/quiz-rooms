@@ -149,12 +149,17 @@ class GameRule {
     this.addons = const [],
     this.categoryName = '',
     this.formatParams = const {},
+    this.teamAttempts,
   });
+
+  /// Top ten by turns: the attempts a team shares.
+  final int? teamAttempts;
 
   factory GameRule.fromJson(Map<String, dynamic> j) {
     final f = (j['format'] as Map? ?? const {}).cast<String, dynamic>();
     final s = (j['scoring'] as Map? ?? const {}).cast<String, dynamic>();
     return GameRule(
+      teamAttempts: (j['team_attempts'] as num?)?.toInt(),
       formatKey: f['key'] as String? ?? '',
       formatName: _ar(f['name']),
       formatParams: (f['params'] as Map? ?? const {}).cast<String, dynamic>(),
@@ -290,7 +295,16 @@ class GameQuestion {
 }
 
 class FoundAnswer {
-  const FoundAnswer({required this.position, this.text, this.name, this.team});
+  const FoundAnswer({
+    required this.position,
+    this.text,
+    this.name,
+    this.team,
+    this.userId,
+  });
+
+  /// Who found it first (their bot shows on the sign).
+  final String? userId;
 
   final int position;
 
@@ -560,6 +574,7 @@ class GameState {
     this.lifelines = const [],
     this.myLifeline,
     this.lifelinesOff = const [],
+    this.boardLifelines = const [],
     this.lifelineUsesLeft,
     this.lifelineOpensAt,
     this.question,
@@ -604,6 +619,9 @@ class GameState {
       for (final l in _list(j['lifelines_off'])) LifelineOption.fromJson(l),
     ],
     lifelineUsesLeft: (j['lifeline_uses_left'] as num?)?.toInt(),
+    boardLifelines: [
+      for (final l in _list(j['board_lifelines'])) LifelineOption.fromJson(l),
+    ],
     lifelineOpensAt: _time(j['lifeline_opens_at']),
     question: j['question'] is Map
         ? GameQuestion.fromJson((j['question'] as Map).cast<String, dynamic>())
@@ -618,6 +636,7 @@ class GameState {
           text: l['text'] as String?,
           name: l['name'] as String?,
           team: (l['team'] as num?)?.toInt(),
+          userId: l['user_id'] as String?,
         ),
     ],
     pickOptions: [
@@ -663,6 +682,9 @@ class GameState {
 
   /// The room's lifelines that do not suit this round (shown dimmed).
   final List<LifelineOption> lifelinesOff;
+
+  /// Board phase: the lifelines this player has left in the match.
+  final List<LifelineOption> boardLifelines;
 
   /// Lifelines this player may still use in the match (null = no limit).
   final int? lifelineUsesLeft;
@@ -768,7 +790,20 @@ class BoardCell {
     required this.level,
     required this.points,
     required this.state,
+    this.slot = 1,
+    this.winner,
+    this.current = false,
   });
+
+  /// Which of the level's questions this tile is (1 or 2).
+  final int slot;
+
+  /// Who won it: a team number, or a player id in solo play; null on a
+  /// used tile = burned.
+  final String? winner;
+
+  /// The tile of the round being played (or just played).
+  final bool current;
 
   final String categoryId;
   final int level;
@@ -783,9 +818,14 @@ class GameBoard {
     this.categories = const [],
     this.levels = const [],
     this.cells = const [],
+    this.perLevel = 1,
   });
 
+  /// Questions (tiles) per level: 1 or 2.
+  final int perLevel;
+
   factory GameBoard.fromJson(Map<String, dynamic> j) => GameBoard(
+    perLevel: (j['per_level'] as num? ?? 1).toInt(),
     categories: [
       for (final c in _list(j['categories']))
         (id: c['id'] as String, name: _ar(c['name'])),
@@ -804,6 +844,9 @@ class GameBoard {
           level: (c['level'] as num).toInt(),
           points: (c['points'] as num? ?? 0).toInt(),
           state: c['state'] as String? ?? 'empty',
+          slot: (c['slot'] as num? ?? 1).toInt(),
+          winner: c['winner'] as String?,
+          current: c['current'] == true,
         ),
     ],
   );
@@ -812,9 +855,13 @@ class GameBoard {
   final List<({int level, int points})> levels;
   final List<BoardCell> cells;
 
-  BoardCell? cell(String categoryId, int level) => cells
-      .where((c) => c.categoryId == categoryId && c.level == level)
+  BoardCell? cell(String categoryId, int level, [int slot = 1]) => cells
+      .where(
+        (c) => c.categoryId == categoryId && c.level == level && c.slot == slot,
+      )
       .firstOrNull;
+
+  BoardCell? get playing => cells.where((c) => c.current).firstOrNull;
 }
 
 /// The side on turn on the board: a player, or a team.

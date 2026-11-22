@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
+import '../../core/texts.dart';
 import '../../models/game.dart';
 import '../../models/models.dart';
 import '../../ui/look.dart';
@@ -11,9 +12,11 @@ import '../../ui/pill_button.dart';
 import '../../ui/quiz_bot.dart';
 import '../../ui/soft_card.dart';
 import '../../ui/tint_text.dart';
+import 'board_phase.dart';
 import 'game_inputs.dart';
 import 'game_look.dart';
 import 'game_widgets.dart';
+import 'top_ten.dart';
 
 Widget phaseBody(PhaseContext ctx) => switch (ctx.state.phase) {
   GamePhase.intro => IntroPhase(ctx: ctx),
@@ -94,7 +97,15 @@ class IntroPhase extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 TintText(
-                  context.tc('game.intro.body'),
+                  context.tc(
+                    ctx.state.board != null
+                        ? (_passes(ctx.state)
+                              ? 'game.intro.body_board_pass'
+                              : 'game.intro.body_board')
+                        : ctx.modeKey == 'top_ten'
+                        ? 'game.intro.body_top_ten'
+                        : 'game.intro.body',
+                  ),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: context.palette.ink,
@@ -102,7 +113,12 @@ class IntroPhase extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 TintText(
-                  context.tc('game.intro.rounds', {'n': ctx.state.totalRounds}),
+                  context.tc(
+                    ctx.state.board != null
+                        ? 'game.intro.cells'
+                        : 'game.intro.rounds',
+                    {'n': ctx.state.totalRounds},
+                  ),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: context.palette.ink,
@@ -115,6 +131,10 @@ class IntroPhase extends StatelessWidget {
       ),
     );
   }
+
+  /// A question passes between exactly two teams.
+  static bool _passes(GameState s) =>
+      s.teams && {for (final p in s.players) ?p.team}.length == 2;
 }
 
 /// «استعد» 3-2-1, «الجولة x من y», «الجولة الأخيرة»: shown one after the
@@ -249,6 +269,10 @@ class RulePhase extends StatelessWidget {
       child: ListView(
         padding: _pad,
         children: [
+          if (s.side != null) ...[
+            SideLine(ctx: ctx),
+            const SizedBox(height: AppSpacing.xs),
+          ],
           TweenAnimationBuilder<double>(
             tween: Tween(begin: Motion.reduced(context) ? 1 : 0.85, end: 1),
             duration: _anim(context, 400),
@@ -293,10 +317,13 @@ class RulePhase extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xs),
                   TintText(
                     context.tc(
-                      rule.formatKey == 'top_ten' && rule.topTenAttempts == 1
+                      rule.formatKey == 'top_ten' && rule.teamAttempts != null
+                          ? 'game.format.top_ten.how_teams'
+                          : rule.formatKey == 'top_ten' &&
+                                rule.topTenAttempts == 1
                           ? 'game.format.top_ten.how_one'
                           : 'game.format.${rule.formatKey}.how',
-                      {'attempts': rule.topTenAttempts},
+                      {'attempts': rule.teamAttempts ?? rule.topTenAttempts},
                     ),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyLarge?.copyWith(color: ink),
@@ -325,7 +352,8 @@ class RulePhase extends StatelessWidget {
               ),
             ),
           ),
-          if (lifelinesOpen &&
+          if ((s.side == null || ctx.canAnswer) &&
+              lifelinesOpen &&
               (s.myLifeline != null ||
                   s.lifelines.isNotEmpty ||
                   (s.lifelinesOff.isNotEmpty && s.lifelineUsesLeft != 0))) ...[
@@ -626,6 +654,8 @@ class QuestionPhase extends StatelessWidget {
     final line = verdictHidden ? null : outcomeLine(context, ctx.outcome);
     final reading = q.opensAt != null && now.isBefore(q.opensAt!);
 
+    final topTen = rule.formatKey == 'top_ten';
+    final board = s.board;
     final answerArea = Column(
       key: const ValueKey('answer'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -642,7 +672,11 @@ class QuestionPhase extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
-        if (line != null) ...[line, const SizedBox(height: AppSpacing.md)],
+        // Top ten speaks in notes, so the signs never jump.
+        if (line != null && !topTen) ...[
+          line,
+          const SizedBox(height: AppSpacing.md),
+        ],
         if (frozen)
           FeedbackLine(
             kind: 'bad',
@@ -658,36 +692,54 @@ class QuestionPhase extends StatelessWidget {
             'bluff' => BluffWriteInput(ctx: ctx),
             _ => TypedInput(ctx: ctx),
           },
-        const SizedBox(height: AppSpacing.md),
-        WaitingLine(
-          done: me.finished,
-          answered: answered,
-          total: s.players.length,
-        ),
+        // By turns there is no «2 من 4 أجابوا».
+        if (board == null && s.turn == null) ...[
+          SizedBox(height: topTen ? AppSpacing.xs : AppSpacing.md),
+          WaitingLine(
+            done: me.finished,
+            answered: answered,
+            total: s.players.length,
+          ),
+        ],
       ],
     );
 
-    return _WithPlayers(
-      players: PlayersStrip(ctx: ctx),
-      child: ListView(
-        padding: _pad,
-        children: [
-          if (s.side != null) ...[
-            SideBanner(ctx: ctx),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          _questionPanel(
-            context,
-            ctx,
-            color: main,
-            start: reading ? null : (q.opensAt ?? s.phaseStartedAt),
-            end: reading ? null : q.deadline,
-            child: q.media != null && !q.memory
-                ? QuestionMediaView(media: q.media!, url: ctx.mediaUrl)
-                : null,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          AnimatedSize(
+    final start = reading ? null : (q.opensAt ?? s.phaseStartedAt);
+    final end = reading ? null : q.deadline;
+    final list = ListView(
+      shrinkWrap: board != null,
+      padding: board != null
+          ? EdgeInsets.zero
+          : topTen
+          ? const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.xs,
+              AppSpacing.lg,
+              AppSpacing.sm,
+            )
+          : _pad,
+      children: [
+        _questionPanel(
+          context,
+          ctx,
+          color: main,
+          start: start,
+          end: end,
+          child: q.media != null && !q.memory
+              ? QuestionMediaView(media: q.media!, url: ctx.mediaUrl)
+              : null,
+        ),
+        SizedBox(height: topTen ? AppSpacing.sm : AppSpacing.md),
+        Padding(
+          padding: board != null
+              ? const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  0,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                )
+              : EdgeInsets.zero,
+          child: AnimatedSize(
             duration: _anim(context, 350),
             curve: Motion.smoothOut,
             alignment: AlignmentDirectional.topCenter,
@@ -701,8 +753,69 @@ class QuestionPhase extends StatelessWidget {
                   : answerArea,
             ),
           ),
-        ],
-      ),
+        ),
+      ],
+    );
+    return _WithPlayers(
+      players: PlayersStrip(ctx: ctx, compact: topTen || board != null),
+      child: board == null ? list : _BoardSheet(ctx: ctx, child: list),
+    );
+  }
+}
+
+/// The board's question: a sheet that pops up over the dimmed board.
+class _BoardSheet extends StatelessWidget {
+  const _BoardSheet({required this.ctx, required this.child});
+
+  final PhaseContext ctx;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: ExcludeSemantics(
+            child: IgnorePointer(
+              child: SingleChildScrollView(
+                primary: false,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: BoardGrid(ctx: ctx, still: true),
+              ),
+            ),
+          ),
+        ),
+        Positioned.fill(child: ColoredBox(color: p.bg2.withValues(alpha: .72))),
+        Positioned.fill(
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: Motion.reduced(context) ? 1 : 0, end: 1),
+            duration: _anim(context, 450),
+            builder: (_, v, child) => Transform.translate(
+              offset: Offset(0, 48 * (1 - Motion.smoothOut.transform(v))),
+              child: Transform.scale(
+                scale: .6 + .4 * Motion.bounce.transform(v),
+                child: Opacity(opacity: v, child: child),
+              ),
+            ),
+            child: Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: p.bg2,
+                  borderRadius: BorderRadius.circular(AppRadius.sheet),
+                ),
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -730,22 +843,63 @@ Widget _questionPanel(
       for (final l in m.lifelines)
         if (l.key == used) l.name,
   ].firstOrNull;
+  final topTen = s.rule?.formatKey == 'top_ten';
+  final board = s.board != null;
+  final secondsLeft = start == null || end == null
+      ? null
+      : (ctx.left(end).inMilliseconds / 1000).ceil();
   return Enter(
     index: 0,
     offset: const Offset(0, -24),
     child: QuestionPanel(
       color: color,
+      compact: topTen,
       prompt: s.question?.prompt ?? '',
-      hudStart: TintText(
-        context.tc('game.round', {'current': s.round, 'total': s.totalRounds}),
-        style: hud,
-      ),
-      hudEnd: points == null
+      badge: board && s.side?.points != null
+          ? context.tc('game.board.value', {'n': s.side!.points})
+          : null,
+      sub: board
+          ? SideLine(
+              ctx: ctx,
+              style: theme.textTheme.labelLarge?.copyWith(color: Colors.white),
+            )
+          : null,
+      corner: topTen && secondsLeft != null
+          ? TintText(
+              context.tc('game.question.seconds_short', {'n': secondsLeft}),
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: secondsLeft <= TimerRing.longWarnSeconds
+                    ? theme.colorScheme.error
+                    : context.palette.title,
+              ),
+            )
+          : null,
+      hudStart: board
+          ? null
+          : topTen
+          ? TintText(
+              context.tc('game.top_ten.hud', {
+                'category': s.rule?.categoryName ?? '',
+                'current': s.round,
+                'total': s.totalRounds,
+              }),
+              style: theme.textTheme.labelMedium?.copyWith(color: Colors.white),
+            )
+          : TintText(
+              context.tc('game.round', {
+                'current': s.round,
+                'total': s.totalRounds,
+              }),
+              style: hud,
+            ),
+      hudEnd: board || points == null
           ? null
           : TintText(context.tc('game.hud.points', {'n': points}), style: hud),
       chips: [
-        (Icons.category_rounded, s.rule?.categoryName ?? ''),
-        (formatIcon(s.rule?.formatKey ?? ''), s.rule?.formatName ?? ''),
+        if (board || !topTen)
+          (Icons.category_rounded, s.rule?.categoryName ?? ''),
+        if (!board && !topTen)
+          (formatIcon(s.rule?.formatKey ?? ''), s.rule?.formatName ?? ''),
       ],
       note: s.me?.hint != null
           ? (lifelineIcon('hint'), hintText(context, s.me!.hint!))
@@ -755,7 +909,15 @@ Widget _questionPanel(
               lifelineIcon(used),
               context.tc('game.lifeline.used', {'name': usedName}),
             ),
-      edge: TimerRing(number: s.round, start: start, end: end, now: ctx.now()),
+      edge: topTen
+          ? FoundRing(state: s, start: start, end: end, now: ctx.now())
+          : TimerRing(
+              number: s.round,
+              secondsOnly: board,
+              start: start,
+              end: end,
+              now: ctx.now(),
+            ),
       child: child,
     ),
   );
@@ -785,43 +947,8 @@ class WaitingLine extends StatelessWidget {
       style: Theme.of(context).textTheme.bodyMedium
           ?.copyWith(color: context.palette.sub, fontWeight: FontWeight.w600),
     );
-    return done && !Motion.reduced(context) ? _Pulse(child: text) : text;
+    return done && !Motion.reduced(context) ? Pulse(child: text) : text;
   }
-}
-
-class _Pulse extends StatefulWidget {
-  const _Pulse({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_Pulse> createState() => _PulseState();
-}
-
-class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: Motion.verySlow,
-  );
-  late final Animation<double> _opacity = _c.drive(
-    Tween<double>(begin: 1, end: .45),
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    _c.repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) =>
-      FadeTransition(opacity: _opacity, child: widget.child);
 }
 
 String hintText(BuildContext context, Map<String, dynamic> hint) =>
@@ -943,13 +1070,7 @@ class RevealPhase extends StatelessWidget {
     final format = s.rule?.formatKey ?? '';
     if (r == null) return const Center(child: CircularProgressIndicator());
     final mine = s.me?.points ?? 0;
-    final rankPoints = s.rule?.rankPointsFor(teams: s.teams) ?? const <int>[];
     final myOrder = s.me?.order ?? const <String>[];
-
-    String findersOf(int position) => [
-      for (final x in r.players)
-        if (x.found.contains(position)) x.name,
-    ].join('، ');
 
     final correct = switch (format) {
       'order' => context.tc('game.reveal.correct_order'),
@@ -958,21 +1079,71 @@ class RevealPhase extends StatelessWidget {
       _ => r.answers.where((a) => a.correct).firstOrNull?.text,
     };
 
+    final heading = TintText(
+      context.tc('game.reveal.heading', {'n': s.round}),
+      style: theme.textTheme.labelLarge,
+    );
+    // Top ten ends on its board: the unfound signs turn over.
+    if (format == 'top_ten') {
+      return _WithPlayers(
+        players: PlayersStrip(
+          ctx: ctx,
+          compact: true,
+          showReady: true,
+          happy: {
+            for (final x in r.players)
+              if (x.found.isNotEmpty) x.userId,
+          },
+        ),
+        child: ListView(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.xs,
+          ),
+          children: [
+            QuestionPanel(
+              color: ctx.colors(context).$1,
+              compact: true,
+              prompt: s.question?.prompt ?? '',
+              hudStart: heading,
+              hudEnd: TintText(
+                context.tc('game.reveal.your_points', {'n': mine}),
+                style: theme.textTheme.titleMedium?.copyWith(color: p.title),
+              ),
+              edge: FoundRing(state: s, now: ctx.now()),
+            ),
+            BoardResult(ctx: ctx),
+            const SizedBox(height: AppSpacing.sm),
+            SignBoard(ctx: ctx),
+          ],
+        ),
+      );
+    }
+    // On the board only who had a go has a row.
+    final shown = [
+      for (final x in r.players)
+        if (s.board == null ||
+            x.points > 0 ||
+            x.correct ||
+            x.choice != null ||
+            x.inPlace > 0 ||
+            (x.text ?? '').isNotEmpty)
+          x,
+    ];
+
     return ListView(
       padding: _pad,
       children: [
         QuestionPanel(
           color: ctx.colors(context).$1,
           prompt: s.question?.prompt ?? '',
-          hudStart: TintText(
-            context.tc('game.reveal.heading', {'n': s.round}),
-            style: theme.textTheme.labelLarge,
-          ),
+          hudStart: heading,
           edgeHeight: correct == null ? 0 : 64,
           edge: correct == null
               ? const SizedBox.shrink()
               : _CorrectPill(text: correct),
         ),
+        BoardResult(ctx: ctx),
         const SizedBox(height: AppSpacing.sm),
         TintText(
           context.tc('game.reveal.my_points'),
@@ -996,24 +1167,6 @@ class RevealPhase extends StatelessWidget {
               Enter(
                 index: i,
                 child: _BluffCard(ctx: ctx, answer: b),
-              ),
-          ],
-          'top_ten' => [
-            for (final a in r.answers)
-              _RevealTile(
-                good: findersOf(a.position).isNotEmpty,
-                leading: '${a.position}',
-                title: a.text,
-                trailing: a.position >= 1 && a.position <= rankPoints.length
-                    ? context.tc('game.points_short', {
-                        'n': rankPoints[a.position - 1],
-                      })
-                    : null,
-                subtitle: findersOf(a.position).isEmpty
-                    ? null
-                    : context.tc('game.reveal.found_by', {
-                        'names': findersOf(a.position),
-                      }),
               ),
           ],
           'order' => [
@@ -1053,7 +1206,7 @@ class RevealPhase extends StatelessWidget {
           _ => const <Widget>[],
         },
         const SizedBox(height: AppSpacing.md),
-        for (final (i, x) in r.players.indexed)
+        for (final (i, x) in shown.indexed)
           Enter(
             index: i + 1,
             offset: const Offset(24, 0),
@@ -1335,18 +1488,14 @@ class _RevealTile extends StatelessWidget {
     required this.good,
     required this.title,
     this.bad = false,
-    this.subtitle,
     this.leading,
-    this.trailing,
     this.tag,
   });
 
   final bool good;
   final bool bad;
   final String title;
-  final String? subtitle;
   final String? leading;
-  final String? trailing;
   final String? tag;
 
   @override
@@ -1402,18 +1551,9 @@ class _RevealTile extends StatelessWidget {
                     tag!,
                     style: theme.textTheme.labelSmall?.copyWith(color: color),
                   ),
-                if (subtitle != null && subtitle!.isNotEmpty)
-                  TintText(
-                    subtitle!,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: context.palette.sub,
-                    ),
-                  ),
               ],
             ),
           ),
-          if (trailing != null)
-            TintText(trailing!, style: theme.textTheme.titleSmall),
         ],
       ),
     );
@@ -1454,9 +1594,26 @@ class ResultsPhase extends StatelessWidget {
                   shape: const StadiumBorder(),
                   color: ctx.colors(context).$1,
                 ),
-                child: TintText(
-                  '⚡ ${context.tc('game.round', {'current': s.round + 1, 'total': s.totalRounds})}',
-                  style: theme.textTheme.titleMedium,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      ctx.modeKey == 'top_ten'
+                          ? Icons.emoji_events_rounded
+                          : Icons.bolt_rounded,
+                      size: 20,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Flexible(
+                      child: TintText(
+                        context.tc('game.round', {
+                          'current': s.round + 1,
+                          'total': s.totalRounds,
+                        }),
+                        style: theme.textTheme.titleMedium,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -1558,6 +1715,20 @@ class StandingsList extends StatelessWidget {
                 children: [
                   Row(
                     children: [
+                      if (s.teams && st.team != null) ...[
+                        Semantics(
+                          label: AppTexts.plain(ctx.team(context, st.team!).$1),
+                          child: Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: ctx.team(context, st.team!).$2,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                      ],
                       Flexible(
                         child: TintText(
                           me ? context.tc('game.you') : s.nameOf(st.userId),
@@ -1598,11 +1769,6 @@ class StandingsList extends StatelessWidget {
                           backgroundColor: Colors.white.withValues(alpha: .1),
                         ),
                       ),
-                    ),
-                  if (s.teams && st.team != null)
-                    TintText(
-                      context.tc('game.results.team', {'n': st.team}),
-                      style: theme.textTheme.labelSmall?.copyWith(color: p.sub),
                     ),
                 ],
               ),
@@ -1645,9 +1811,18 @@ class StandingsList extends StatelessWidget {
                   children: [
                     TintText('${t.place}', style: theme.textTheme.titleMedium),
                     const SizedBox(width: AppSpacing.md),
+                    Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: ctx.team(context, t.team).$2,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: TintText(
-                        context.tc('game.results.team', {'n': t.team}),
+                        ctx.team(context, t.team).$1,
                         style: theme.textTheme.titleMedium,
                       ),
                     ),
@@ -1753,151 +1928,6 @@ class FinishedPhase extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           FeedbackLine(kind: 'good', text: context.tc('game.finished.you_won')),
         ],
-        _gap,
-        StandingsList(ctx: ctx),
-      ],
-    );
-  }
-}
-
-/// Board: who is on turn, and the cell's value.
-class SideBanner extends StatelessWidget {
-  const SideBanner({super.key, required this.ctx, this.picking = false});
-
-  final PhaseContext ctx;
-  final bool picking;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = ctx.state;
-    final side = s.side!;
-    final mine = ctx.canAnswer;
-    final who = side.team != null
-        ? context.tc('game.board.team_leader', {
-            'n': side.team,
-            'name': side.leaderName ?? '',
-          })
-        : (side.name ?? '');
-    final String text;
-    if (picking) {
-      text = mine
-          ? context.tc('game.board.your_pick')
-          : context.tc('game.board.their_pick', {'name': who});
-    } else if (mine) {
-      text = context.tc(
-        side.transfer ? 'game.board.passed_to_you' : 'game.board.your_answer',
-        {'n': side.points ?? 0},
-      );
-    } else {
-      text = context.tc(
-        side.transfer ? 'game.board.passed_to' : 'game.board.their_answer',
-        {'name': who, 'n': side.points ?? 0},
-      );
-    }
-    return FeedbackLine(kind: mine ? 'good' : 'info', text: text);
-  }
-}
-
-/// The board: a column per category, a row per level. The side on turn taps
-/// an open cell; used and empty cells cannot be picked.
-class BoardPhase extends StatelessWidget {
-  const BoardPhase({super.key, required this.ctx});
-
-  final PhaseContext ctx;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = ctx.state;
-    final board = s.board;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    if (board == null) return const Center(child: CircularProgressIndicator());
-    final mine = ctx.canAnswer;
-
-    Widget cell(String categoryId, int level) {
-      final c = board.cell(categoryId, level);
-      final label = context.tc('game.points_short', {'n': c?.points ?? 0});
-      return Padding(
-        padding: const EdgeInsets.all(AppSpacing.xs),
-        child: SizedBox(
-          height: 48,
-          child: switch (c?.state) {
-            'open' => FilledButton.tonal(
-              onPressed: mine
-                  ? () => ctx.onPick?.call(categoryId, level)
-                  : null,
-              child: TintText(label),
-            ),
-            'used' => Semantics(
-              label: context.t('game.board.used'),
-              child: Container(
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                ),
-                child: Icon(Icons.check, color: scheme.outline),
-              ),
-            ),
-            _ => Semantics(
-              label: context.t('game.board.empty'),
-              child: Container(
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  border: Border.all(color: scheme.outlineVariant),
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                ),
-                child: TintText('—', style: TextStyle(color: scheme.outline)),
-              ),
-            ),
-          },
-        ),
-      );
-    }
-
-    return ListView(
-      padding: _pad,
-      children: [
-        if (s.side != null) SideBanner(ctx: ctx, picking: true),
-        _gap,
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: MediaQuery.sizeOf(context).width - AppSpacing.lg * 2,
-            ),
-            child: Table(
-              defaultColumnWidth: const IntrinsicColumnWidth(),
-              defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-              children: [
-                TableRow(
-                  children: [
-                    for (final c in board.categories)
-                      Padding(
-                        padding: const EdgeInsets.all(AppSpacing.xs),
-                        child: SizedBox(
-                          width: 88,
-                          child: TintText(
-                            c.name,
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.labelLarge,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                for (final l in board.levels)
-                  TableRow(
-                    children: [
-                      for (final c in board.categories) cell(c.id, l.level),
-                    ],
-                  ),
-              ],
-            ),
-          ),
-        ),
         _gap,
         StandingsList(ctx: ctx),
       ],

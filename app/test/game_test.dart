@@ -89,8 +89,10 @@ void main() {
       }),
     );
     expect(find.text('كيوي'), findsOneWidget);
-    expect(find.text('تين (نورة)'), findsOneWidget);
-    expect(find.text('المحاولات المتبقية: 2'), findsOneWidget);
+    expect(find.text('تين'), findsOneWidget);
+    expect(find.text('نورة'), findsWidgets, reason: 'who found it');
+    expect(find.bySemanticsLabel(RegExp('2 من 3')), findsOneWidget);
+    expect(find.text('من 10'), findsOneWidget);
   });
 
   testWidgets('top ten teams: the other team waits; shared attempts shown', (
@@ -118,8 +120,10 @@ void main() {
     });
     await startGame(tester, game);
     expect(find.text('دور الفريق 2، تابع إجاباتهم'), findsOneWidget);
-    expect(find.text('محاولات الفريق المتبقية: 3'), findsOneWidget);
-    expect(find.text('مأخوذة (نورة)'), findsOneWidget);
+    expect(find.text('محاولات الفريق'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('3 من 5')), findsOneWidget);
+    expect(find.text('مأخوذة'), findsOneWidget);
+    expect(find.text('نورة'), findsWidgets, reason: 'who found it');
     final field = tester.widget<TextField>(find.byType(TextField));
     expect(field.enabled, isFalse);
   });
@@ -176,11 +180,11 @@ void main() {
         'side': {'user_id': 'g1', 'name': 'سعد'},
       }),
     );
-    expect(find.text('دورك! اختر خانة من اللوحة'), findsOneWidget);
-    expect(find.text('—'), findsOneWidget, reason: 'the empty cell');
-    await tester.tap(find.text('600 ن'));
+    expect(find.text('دورك: اختر خانة من اللوحة'), findsOneWidget);
+    expect(find.byIcon(Icons.remove_rounded), findsOneWidget, reason: 'empty');
+    await tester.tap(find.text('600'));
     await tester.pumpAndSettle();
-    expect(backend.gameCalls, contains('pick c1 2'));
+    expect(backend.gameCalls, contains('pick c1 2 #1'));
   });
 
   testWidgets('board: another player\'s turn, cells and answers locked', (
@@ -201,7 +205,8 @@ void main() {
         'me': {'finished': false},
       }),
     );
-    expect(find.text('تحوّل السؤال إلى نورة (600 نقطة)'), findsOneWidget);
+    expect(find.text('انتقل السؤال إلى نورة'), findsOneWidget);
+    expect(find.text('600 نقطة'), findsOneWidget);
     // Not this player's turn: tapping a choice does nothing.
     final pressable = tester.widget<Pressable>(
       find.ancestor(of: find.text('المشتري'), matching: find.byType(Pressable)),
@@ -232,10 +237,8 @@ void main() {
         'me': {'finished': false},
       }),
     );
-    expect(
-      find.text('دور الفريق 1 (القائد نورة) يجيب (300 نقطة)'),
-      findsOneWidget,
-    );
+    expect(find.text('يجيب: الفريق 1 (نورة)'), findsOneWidget);
+    expect(find.text('300 نقطة'), findsOneWidget);
     final pressable = tester.widget<Pressable>(
       find.ancestor(of: find.text('المشتري'), matching: find.byType(Pressable)),
     );
@@ -359,8 +362,9 @@ void main() {
       }),
     );
     expect(find.text('موز'), findsOneWidget, reason: 'nobody wrote it');
-    expect(find.text('2 ن'), findsOneWidget);
-    expect(find.text('وجدها: نورة'), findsOneWidget);
+    expect(find.text('لم يجدها أحد'), findsNWidgets(2));
+    expect(find.text('+3'), findsWidgets, reason: 'the found place');
+    expect(find.text('نورة'), findsWidgets, reason: 'who found it');
   });
 
   testWidgets('finished: the winner and the final standings', (tester) async {

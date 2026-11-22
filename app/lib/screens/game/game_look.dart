@@ -162,7 +162,7 @@ IconData formatIcon(String key) => switch (key) {
   'mcq' => Icons.format_list_bulleted_rounded,
   'order' => Icons.sort_rounded,
   'bluff' => Icons.theater_comedy_rounded,
-  'top_ten' => Icons.format_list_numbered_rounded,
+  'top_ten' => Icons.emoji_events_rounded,
   _ => Icons.edit_rounded,
 };
 
@@ -257,7 +257,23 @@ class QuestionPanel extends StatelessWidget {
     this.chips = const [],
     this.note,
     this.child,
+    this.compact = false,
+    this.badge,
+    this.sub,
+    this.corner,
   });
+
+  /// Top ten: a smaller question, leaving room for the signs.
+  final bool compact;
+
+  /// The yellow chip (a board tile's value).
+  final String? badge;
+
+  /// Under the chips (the board: who answers).
+  final Widget? sub;
+
+  /// The bottom start corner (top ten: the seconds left).
+  final Widget? corner;
 
   final Color color;
   final String prompt;
@@ -335,8 +351,9 @@ class QuestionPanel extends StatelessWidget {
                       ),
                   ],
                 ),
-              if (chips.any((c) => c.$2.isNotEmpty)) ...[
-                const SizedBox(height: AppSpacing.md),
+              if (badge != null || chips.any((c) => c.$2.isNotEmpty)) ...[
+                if (hudStart != null || hudEnd != null)
+                  const SizedBox(height: AppSpacing.md),
                 Wrap(
                   alignment: WrapAlignment.center,
                   spacing: AppSpacing.xs,
@@ -345,17 +362,26 @@ class QuestionPanel extends StatelessWidget {
                     for (final (icon, text) in chips)
                       if (text.isNotEmpty)
                         chip(icon, text, Colors.white.withValues(alpha: .2)),
+                    if (badge != null)
+                      chip(
+                        Icons.star_rounded,
+                        badge!,
+                        context.palette.title,
+                        context.palette.ink,
+                      ),
                   ],
                 ),
               ],
-              const SizedBox(height: AppSpacing.md),
+              if (sub != null) ...[const SizedBox(height: AppSpacing.sm), sub!],
+              SizedBox(height: compact ? AppSpacing.sm : AppSpacing.md),
               TintText(
                 prompt,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  color: Colors.white,
-                  height: 1.45,
-                ),
+                style:
+                    (compact
+                            ? theme.textTheme.titleLarge
+                            : theme.textTheme.headlineSmall)
+                        ?.copyWith(color: Colors.white, height: 1.45),
               ),
               if (child != null) ...[
                 const SizedBox(height: AppSpacing.md),
@@ -375,6 +401,12 @@ class QuestionPanel extends StatelessWidget {
             ],
           ),
         ),
+        if (corner != null)
+          PositionedDirectional(
+            start: AppSpacing.lg + AppSpacing.xs,
+            bottom: edgeHeight / 2 + AppSpacing.sm,
+            child: corner!,
+          ),
         SizedBox(
           height: edgeHeight,
           child: Center(child: edge),
@@ -393,9 +425,22 @@ class TimerRing extends StatelessWidget {
     required this.start,
     required this.end,
     required this.now,
+    this.caption,
+    this.secondsOnly = false,
+    this.warnSeconds = 5,
   });
 
   static const size = 88.0;
+
+  /// A long question (top ten) warns earlier.
+  static const longWarnSeconds = 10;
+
+  /// Replaces the seconds under the number («من 10»).
+  final String? caption;
+
+  /// The board's sheet: the seconds are the number.
+  final bool secondsOnly;
+  final int warnSeconds;
 
   final int number;
   final DateTime? start;
@@ -416,7 +461,7 @@ class TimerRing extends StatelessWidget {
       fraction = total == 0 ? 0 : left / total;
       seconds = (left / 1000).ceil();
     }
-    final ring = seconds != null && seconds <= 5
+    final ring = seconds != null && seconds <= warnSeconds
         ? theme.colorScheme.error
         : p.title;
     return Semantics(
@@ -446,13 +491,20 @@ class TimerRing extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     TintText(
-                      '$number',
+                      secondsOnly && seconds != null ? '$seconds' : '$number',
                       style: theme.textTheme.headlineMedium?.copyWith(
                         color: Colors.white,
                         height: 1,
                       ),
                     ),
-                    if (seconds != null)
+                    if (caption != null)
+                      TintText(
+                        caption!,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: p.sub,
+                        ),
+                      )
+                    else if (seconds != null && !secondsOnly)
                       TintText(
                         context.tc('game.question.seconds_short', {
                           'n': seconds,
@@ -471,4 +523,46 @@ class TimerRing extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Breathes slowly (waiting, whose turn it is); still with reduced motion.
+class Pulse extends StatefulWidget {
+  const Pulse({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<Pulse> createState() => _PulseState();
+}
+
+class _PulseState extends State<Pulse> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: Motion.verySlow,
+  );
+  late final Animation<double> _opacity = _c.drive(
+    Tween<double>(begin: 1, end: .45),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (Motion.reduced(context)) {
+      _c
+        ..stop()
+        ..value = 0;
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      FadeTransition(opacity: _opacity, child: widget.child);
 }

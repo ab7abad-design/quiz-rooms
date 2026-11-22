@@ -8,6 +8,7 @@ import '../../backend/backend.dart';
 import '../../core/app_state.dart';
 import '../../ui/tint_text.dart';
 import '../rooms/room_ui.dart';
+import 'game_inputs.dart';
 import 'game_phases.dart';
 import 'game_widgets.dart';
 
@@ -24,7 +25,18 @@ class GameView extends StatefulWidget {
     this.modeColor,
     this.onPlayer,
     this.questionTimeMs,
+    this.modeKey = '',
+    this.teamLooks = const {},
+    this.categoryImages = const {},
   });
+
+  final String modeKey;
+
+  /// Team number -> its name and colour.
+  final Map<int, (String, Color)> teamLooks;
+
+  /// Category id -> its picture (the board).
+  final Map<String, String> categoryImages;
 
   /// The room's time per question.
   final int? questionTimeMs;
@@ -59,6 +71,9 @@ class _GameViewState extends State<GameView> {
   String? _advancedFor;
   DateTime? _advancedAt;
   bool _busy = false;
+
+  /// Board: the lifeline chosen before the tile.
+  String? _planned;
 
   /// The last answer's verdict, shown until the screen changes.
   AnswerOutcome? _outcome;
@@ -125,17 +140,42 @@ class _GameViewState extends State<GameView> {
         }
         _state = s;
         _error = null;
+        if (s.phase != GamePhase.board && s.phase != GamePhase.rule) {
+          _planned = null;
+        }
         _clock = ServerClock(serverNow: s.serverNow, localNow: DateTime.now());
       });
     } catch (e) {
       if (mounted && _state == null) setState(() => _error = e);
     } finally {
       _loading = false;
+      _usePlanned();
       if (_again) {
         _again = false;
         _refresh();
       }
     }
+  }
+
+  /// The lifeline chosen before the tile is used on the tile's rule card,
+  /// if it suits the question (otherwise it is not spent).
+  void _usePlanned() {
+    final key = _planned;
+    final s = _state;
+    if (!mounted || key == null || s == null || _busy) return;
+    if (s.phase != GamePhase.rule) return;
+    setState(() => _planned = null);
+    final me = _backend!.session?.userId ?? '';
+    if (!s.canAnswer(me) || s.myLifeline != null) return;
+    if (s.lifelines.any((l) => l.key == key)) {
+      _lifeline(key, null);
+      return;
+    }
+    final name = s.lifelinesOff.where((l) => l.key == key).firstOrNull?.name;
+    gameNote(
+      context,
+      context.tc('game.board.lifeline_not_fit', {'name': name ?? ''}),
+    );
   }
 
   void _onTick() {
@@ -203,17 +243,18 @@ class _GameViewState extends State<GameView> {
     }
   }
 
-  Future<void> _pick(String categoryId, int level) async {
+  Future<void> _pick(String categoryId, int level, int slot) async {
     if (_busy) return;
     _busy = true;
     try {
-      await _backend!.boardPick(widget.roomId, categoryId, level);
+      await _backend!.boardPick(widget.roomId, categoryId, level, slot: slot);
       HapticFeedback.selectionClick();
       await _refresh();
     } catch (e) {
       if (mounted) showRoomError(context, e);
     } finally {
       _busy = false;
+      _usePlanned();
     }
   }
 
@@ -264,6 +305,11 @@ class _GameViewState extends State<GameView> {
       modeColor: widget.modeColor,
       onPlayer: widget.onPlayer,
       questionTimeMs: widget.questionTimeMs,
+      modeKey: widget.modeKey,
+      teamLooks: widget.teamLooks,
+      categoryImages: widget.categoryImages,
+      planned: _planned,
+      onPlan: (key) => setState(() => _planned = key),
       mediaUrl: _backend!.mediaUrl,
       onAnswer: _answer,
       onLifeline: _lifeline,

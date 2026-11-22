@@ -3183,6 +3183,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'فيها نص معلومات'**
   String get categoryHasInfo;
+
+  /// No description provided for @paramBoardQuestionsPerLevel.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسئلة كل مستوى في اللوحة (اختيار 2 يحتاج ضعف الأسئلة المعتمدة في كل فئة)'**
+  String get paramBoardQuestionsPerLevel;
 }
 
 class _AppLocalizationsDelegate

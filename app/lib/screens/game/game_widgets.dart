@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../models/game.dart';
+import '../../models/models.dart';
 import '../../ui/look.dart';
 import '../../ui/motion.dart';
 import '../../ui/pill_button.dart';
@@ -29,7 +30,54 @@ class PhaseContext {
     this.modeColor,
     this.onPlayer,
     this.questionTimeMs,
+    this.modeKey = '',
+    this.teamLooks = const {},
+    this.categoryImages = const {},
+    this.planned,
+    this.onPlan,
   });
+
+  final String modeKey;
+
+  /// Team number -> its name and colour.
+  final Map<int, (String, Color)> teamLooks;
+
+  /// Category id -> its picture.
+  final Map<String, String> categoryImages;
+
+  /// Board: the lifeline chosen before the tile (null = none).
+  final String? planned;
+  final ValueChanged<String?>? onPlan;
+
+  (String, Color) team(BuildContext context, int team) {
+    final tiles = context.palette.tiles;
+    return teamLooks[team] ??
+        (
+          context.tc('game.results.team', {'n': team}),
+          tiles[(team - 1) % tiles.length],
+        );
+  }
+
+  /// Who won a tile: a team, or a player in their bot's colour.
+  (String, Color) winnerLook(BuildContext context, String winner) {
+    if (state.teams) {
+      final n = int.tryParse(winner);
+      if (n != null) return team(context, n);
+    }
+    final config = context.app.config;
+    final key =
+        bots[winner]?['color'] ?? config?.settings['character.default_color'];
+    Color? color;
+    for (final part in config?.botParts ?? const <BotPart>[]) {
+      if (part.kind == 'color' && part.key == key) {
+        color = GamePalette.parseColor(part.data['main']);
+      }
+    }
+    return (
+      winner == myId ? context.tc('game.you') : state.nameOf(winner),
+      color ?? colors(context).$1,
+    );
+  }
 
   final GameState state;
   final String myId;
@@ -46,7 +94,7 @@ class PhaseContext {
 
   /// Player order on the previous points screen (for the re-order motion).
   final List<String> orderBefore;
-  final Future<void> Function(String categoryId, int level)? onPick;
+  final Future<void> Function(String categoryId, int level, int slot)? onPick;
 
   /// user id -> quiz-bot part keys (from the room).
   final Map<String, Map<String, String>?> bots;
@@ -298,7 +346,11 @@ class PlayersStrip extends StatelessWidget {
     this.showReady = false,
     this.showPoints = true,
     this.compact = false,
+    this.happy = const {},
   });
+
+  /// Players whose bot smiles (they scored).
+  final Set<String> happy;
 
   final PhaseContext ctx;
   final bool showReady;
@@ -377,7 +429,15 @@ class PlayersStrip extends StatelessWidget {
                                     width: me ? 2 : 1,
                                   ),
                                 ),
-                                child: QuizBot(look: ctx.botOf(pl.userId)),
+                                child: QuizBot(
+                                  look: happy.contains(pl.userId)
+                                      ? BotLook(
+                                          color: ctx.botOf(pl.userId).color,
+                                          face: 'happy',
+                                          extra: ctx.botOf(pl.userId).extra,
+                                        )
+                                      : ctx.botOf(pl.userId),
+                                ),
                               ),
                               if (done)
                                 PositionedDirectional(

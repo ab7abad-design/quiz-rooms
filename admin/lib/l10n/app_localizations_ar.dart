@@ -1703,4 +1703,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get categoryHasInfo => 'فيها نص معلومات';
+
+  @override
+  String get paramBoardQuestionsPerLevel =>
+      'أسئلة كل مستوى في اللوحة (اختيار 2 يحتاج ضعف الأسئلة المعتمدة في كل فئة)';
 }

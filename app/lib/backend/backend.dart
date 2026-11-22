@@ -200,8 +200,14 @@ abstract class Backend {
   /// affect another player).
   Future<void> useLifeline(String roomId, String key, {String? targetId});
 
-  /// Category board: the side on turn (in a team, its leader) picks a cell.
-  Future<void> boardPick(String roomId, String categoryId, int level);
+  /// Category board: the side on turn (in a team, its leader) picks a cell;
+  /// [slot] tells the two tiles of a level apart.
+  Future<void> boardPick(
+    String roomId,
+    String categoryId,
+    int level, {
+    int slot = 1,
+  });
 
   /// Public address of a question's picture or video.
   String mediaUrl(String path);

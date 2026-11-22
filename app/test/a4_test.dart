@@ -11,6 +11,7 @@ import 'package:quiz_rooms/screens/rooms/rooms_tab.dart';
 import 'package:quiz_rooms/ui/pill_button.dart';
 import 'package:quiz_rooms/ui/speech_bubble.dart';
 
+import 'a5_fixtures.dart';
 import 'rooms_test.dart' show enterCode, enterWaitingRoom, openMode;
 import 'support.dart';
 
@@ -488,7 +489,10 @@ void main() {
       ..status = RoomStatus.playing;
     backend.serverChanged();
     await tester.pumpAndSettle();
-    for (final MapEntry(key: name, value: game) in _rounds().entries) {
+    for (final MapEntry(key: name, value: game) in {
+      ..._rounds(),
+      ...a5Rounds(),
+    }.entries) {
       backend.game = game;
       backend.serverChanged();
       await tester.pumpAndSettle();

@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:quiz_rooms_admin/l10n/app_localizations.dart';
 import 'package:quiz_rooms_admin/ui/value_fields.dart';
 
 void main() {
@@ -41,5 +43,31 @@ void main() {
   test('formatValue round-trips JSON', () {
     final text = formatValue({'points': 10}, ValueKind.json);
     expect(parseValue(text, ValueKind.json), {'points': 10});
+  });
+
+  testWidgets('board questions per level is a 1 or 2 list', (tester) async {
+    Map<String, dynamic>? saved;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: ParamsEditor(
+            params: const {'board_questions_per_level': 1},
+            onChanged: (v) => saved = v,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('2').last);
+    await tester.pumpAndSettle();
+    expect(saved, {'board_questions_per_level': 2}, reason: 'a number');
   });
 }

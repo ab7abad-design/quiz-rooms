@@ -206,11 +206,17 @@ class _ParamsEditorState extends State<ParamsEditor> {
                 Expanded(
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: ValueEditor(
-                      value: _values[key],
-                      kind: inferKind(widget.params[key]),
-                      onChanged: (v) => _set(key, v),
-                    ),
+                    child: key == 'board_questions_per_level'
+                        ? ChoiceDropdown(
+                            value: '${_values[key] ?? 1}',
+                            choices: const [Choice('1', '1'), Choice('2', '2')],
+                            onChanged: (v) => _set(key, int.parse(v)),
+                          )
+                        : ValueEditor(
+                            value: _values[key],
+                            kind: inferKind(widget.params[key]),
+                            onChanged: (v) => _set(key, v),
+                          ),
                   ),
                 ),
               ],
@@ -235,6 +241,7 @@ String? paramLabel(BuildContext context, String key) {
     'lobby_max_resets' => l10n.paramLobbyMaxResets,
     'lobby_early_start' => l10n.paramLobbyEarlyStart,
     'lobby_category_limit' => l10n.paramLobbyCategoryLimit,
+    'board_questions_per_level' => l10n.paramBoardQuestionsPerLevel,
     _ => null,
   };
 }

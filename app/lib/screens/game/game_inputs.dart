@@ -235,7 +235,11 @@ class AnswerField extends StatefulWidget {
     this.stacked = false,
     this.sent,
     this.labelKey,
+    this.sendIcon,
   });
+
+  /// A round icon instead of the word (top ten).
+  final IconData? sendIcon;
 
   /// The label's text key, for its dashboard colour.
   final String? labelKey;
@@ -330,7 +334,19 @@ class _AnswerFieldState extends State<AnswerField> {
           : Row(
               children: [
                 Expanded(child: field),
-                button,
+                if (widget.sendIcon == null)
+                  button
+                else
+                  IconButton.filled(
+                    tooltip: context.t('game.question.answer_send'),
+                    style: IconButton.styleFrom(
+                      backgroundColor: p.accent,
+                      foregroundColor: p.onAccent,
+                      fixedSize: const Size.square(48),
+                    ),
+                    onPressed: widget.enabled ? _send : null,
+                    icon: Icon(widget.sendIcon),
+                  ),
               ],
             ),
     );
@@ -361,137 +377,6 @@ class TypedInput extends StatelessWidget {
       label: context.t('game.question.answer_hint'),
       labelKey: 'game.question.answer_hint',
       onSend: (t) async => ctx.onAnswer(TextAnswer(t)),
-    );
-  }
-}
-
-/// Top ten: the ten slots (mine, taken by others with name and points,
-/// still hidden), whose turn it is in team play, and the answer box.
-class TopTenInput extends StatelessWidget {
-  const TopTenInput({super.key, required this.ctx});
-
-  final PhaseContext ctx;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = ctx.state;
-    final q = s.question!;
-    final me = s.me ?? const GameMe();
-    final theme = Theme.of(context);
-    final turn = s.turn;
-    final myTeam = s.player(ctx.myId)?.team;
-    final myTurn = turn == null || turn.team == myTeam;
-    final left = turn != null
-        ? turn.attemptsLeft
-        : (s.rule?.topTenAttempts ?? 3) - me.attempts;
-    final points = s.rule?.rankPointsFor(teams: s.teams) ?? const <int>[];
-    final mine = {for (final f in me.found) f.position: f};
-    final locked = {for (final f in s.locked) f.position: f};
-    final count = q.answerCount == 0 ? 10 : q.answerCount;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (turn != null) ...[
-          FeedbackLine(
-            kind: myTurn ? 'good' : 'info',
-            text: myTurn
-                ? context.tc('game.turn.yours')
-                : context.tc('game.turn.other', {'n': turn.team}),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-        ],
-        AnswerField(
-          enabled: !me.finished && myTurn && left > 0 && ctx.canAnswer,
-          label: context.t('game.question.answer_hint'),
-          labelKey: 'game.question.answer_hint',
-          onSend: (t) async => ctx.onAnswer(TextAnswer(t)),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        TintText(
-          context.tc(
-            turn != null
-                ? 'game.turn.attempts_left'
-                : 'game.question.attempts_left',
-            {'n': left < 0 ? 0 : left},
-          ),
-          style: theme.textTheme.labelLarge,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        for (var p = 1; p <= count; p++)
-          _Slot(
-            position: p,
-            points: p <= points.length ? points[p - 1] : null,
-            mine: mine[p],
-            locked: mine[p] == null ? locked[p] : null,
-          ),
-      ],
-    );
-  }
-}
-
-class _Slot extends StatelessWidget {
-  const _Slot({required this.position, this.points, this.mine, this.locked});
-
-  final int position;
-  final int? points;
-  final FoundAnswer? mine;
-  final FoundAnswer? locked;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final shown = mine ?? locked;
-    final color = mine != null
-        ? BrandColors.success
-        : locked != null
-        ? scheme.outline
-        : scheme.surfaceContainerHighest;
-    final text = switch ((mine, locked)) {
-      (final FoundAnswer m, _) => m.text ?? '',
-      (_, final FoundAnswer l) when l.text == null => context.tc(
-        'game.question.taken',
-        {'name': l.name ?? ''},
-      ),
-      (_, final FoundAnswer l) => context.tc('game.question.locked_by', {
-        'text': l.text,
-        'name': l.name ?? '',
-      }),
-      _ => '',
-    };
-    return AnimatedContainer(
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 300),
-      margin: const EdgeInsets.only(bottom: AppSpacing.xs),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: shown == null ? 1 : 0.15),
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: AppSpacing.xl,
-            child: TintText('$position', style: theme.textTheme.titleSmall),
-          ),
-          Expanded(child: TintText(text, style: theme.textTheme.bodyLarge)),
-          if (shown != null && points != null)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
-              child: TintText(
-                context.tc('game.points_short', {'n': points}),
-                style: theme.textTheme.titleSmall,
-              ),
-            ),
-          if (mine != null) const Icon(Icons.check, color: BrandColors.success),
-          if (locked != null) Icon(Icons.lock, color: scheme.outline),
-        ],
-      ),
     );
   }
 }

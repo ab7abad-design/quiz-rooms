@@ -591,5 +591,6 @@
   "categoryImageRemove": "إزالة الصورة",
   "categoryInfo": "نص المعلومات (ⓘ)",
   "categoryInfoLabel": "يظهر للاعبين عند الضغط على ⓘ في بطاقة الفئة",
-  "categoryHasInfo": "فيها نص معلومات"
+  "categoryHasInfo": "فيها نص معلومات",
+  "paramBoardQuestionsPerLevel": "أسئلة كل مستوى في اللوحة (اختيار 2 يحتاج ضعف الأسئلة المعتمدة في كل فئة)"
 }

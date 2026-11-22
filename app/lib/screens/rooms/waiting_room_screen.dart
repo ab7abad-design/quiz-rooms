@@ -46,6 +46,9 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
   Set<String>? _present;
   Map<String, String> _avatarUrls = const {};
   List<CategoryGroup> _groups = const [];
+
+  /// Every category's picture (the board shows them).
+  Map<String, String> _categoryImages = const {};
   final _subs = <StreamSubscription<Object?>>[];
   Timer? _heartbeat;
   Timer? _tick;
@@ -128,6 +131,14 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
     if (room != null) {
       try {
         final tree = await backend.categoryTree(room.modeKey);
+        if (mounted) {
+          setState(
+            () => _categoryImages = {
+              for (final g in tree)
+                for (final c in g.categories) c.id: ?c.imageUrl,
+            },
+          );
+        }
         // The board shows only categories with a question at every level.
         final complete = room.isBoard
             ? await backend.boardCategories(widget.roomId)
@@ -548,6 +559,13 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
                         bubbleFor: _bubble,
                         bots: {for (final p in room.players) p.userId: p.bot},
                         questionTimeMs: room.questionTimeMs,
+                        modeKey: room.modeKey,
+                        categoryImages: _categoryImages,
+                        teamLooks: {
+                          if (room.teamsEnabled)
+                            for (var t = 1; t <= room.teamCount; t++)
+                              t: teamLook(context, room, t),
+                        },
                         modeColor: _modeColor(context, room),
                         onPlayer: (id) {
                           final p = room.player(id);

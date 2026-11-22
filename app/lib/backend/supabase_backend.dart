@@ -1094,10 +1094,20 @@ class SupabaseBackend implements Backend {
       );
 
   @override
-  Future<void> boardPick(String roomId, String categoryId, int level) => _guard(
+  Future<void> boardPick(
+    String roomId,
+    String categoryId,
+    int level, {
+    int slot = 1,
+  }) => _guard(
     () => _db.rpc(
       'game_board_pick',
-      params: {'room': roomId, 'category': categoryId, 'level': level},
+      params: {
+        'room': roomId,
+        'category': categoryId,
+        'level': level,
+        'slot': slot,
+      },
     ),
   );
 
