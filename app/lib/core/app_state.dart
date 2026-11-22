@@ -52,7 +52,7 @@ class AppState extends ChangeNotifier {
       if (backend.session == null) await backend.signInAsGuest();
       final cfg = await backend.loadConfig(locale: locale, platform: platform);
       config = cfg;
-      texts = texts.withServer(cfg.texts);
+      texts = _texts(cfg);
       final rule = cfg.versionRule;
       if (rule != null && compareVersions(appVersion, rule.minVersion) < 0) {
         status = AppStatus.updateRequired;
@@ -75,6 +75,12 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  AppTexts _texts(AppConfig cfg) => texts.withServer(
+    cfg.texts,
+    colors: cfg.textColors,
+    hidden: cfg.hiddenTexts,
+  );
+
   /// Start-up failed before [start] could run (e.g. the server is unreachable).
   void fail(Object e) {
     error = e;
@@ -94,7 +100,7 @@ class AppState extends ChangeNotifier {
     if (await backend.configVersion() == current.version) return;
     final cfg = await backend.loadConfig(locale: locale, platform: platform);
     config = cfg;
-    texts = texts.withServer(cfg.texts);
+    texts = _texts(cfg);
     notifyListeners();
   }
 

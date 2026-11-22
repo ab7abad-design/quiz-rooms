@@ -47,6 +47,9 @@ class FakeBackend
   int matches = 0;
   Map<String, String> serverTexts = {'home.tab.games': 'الألعاب'};
 
+  /// Text keys the dashboard hid.
+  Set<String> hiddenTexts = {};
+
   @override
   String get name => 'Fake';
   @override
@@ -90,6 +93,7 @@ class FakeBackend
         'auth.google_enabled': google,
       },
       texts: serverTexts,
+      hiddenTexts: hiddenTexts,
       modes: const [
         GameModeInfo(
           key: 'quick',

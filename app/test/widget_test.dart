@@ -54,7 +54,7 @@ void main() {
     // Server text wins over the bundled default.
     expect(find.text('الألعاب'), findsWidgets);
     expect(find.text('سؤال سريع'), findsOneWidget);
-    expect(find.text('حسابي'), findsOneWidget);
+    expect(find.byTooltip('حسابي'), findsOneWidget);
   });
 
   testWidgets('an old app version must update', (tester) async {
@@ -76,7 +76,7 @@ void main() {
   testWidgets('guest account page: only sign-in and settings', (tester) async {
     final backend = FakeBackend()..matches = 3;
     await pumpApp(tester, backend);
-    await tester.tap(find.text('حسابي'));
+    await tester.tap(find.byTooltip('حسابي'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('سجّل دخولك حتى لا تضيع'), findsOneWidget);
@@ -104,7 +104,7 @@ void main() {
       ..guest = false
       ..matches = 3;
     await pumpApp(tester, backend);
-    await tester.tap(find.text('حسابي'));
+    await tester.tap(find.byTooltip('حسابي'));
     await tester.pumpAndSettle();
 
     expect(find.text('إحصائياتي'), findsOneWidget);
@@ -131,7 +131,7 @@ void main() {
   testWidgets('Google button links the guest and says so', (tester) async {
     final backend = FakeBackend(google: true);
     await pumpApp(tester, backend);
-    await tester.tap(find.text('حسابي'));
+    await tester.tap(find.byTooltip('حسابي'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('الدخول بـ Google'), 200);
     await tester.tap(find.text('الدخول بـ Google'));
@@ -147,7 +147,7 @@ void main() {
     final backend = FakeBackend(google: true)
       ..googleOutcome = SignInOutcome.cancelled;
     await pumpApp(tester, backend);
-    await tester.tap(find.text('حسابي'));
+    await tester.tap(find.byTooltip('حسابي'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('الدخول بـ Google'), 200);
     await tester.tap(find.text('الدخول بـ Google'));

@@ -2,6 +2,7 @@ import 'package:brand/brand.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
+import '../ui/notch_bar.dart';
 import 'account_tab.dart';
 import 'chat/public_chat_tab.dart';
 import 'rooms/mode_rooms_screen.dart';
@@ -41,28 +42,25 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final tabs = [
-      (Icons.sports_esports_outlined, Icons.sports_esports, 'home.tab.games'),
-      (Icons.forum_outlined, Icons.forum, 'home.tab.public_chat'),
-      (Icons.person_outline, Icons.person, 'home.tab.account'),
+      (Icons.sports_esports_rounded, 'home.tab.games'),
+      (Icons.forum_rounded, 'home.tab.public_chat'),
+      (Icons.person_rounded, 'home.tab.account'),
     ];
     return Scaffold(
-      appBar: AppBar(title: Text(context.t(tabs[_tab].$3))),
+      appBar: AppBar(title: Text(context.t(tabs[_tab].$2))),
       body: SafeArea(
         child: IndexedStack(
           index: _tab,
           children: const [_GamesTab(), PublicChatTab(), AccountTab()],
         ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: [
-          for (final (icon, selected, key) in tabs)
-            NavigationDestination(
-              icon: Icon(icon),
-              selectedIcon: Icon(selected),
-              label: context.t(key),
-            ),
+      extendBody: true,
+      bottomNavigationBar: NotchBar(
+        selected: _tab,
+        onSelected: (i) => setState(() => _tab = i),
+        items: [
+          for (final (icon, key) in tabs)
+            NotchBarItem(icon: icon, label: context.t(key)),
         ],
       ),
     );

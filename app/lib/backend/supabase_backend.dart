@@ -212,12 +212,13 @@ class SupabaseBackend implements Backend {
         .eq('is_public', true);
     final texts = await _db
         .from('ui_texts')
-        .select('key, value')
+        .select('key, value, color, hidden')
         .eq('locale', locale);
     final modes = await _db
         .from('game_modes')
         .select(
-          'id, key, name, description, icon_path, delivery, creator_options',
+          'id, key, name, description, icon_path, delivery, creator_options, '
+          'icon, color',
         )
         .eq('enabled', true)
         .order('sort');
@@ -235,6 +236,16 @@ class SupabaseBackend implements Backend {
         .select('id, text, exclusive')
         .eq('enabled', true)
         .order('sort');
+    final palettes = await _db
+        .from('theme_palettes')
+        .select('key, colors')
+        .eq('enabled', true)
+        .order('sort');
+    final parts = await _db
+        .from('avatar_parts')
+        .select('kind, key, name, data, gold')
+        .eq('enabled', true)
+        .order('sort');
     final versions = await _db
         .from('app_versions')
         .select()
@@ -244,6 +255,28 @@ class SupabaseBackend implements Backend {
       version: version,
       settings: {for (final s in settings) s['key'] as String: s['value']},
       texts: {for (final t in texts) t['key'] as String: t['value'] as String},
+      textColors: {
+        for (final t in texts)
+          if (t['color'] is String) t['key'] as String: t['color'] as String,
+      },
+      hiddenTexts: {
+        for (final t in texts)
+          if (t['hidden'] == true) t['key'] as String,
+      },
+      palettes: {
+        for (final p in palettes)
+          p['key'] as String: (p['colors'] as Map).cast<String, dynamic>(),
+      },
+      botParts: [
+        for (final p in parts)
+          BotPart(
+            kind: p['kind'] as String,
+            key: p['key'] as String,
+            name: _ar(p['name']),
+            data: (p['data'] as Map? ?? const {}).cast<String, dynamic>(),
+            gold: p['gold'] == true,
+          ),
+      ],
       modes: [
         for (final m in modes)
           GameModeInfo(
@@ -259,6 +292,8 @@ class SupabaseBackend implements Backend {
             ],
             isBoard: m['delivery'] == 'board_turns',
             hasLifelines: lifelineModes.contains(m['id']),
+            icon: m['icon'] as String? ?? 'bolt',
+            color: m['color'] as String?,
           ),
       ],
       presets: [
@@ -324,6 +359,7 @@ class SupabaseBackend implements Backend {
       limits: (tierWrap['limits'] as Map?)?.cast<String, Object?>() ?? const {},
       tierRank: (tier['rank'] as num? ?? 0).toInt(),
       testMode: a['test_mode'] == true,
+      bot: (profile['bot'] as Map?)?.map((k, v) => MapEntry('$k', '$v')),
     );
   });
 

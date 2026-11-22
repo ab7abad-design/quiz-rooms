@@ -9,7 +9,7 @@ Future<FakeBackend> openAccount(
   FakeBackend backend,
 ) async {
   await pumpApp(tester, backend);
-  await tester.tap(find.text('حسابي'));
+  await tester.tap(find.byTooltip('حسابي'));
   await tester.pumpAndSettle();
   return backend;
 }

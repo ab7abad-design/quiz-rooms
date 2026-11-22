@@ -17,7 +17,15 @@ class GameModeInfo {
     this.creatorOptions = const [],
     this.isBoard = false,
     this.hasLifelines = false,
+    this.icon = 'bolt',
+    this.color,
   });
+
+  /// Icon key chosen in the dashboard (bolt, cup, grid, star, ...).
+  final String icon;
+
+  /// `#rrggbb` from the dashboard; null = the palette's colour for this mode.
+  final String? color;
 
   final String key;
   final String name;
@@ -57,7 +65,24 @@ class AppConfig {
     required this.modes,
     this.versionRule,
     this.presets = const [],
+    this.palettes = const {},
+    this.botParts = const [],
+    this.textColors = const {},
+    this.hiddenTexts = const {},
   });
+
+  /// Enabled colour palettes: key -> colours json (the one in use is the
+  /// setting theme.palette).
+  final Map<String, Map<String, dynamic>> palettes;
+
+  /// Enabled quiz-bot parts (colours, faces, extras), in dashboard order.
+  final List<BotPart> botParts;
+
+  /// Text key -> `#rrggbb` the dashboard gave that text.
+  final Map<String, String> textColors;
+
+  /// Text keys the dashboard hid.
+  final Set<String> hiddenTexts;
 
   final int version;
   final Map<String, Object?> settings;
@@ -72,6 +97,28 @@ class AppConfig {
     final v = settings[key];
     return v is T ? v : fallback;
   }
+}
+
+/// One quiz-bot part from the dashboard (table avatar_parts).
+class BotPart {
+  const BotPart({
+    required this.kind,
+    required this.key,
+    required this.name,
+    required this.data,
+    this.gold = false,
+  });
+
+  /// 'color', 'face' or 'extra'.
+  final String kind;
+  final String key;
+  final String name;
+
+  /// colour: {main, light, dark}; face/extra: {svg, back?, no_antenna?}.
+  final Map<String, dynamic> data;
+
+  /// Only players with the gold_characters feature may pick it.
+  final bool gold;
 }
 
 class AvatarInfo {
@@ -101,7 +148,14 @@ class AccountInfo {
     this.limits = const {},
     this.tierRank = 0,
     this.testMode = false,
+    this.bot,
   });
+
+  /// The player's quiz-bot: {color, face, extra} part keys (null = default).
+  final Map<String, String>? bot;
+
+  /// May pick gold-only character parts.
+  bool get goldCharacters => testMode || limits['gold_characters'] == true;
 
   /// Higher = more privileges (gold above normal above guest).
   final int tierRank;

@@ -1,7 +1,8 @@
-/// Shared look of the app and the admin dashboard: one font, one palette,
-/// one spacing scale. The final visual design (step 23) changes values here,
-/// not in screens.
+/// Shared look of the app and the admin dashboard: the two fonts, the
+/// spacing scale, the game palette (chosen in the dashboard) and the themes.
 library;
 
 export 'src/tokens.dart';
+export 'src/game_theme.dart';
+export 'src/palette.dart';
 export 'src/theme.dart';

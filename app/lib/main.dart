@@ -1,4 +1,3 @@
-import 'package:brand/brand.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -10,6 +9,8 @@ import 'backend/backend_factory.dart';
 import 'core/app_state.dart';
 import 'core/texts.dart';
 import 'screens/startup_screen.dart';
+import 'ui/game_background.dart';
+import 'ui/look.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -61,8 +62,12 @@ class QuizRoomsApp extends StatelessWidget {
           locale: const Locale('ar'),
           supportedLocales: const [Locale('ar')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          theme: buildBrandTheme(Brightness.light),
-          darkTheme: buildBrandTheme(Brightness.dark),
+          // The palette chosen in the dashboard (violet until it loads).
+          theme: gameThemeFrom(context.app.config),
+          themeMode: ThemeMode.dark,
+          // One shared background behind every page.
+          builder: (context, child) =>
+              GameBackground(child: child ?? const SizedBox.shrink()),
           home: const StartupGate(),
         ),
       ),

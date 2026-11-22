@@ -19,13 +19,27 @@ dev_dependencies:
 
 flutter:
   fonts:
-    - family: IBMPlexSansArabic
+    # Titles and buttons.
+    - family: Alexandria
       fonts:
-        - asset: fonts/IBMPlexSansArabic-Regular.ttf
+        - asset: fonts/Alexandria-400.ttf
           weight: 400
-        - asset: fonts/IBMPlexSansArabic-Medium.ttf
+        - asset: fonts/Alexandria-500.ttf
           weight: 500
-        - asset: fonts/IBMPlexSansArabic-SemiBold.ttf
+        - asset: fonts/Alexandria-600.ttf
           weight: 600
-        - asset: fonts/IBMPlexSansArabic-Bold.ttf
+        - asset: fonts/Alexandria-700.ttf
+          weight: 700
+        - asset: fonts/Alexandria-800.ttf
+          weight: 800
+    # Body text.
+    - family: ReadexPro
+      fonts:
+        - asset: fonts/ReadexPro-400.ttf
+          weight: 400
+        - asset: fonts/ReadexPro-500.ttf
+          weight: 500
+        - asset: fonts/ReadexPro-600.ttf
+          weight: 600
+        - asset: fonts/ReadexPro-700.ttf
           weight: 700

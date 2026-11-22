@@ -7,7 +7,7 @@ import 'support.dart';
 
 Future<void> openPublicChat(WidgetTester tester, FakeBackend backend) async {
   await pumpApp(tester, backend);
-  await tester.tap(find.text('الدردشة العامة'));
+  await tester.tap(find.byTooltip('الدردشة العامة'));
   await tester.pumpAndSettle();
 }
 

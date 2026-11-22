@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'game_theme.dart';
 import 'tokens.dart';
 
 /// Extra semantic colours that Material's [ColorScheme] does not carry.
@@ -58,21 +59,16 @@ ThemeData buildBrandTheme(Brightness brightness, {bool dense = false}) {
     package: BrandFont.package,
     visualDensity: dense ? VisualDensity.compact : VisualDensity.standard,
   );
-  final text = base.textTheme.apply(
-    fontFamily: BrandFont.family,
-    package: BrandFont.package,
-    bodyColor: scheme.onSurface,
-    displayColor: scheme.onSurface,
+  final text = twoFontTextTheme(
+    base.textTheme,
+    scheme.onSurface,
+    scheme.onSurface,
   );
   final shape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(AppRadius.md),
   );
   return base.copyWith(
-    textTheme: text.copyWith(
-      bodyLarge: text.bodyLarge?.copyWith(height: 1.5),
-      bodyMedium: text.bodyMedium?.copyWith(height: 1.5),
-      bodySmall: text.bodySmall?.copyWith(height: 1.45),
-    ),
+    textTheme: text,
     cardTheme: CardThemeData(
       elevation: 0,
       shape: RoundedRectangleBorder(

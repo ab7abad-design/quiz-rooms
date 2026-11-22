@@ -15,6 +15,15 @@ abstract final class AppRadius {
   static const double sm = 8;
   static const double md = 12;
   static const double lg = 16;
+
+  /// Text fields.
+  static const double field = 18;
+
+  /// Game cards (soft translucent surfaces).
+  static const double card = 26;
+
+  /// Bottom sheets and dialogs.
+  static const double sheet = 28;
 }
 
 /// Brand colours. Only this file holds raw colour values.
@@ -32,8 +41,13 @@ abstract final class BrandColors {
   static const Color error = Color(0xFFC62828);
 }
 
-/// The one font family used everywhere (bundled, never fetched at runtime).
+/// The two bundled font families (never fetched at runtime): Alexandria for
+/// titles and buttons, Readex Pro for body text.
 abstract final class BrandFont {
-  static const String family = 'IBMPlexSansArabic';
+  /// Body text.
+  static const String family = 'ReadexPro';
+
+  /// Titles, buttons, numbers that should stand out.
+  static const String title = 'Alexandria';
   static const String package = 'brand';
 }
