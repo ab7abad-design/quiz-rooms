@@ -217,10 +217,17 @@ class LifelineOption {
 }
 
 class GameOption {
-  const GameOption({required this.id, required this.text});
+  const GameOption({
+    required this.id,
+    required this.text,
+    this.removed = false,
+  });
 
   final String id;
   final String text;
+
+  /// Taken away by «حذف إجابتين»: shown struck through, cannot be picked.
+  final bool removed;
 }
 
 class QuestionMedia {
@@ -260,7 +267,11 @@ class GameQuestion {
       pickDeadline: _time(j['pick_deadline']),
       options: [
         for (final o in _list(j['options']))
-          GameOption(id: o['id'] as String, text: o['text'] as String? ?? ''),
+          GameOption(
+            id: o['id'] as String,
+            text: o['text'] as String? ?? '',
+            removed: o['removed'] == true,
+          ),
       ],
       answerCount: (j['answer_count'] as num? ?? 0).toInt(),
     );
@@ -391,11 +402,21 @@ class GameMe {
 }
 
 class PickOption {
-  const PickOption({required this.key, required this.text, this.mine = false});
+  const PickOption({
+    required this.key,
+    required this.text,
+    this.mine = false,
+    this.removed = false,
+  });
 
   final String key;
   final String text;
+
+  /// The player's own fake: shown shaded, cannot be picked.
   final bool mine;
+
+  /// Taken away by «حذف إجابتين»: shown struck through, cannot be picked.
+  final bool removed;
 }
 
 class RevealAnswer {
@@ -418,7 +439,12 @@ class RevealBluff {
     required this.correct,
     this.authors = const [],
     this.pickers = const [],
+    this.authorIds = const [],
+    this.pickerIds = const [],
   });
+
+  final List<String> authorIds;
+  final List<String> pickerIds;
 
   final String text;
   final bool correct;
@@ -433,6 +459,7 @@ class RevealPlayer {
     required this.points,
     required this.correct,
     this.choice,
+    this.choiceText,
     this.text,
     this.found = const [],
     this.inPlace = 0,
@@ -446,6 +473,9 @@ class RevealPlayer {
   final int points;
   final bool correct;
   final String? choice;
+
+  /// What the player chose, in words (choices).
+  final String? choiceText;
   final String? text;
   final List<int> found;
   final int inPlace;
@@ -478,6 +508,8 @@ class GameReveal {
           correct: b['correct'] == true,
           authors: _strings(b['authors']),
           pickers: _strings(b['pickers']),
+          authorIds: _strings(b['author_ids']),
+          pickerIds: _strings(b['picker_ids']),
         ),
     ],
     players: [
@@ -488,6 +520,7 @@ class GameReveal {
           points: (p['points'] as num? ?? 0).toInt(),
           correct: p['correct'] == true,
           choice: p['choice'] as String?,
+          choiceText: p['choice_text'] as String?,
           text: p['text'] as String?,
           found: [
             for (final f in (p['found'] as List? ?? const []))
@@ -526,6 +559,8 @@ class GameState {
     this.rule,
     this.lifelines = const [],
     this.myLifeline,
+    this.lifelinesOff = const [],
+    this.lifelineUsesLeft,
     this.lifelineOpensAt,
     this.question,
     this.me,
@@ -565,6 +600,10 @@ class GameState {
       for (final l in _list(j['lifelines'])) LifelineOption.fromJson(l),
     ],
     myLifeline: j['my_lifeline'] as String?,
+    lifelinesOff: [
+      for (final l in _list(j['lifelines_off'])) LifelineOption.fromJson(l),
+    ],
+    lifelineUsesLeft: (j['lifeline_uses_left'] as num?)?.toInt(),
     lifelineOpensAt: _time(j['lifeline_opens_at']),
     question: j['question'] is Map
         ? GameQuestion.fromJson((j['question'] as Map).cast<String, dynamic>())
@@ -587,6 +626,7 @@ class GameState {
           key: o['key'] as String,
           text: o['text'] as String? ?? '',
           mine: o['mine'] == true,
+          removed: o['removed'] == true,
         ),
     ],
     reveal: j['reveal'] is Map
@@ -620,6 +660,12 @@ class GameState {
   final GameRule? rule;
   final List<LifelineOption> lifelines;
   final String? myLifeline;
+
+  /// The room's lifelines that do not suit this round (shown dimmed).
+  final List<LifelineOption> lifelinesOff;
+
+  /// Lifelines this player may still use in the match (null = no limit).
+  final int? lifelineUsesLeft;
   final DateTime? lifelineOpensAt;
   final GameQuestion? question;
   final GameMe? me;

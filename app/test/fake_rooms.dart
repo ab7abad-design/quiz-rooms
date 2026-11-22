@@ -19,6 +19,8 @@ mixin FakeRooms {
   Map<String, List<String>> picks = {};
   DateTime? deadline;
   bool board = false;
+  bool teams = false;
+  int teamCount = 2;
 
   final groups = const [
     CategoryGroup(
@@ -94,8 +96,8 @@ mixin FakeRooms {
     rounds: 10,
     maxPlayers: 8,
     lifelines: false,
-    teamsEnabled: false,
-    teamCount: 2,
+    teamsEnabled: teams,
+    teamCount: teamCount,
     readyDeadline: deadline,
     pickQuota: 1,
     hostImmune: false,

@@ -2,6 +2,7 @@ import 'package:brand/brand.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
+import '../ui/tint_text.dart';
 import 'home_screen.dart';
 
 /// Shows the right screen for the app's start-up state.
@@ -33,7 +34,10 @@ class _Splash extends StatelessWidget {
           children: [
             Icon(Icons.quiz, size: 72, color: theme.colorScheme.primary),
             const SizedBox(height: AppSpacing.lg),
-            Text(context.t('app.title'), style: theme.textTheme.headlineSmall),
+            TintText(
+              context.tc('app.title'),
+              style: theme.textTheme.headlineSmall,
+            ),
             const SizedBox(height: AppSpacing.xl),
             SizedBox(
               width: 160,
@@ -66,8 +70,8 @@ class _Problem extends StatelessWidget {
               children: [
                 Icon(Icons.wifi_off, size: 56, color: theme.colorScheme.error),
                 const SizedBox(height: AppSpacing.lg),
-                Text(
-                  context.t('startup.error'),
+                TintText(
+                  context.tc('startup.error'),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyLarge,
                 ),
@@ -75,7 +79,7 @@ class _Problem extends StatelessWidget {
                 FilledButton.icon(
                   onPressed: onRetry,
                   icon: const Icon(Icons.refresh),
-                  label: Text(context.t('common.retry')),
+                  label: TintText(context.tc('common.retry')),
                 ),
               ],
             ),
@@ -106,13 +110,13 @@ class _ForceUpdate extends StatelessWidget {
                   color: theme.colorScheme.primary,
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                Text(
-                  context.t('app.force_update.title'),
+                TintText(
+                  context.tc('app.force_update.title'),
                   style: theme.textTheme.headlineSmall,
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                Text(
-                  context.t('app.force_update.body'),
+                TintText(
+                  context.tc('app.force_update.body'),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyLarge,
                 ),

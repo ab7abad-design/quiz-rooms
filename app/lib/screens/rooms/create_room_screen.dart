@@ -10,6 +10,7 @@ import '../../ui/mode_look.dart';
 import '../../ui/motion.dart';
 import '../../ui/pill_button.dart';
 import '../../ui/soft_card.dart';
+import '../../ui/tint_text.dart';
 import '../store/ad_reward_card.dart';
 import '../store/upgrade_screen.dart';
 import 'join_identity_screen.dart';
@@ -141,6 +142,18 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
     }
   }
 
+  /// «الحد في مستواك: 8 · ذهبي حتى 16».
+  String _limitHint(BuildContext context, String key, int max) {
+    final mine = context.tc('create.limit_hint', {'max': max});
+    final top = context.app.config?.topTierLimits[key];
+    if (top == null || top <= max) return mine;
+    final gold = context.tc('create.gold_up_to', {
+      'gold': context.goldWord,
+      'max': top,
+    });
+    return '$mine · $gold';
+  }
+
   void _upgrade() =>
       Navigator.of(context)
           .push(MaterialPageRoute<void>(builder: (_) => const UpgradeScreen()));
@@ -208,7 +221,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                 child: TextButton.icon(
                   onPressed: () => setState(() => _groups = _loadGroups()),
                   icon: const Icon(Icons.refresh_rounded),
-                  label: Text(context.t('common.retry')),
+                  label: TintText(context.tc('common.retry')),
                 ),
               );
             }
@@ -229,7 +242,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                     ),
                     children: [
                       if (modes.length > 1) ...[
-                        _Section(text: context.t('create.mode')),
+                        _Section(text: context.tc('create.mode')),
                         _Segments<GameModeInfo>(
                           values: modes,
                           selected: mode,
@@ -238,11 +251,14 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                           onSelected: _switchMode,
                         ),
                       ],
-                      _Section(text: context.t('create.name')),
+                      _Section(text: context.tc('create.name')),
                       TextField(
                         controller: _name,
                         maxLength: settingInt(context, 'room.name_max', 24),
                         decoration: InputDecoration(
+                          hintStyle: TextStyle(
+                            color: context.textColor('rooms.host'),
+                          ),
                           hintText: context.t('rooms.host', {
                             'name': (hostName == null || hostName.isEmpty)
                                 ? '…'
@@ -251,8 +267,8 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                         ),
                       ),
                       _Section(
-                        text: context.t('create.groups'),
-                        hint: context.t('create.groups_hint'),
+                        text: context.tc('create.groups'),
+                        hint: context.tc('create.groups_hint'),
                       ),
                       Wrap(
                         spacing: AppSpacing.sm,
@@ -260,7 +276,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                         children: [
                           for (final g in groups)
                             FilterChip(
-                              label: Text(g.name),
+                              label: TintText(g.name),
                               selected: _groupIds.contains(g.id),
                               onSelected: (v) => setState(
                                 () => v
@@ -276,8 +292,8 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             if (mode.allows('question_time')) ...[
-                              Text(
-                                context.t('create.question_time'),
+                              TintText(
+                                context.tc('create.question_time'),
                                 style: theme.textTheme.titleSmall,
                               ),
                               const SizedBox(height: AppSpacing.sm),
@@ -285,7 +301,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                                 _Segments<int>(
                                   values: timeChoices,
                                   selected: _timeMs!,
-                                  label: (v) => context.t('create.seconds', {
+                                  label: (v) => context.tc('create.seconds', {
                                     'n': v ~/ 1000,
                                   }),
                                   onSelected: (v) =>
@@ -293,7 +309,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                                 )
                               else
                                 _Stepper(
-                                  label: context.t('create.question_time'),
+                                  label: context.tc('create.question_time'),
                                   value: _timeMs!,
                                   min: minTime,
                                   max: maxTime,
@@ -302,7 +318,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                                     'room.question_time_step_ms',
                                     5000,
                                   ),
-                                  format: (v) => context.t('create.seconds', {
+                                  format: (v) => context.tc('create.seconds', {
                                     'n': v ~/ 1000,
                                   }),
                                   onChanged: (v) => setState(() => _timeMs = v),
@@ -311,10 +327,12 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                             ],
                             if (!mode.isBoard && mode.allows('rounds'))
                               _Stepper(
-                                label: context.t('create.rounds'),
-                                hint: context.t('create.limit_hint', {
-                                  'max': maxRounds,
-                                }),
+                                label: context.tc('create.rounds'),
+                                hint: _limitHint(
+                                  context,
+                                  'max_rounds',
+                                  maxRounds,
+                                ),
                                 value: _rounds!,
                                 min: 1,
                                 max: maxRounds,
@@ -323,10 +341,12 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                               ),
                             if (mode.isBoard && mode.allows('category_count'))
                               _Stepper(
-                                label: context.t('create.category_count'),
-                                hint: context.t('create.limit_hint', {
-                                  'max': maxCats,
-                                }),
+                                label: context.tc('create.category_count'),
+                                hint: _limitHint(
+                                  context,
+                                  'board_categories',
+                                  maxCats,
+                                ),
                                 value: _categories!,
                                 min: 1,
                                 max: maxCats,
@@ -336,10 +356,12 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                               ),
                             if (mode.allows('max_players'))
                               _Stepper(
-                                label: context.t('create.max_players'),
-                                hint: context.t('create.limit_hint', {
-                                  'max': maxPlayers,
-                                }),
+                                label: context.tc('create.max_players'),
+                                hint: _limitHint(
+                                  context,
+                                  'max_players',
+                                  maxPlayers,
+                                ),
                                 value: _players!,
                                 min: minPlayers,
                                 max: maxPlayers,
@@ -360,7 +382,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                             if (showLifelines) ...[
                               SwitchListTile(
                                 contentPadding: EdgeInsets.zero,
-                                title: Text(context.t('create.lifelines')),
+                                title: TintText(context.tc('create.lifelines')),
                                 value: _lifelines,
                                 onChanged: (v) =>
                                     setState(() => _lifelines = v),
@@ -391,9 +413,9 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                             if (mode.allows('private'))
                               SwitchListTile(
                                 contentPadding: EdgeInsets.zero,
-                                title: Text(context.t('create.private')),
-                                subtitle: Text(
-                                  context.t('create.private_hint'),
+                                title: TintText(context.tc('create.private')),
+                                subtitle: TintText(
+                                  context.tc('create.private_hint'),
                                 ),
                                 value: _private,
                                 onChanged: (v) => setState(() => _private = v),
@@ -407,13 +429,13 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                   ),
                 ),
                 _BottomPanel(
-                  summary: context.t('create.summary', {
+                  summary: context.tc('create.summary', {
                     'mode': mode.name,
                     'time': _timeMs! ~/ 1000,
                     'players': _players,
                   }),
                   button: PillButton(
-                    label: context.t('create.submit'),
+                    label: context.tc('create.submit'),
                     onPressed:
                         _busy ||
                             _groupIds.isEmpty ||
@@ -462,7 +484,7 @@ class _BottomPanel extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
+            TintText(
               summary,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall
@@ -490,11 +512,11 @@ class _Section extends StatelessWidget {
       padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.sm),
       child: Row(
         children: [
-          Text(text, style: theme.textTheme.titleMedium),
+          TintText(text, style: theme.textTheme.titleMedium),
           if (hint != null) ...[
             const SizedBox(width: AppSpacing.sm),
             Expanded(
-              child: Text(
+              child: TintText(
                 hint!,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: context.palette.sub,
@@ -574,7 +596,7 @@ class _Segments<T> extends StatelessWidget {
                                   .copyWith(
                                     color: i == index ? onPill : Colors.white,
                                   ),
-                              child: Text(
+                              child: TintText(
                                 label(values[i]),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -620,8 +642,8 @@ class _LifelinePicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          context.t('create.lifelines_pick'),
+        TintText(
+          context.tc('create.lifelines_pick'),
           style: theme.textTheme.bodySmall?.copyWith(color: p.sub),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -669,7 +691,7 @@ class _LifelinePicker extends StatelessWidget {
                               ),
                               const SizedBox(width: AppSpacing.sm),
                               Expanded(
-                                child: Text(
+                                child: TintText(
                                   l.name,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -692,8 +714,8 @@ class _LifelinePicker extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         _Stepper(
-          label: context.t('create.lifeline_uses'),
-          hint: context.t('create.lifeline_uses_hint'),
+          label: context.tc('create.lifeline_uses'),
+          hint: context.tc('create.lifeline_uses_hint'),
           value: uses,
           min: 1,
           max: maxUses,
@@ -770,9 +792,9 @@ class _Stepper extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: theme.textTheme.titleSmall),
+                TintText(label, style: theme.textTheme.titleSmall),
                 if (hint != null)
-                  Text(
+                  TintText(
                     hint!,
                     style: theme.textTheme.bodySmall?.copyWith(color: p.sub),
                   ),
@@ -786,7 +808,7 @@ class _Stepper extends StatelessWidget {
           ),
           SizedBox(
             width: 72,
-            child: Text(
+            child: TintText(
               format?.call(value) ?? '$value',
               textAlign: TextAlign.center,
               style: theme.textTheme.titleLarge?.copyWith(color: Colors.white),

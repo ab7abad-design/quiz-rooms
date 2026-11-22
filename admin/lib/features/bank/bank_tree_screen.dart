@@ -673,6 +673,27 @@ class _CategoryTile extends StatelessWidget {
                     return;
                   }
                   if (picked == null || !context.mounted) return;
+                  final limit = await backend.fetch(
+                    'app_settings',
+                    where: const {'key': 'media.image_max_bytes'},
+                  );
+                  if (!context.mounted) return;
+                  final max = limit.isEmpty
+                      ? null
+                      : limit.first['value'] as num?;
+                  if (max != null && picked.bytes.length > max) {
+                    showErrorSnack(
+                      context,
+                      UserMessage(
+                        l10n.mediaTooBig(
+                          (picked.bytes.length / (1024 * 1024))
+                              .toStringAsFixed(1),
+                          (max / (1024 * 1024)).toStringAsFixed(1),
+                        ),
+                      ),
+                    );
+                    return;
+                  }
                   final path =
                       'categories/${mediaFileName(picked.extension)}';
                   await act(() async {

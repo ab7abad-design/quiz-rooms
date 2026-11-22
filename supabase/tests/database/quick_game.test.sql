@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(36);
+select plan(40);
 
 insert into auth.users (id, aud, role, email, is_anonymous, instance_id) values
   ('00000000-0000-0000-0000-00000000e001', 'authenticated', 'authenticated', 'ga@test.local', false, '00000000-0000-0000-0000-000000000000'),
@@ -181,7 +181,16 @@ select pg_temp.b();
 select throws_ok($$select game_answer(pg_temp.room(), '{"pick": "c"}')$$, '22023', 'cannot_pick',
                  'who wrote the real answer does not pick');
 select pg_temp.a();
-select game_answer(pg_temp.room(), jsonb_build_object('pick', left(md5(normalize_ar('كذبة')), 10)));
+select ok(not exists (select 1 from jsonb_array_elements(game_state(pg_temp.room()) -> 'pick_options') o
+                      where o ->> 'key' = 'c' or o ->> 'key' = left(md5(normalize_ar(o ->> 'text')), 10)),
+          'bluff: no key gives the answer away');
+select is((select count(*)::int from jsonb_array_elements(game_state(pg_temp.room()) -> 'pick_options') o
+            where (o ->> 'mine')::boolean), 1, 'bluff: my own fake is listed, flagged');
+select throws_ok($$select game_answer(pg_temp.room(), '{"pick": "c"}')$$, '22023', 'bad_answer',
+                 'bluff: the stored key of the answer is refused');
+select throws_ok($$select game_answer(pg_temp.room(), jsonb_build_object('pick', (select o ->> 'key' from jsonb_array_elements(game_state(pg_temp.room()) -> 'pick_options') o where o ->> 'text' = 'جدة')))$$, '22023', 'own_fake',
+                 'bluff: my own fake cannot be picked');
+select game_answer(pg_temp.room(), jsonb_build_object('pick', (select o ->> 'key' from jsonb_array_elements(game_state(pg_temp.room()) -> 'pick_options') o where o ->> 'text' = 'كذبة')));
 select pg_temp.root();
 select is(array[pg_temp.points('00000000-0000-0000-0000-00000000e001'), pg_temp.points('00000000-0000-0000-0000-00000000e002')],
           array[0, 8], 'bluff: B gets 5 for the real answer and 3 for fooling A');

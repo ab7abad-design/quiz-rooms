@@ -11,6 +11,7 @@ import 'core/texts.dart';
 import 'screens/startup_screen.dart';
 import 'ui/game_background.dart';
 import 'ui/look.dart';
+import 'ui/tint_text.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -87,7 +88,7 @@ class _ConfigMissing extends StatelessWidget {
       supportedLocales: const [Locale('ar')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: Scaffold(
-        body: Center(child: Text(texts.t('startup.config_missing'))),
+        body: Center(child: TintText(texts.t('startup.config_missing'))),
       ),
     );
   }

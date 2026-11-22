@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../backend/backend.dart';
 import '../core/app_state.dart';
+import '../ui/look.dart';
+import '../ui/tint_text.dart';
 import 'store/ad_reward_card.dart';
 import 'store/upgrade_screen.dart';
 import '../models/models.dart';
@@ -30,7 +32,7 @@ class AccountTab extends StatelessWidget {
         ? [
             if (reminderAfter > 0 &&
                 account.matchesPlayed >= reminderAfter) ...[
-              _ReminderCard(text: context.t('guest.signup_reminder')),
+              _ReminderCard(text: context.tc('guest.signup_reminder')),
               const SizedBox(height: AppSpacing.md),
             ],
             _LoginCard(account: account),
@@ -45,7 +47,7 @@ class AccountTab extends StatelessWidget {
             _SubscriptionCard(account: account),
             const SizedBox(height: AppSpacing.md),
             _Section(
-              title: context.t('account.muted_title'),
+              title: context.tc('account.muted_title'),
               // Rebuilds when the mute list changes (app.muted).
               child: FutureBuilder<List<MutedUser>>(
                 key: ValueKey(app.muted.length),
@@ -54,7 +56,7 @@ class AccountTab extends StatelessWidget {
                   final list = snap.data;
                   if (list == null) return const LinearProgressIndicator();
                   if (list.isEmpty) {
-                    return Text(context.t('account.muted_empty'));
+                    return TintText(context.tc('account.muted_empty'));
                   }
                   return Column(
                     children: [
@@ -62,10 +64,10 @@ class AccountTab extends StatelessWidget {
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: const Icon(Icons.volume_off_outlined),
-                          title: Text(m.name),
+                          title: TintText(m.name),
                           trailing: TextButton(
                             onPressed: () => app.unmuteUser(m.userId),
-                            child: Text(context.t('account.unmute')),
+                            child: TintText(context.tc('account.unmute')),
                           ),
                         ),
                     ],
@@ -97,7 +99,7 @@ class _SettingsButton extends StatelessWidget {
     return Card(
       child: ListTile(
         leading: const Icon(Icons.settings_outlined),
-        title: Text(context.t('account.settings_title')),
+        title: TintText(context.tc('account.settings_title')),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => showModalBottomSheet<void>(
           context: context,
@@ -133,7 +135,7 @@ void showFailure(BuildContext context, Object error) {
       ? 'common.not_allowed'
       : 'common.error';
   ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(context.t(key))));
+      .showSnackBar(SnackBar(content: TintText(context.tc(key))));
 }
 
 class _Section extends StatelessWidget {
@@ -150,7 +152,7 @@ class _Section extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            TintText(title, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: AppSpacing.md),
             child,
           ],
@@ -241,9 +243,9 @@ class _ProfileCard extends StatelessWidget {
                   Row(
                     children: [
                       Flexible(
-                        child: Text(
+                        child: TintText(
                           account.displayName ??
-                              context.t('account.guest_name'),
+                              context.tc('account.guest_name'),
                           style: theme.textTheme.titleLarge,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -264,10 +266,12 @@ class _ProfileCard extends StatelessWidget {
                           size: 18,
                           color: extras.accent,
                         ),
-                        label: Text(account.tierBadge ?? account.tierName),
+                        label: TintText(account.tierBadge ?? account.tierName),
                       ),
                       if (account.isGuest)
-                        Chip(label: Text(context.t('account.guest_badge'))),
+                        Chip(
+                          label: TintText(context.tc('account.guest_badge')),
+                        ),
                     ],
                   ),
                 ],
@@ -320,7 +324,7 @@ class _NameDialogState extends State<_NameDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(context.t('account.edit_name')),
+      title: TintText(context.tc('account.edit_name')),
       content: TextField(
         controller: _c,
         autofocus: true,
@@ -328,15 +332,19 @@ class _NameDialogState extends State<_NameDialog> {
         onSubmitted: (_) => _submit(),
         decoration: InputDecoration(
           labelText: context.t('account.name_label'),
+          labelStyle: TextStyle(color: context.textColor('account.name_label')),
           errorText: _error,
         ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(context.t('common.cancel')),
+          child: TintText(context.tc('common.cancel')),
         ),
-        FilledButton(onPressed: _submit, child: Text(context.t('common.save'))),
+        FilledButton(
+          onPressed: _submit,
+          child: TintText(context.tc('common.save')),
+        ),
       ],
     );
   }
@@ -386,8 +394,8 @@ class _PictureSheetState extends State<_PictureSheet> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            context.t('account.photo_too_big', {
+          content: TintText(
+            context.tc('account.photo_too_big', {
               'max': (maxBytes / (1024 * 1024)).toStringAsFixed(1),
             }),
           ),
@@ -424,8 +432,8 @@ class _PictureSheetState extends State<_PictureSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              context.t('account.avatars_title'),
+            TintText(
+              context.tc('account.avatars_title'),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: AppSpacing.md),
@@ -440,7 +448,7 @@ class _PictureSheetState extends State<_PictureSheet> {
                 }
                 final list = snap.data!;
                 if (list.isEmpty) {
-                  return Text(context.t('account.avatars_empty'));
+                  return TintText(context.tc('account.avatars_empty'));
                 }
                 return Wrap(
                   spacing: AppSpacing.md,
@@ -479,12 +487,12 @@ class _PictureSheetState extends State<_PictureSheet> {
             ),
             const SizedBox(height: AppSpacing.lg),
             if (account.isGuest)
-              Text(context.t('account.upload_photo_guest'))
+              TintText(context.tc('account.upload_photo_guest'))
             else ...[
               OutlinedButton.icon(
                 onPressed: _busy ? null : _uploadPhoto,
                 icon: const Icon(Icons.upload),
-                label: Text(context.t('account.upload_photo')),
+                label: TintText(context.tc('account.upload_photo')),
               ),
               if (account.customAvatarUrl != null)
                 TextButton(
@@ -493,7 +501,7 @@ class _PictureSheetState extends State<_PictureSheet> {
                       : () => _run(
                           () => backend.updateProfile(clearCustomAvatar: true),
                         ),
-                  child: Text(context.t('account.remove_photo')),
+                  child: TintText(context.tc('account.remove_photo')),
                 ),
             ],
           ],
@@ -520,7 +528,7 @@ class _ReminderCard extends StatelessWidget {
             Icon(Icons.info_outline, color: scheme.onTertiaryContainer),
             const SizedBox(width: AppSpacing.md),
             Expanded(
-              child: Text(
+              child: TintText(
                 text,
                 style: TextStyle(color: scheme.onTertiaryContainer),
               ),
@@ -543,13 +551,13 @@ class _StatsCard extends StatelessWidget {
     String value(String key) {
       final v = stats[key];
       if (v == null || (v is String && v.isEmpty)) {
-        return context.t('stats.none');
+        return context.tc('stats.none');
       }
       return key == 'correct_pct' ? '$v%' : '$v';
     }
 
     return _Section(
-      title: context.t('account.stats_title'),
+      title: context.tc('account.stats_title'),
       child: Wrap(
         spacing: AppSpacing.md,
         runSpacing: AppSpacing.md,
@@ -561,13 +569,13 @@ class _StatsCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Numbers read left-to-right inside the Arabic layout.
-                  Text(
+                  TintText(
                     value(key),
                     textDirection: stats[key] is num ? TextDirection.ltr : null,
                     style: theme.textTheme.headlineSmall,
                   ),
-                  Text(
-                    context.t('stats.$key'),
+                  TintText(
+                    context.tc('stats.$key'),
                     style: theme.textTheme.bodySmall,
                   ),
                 ],
@@ -589,30 +597,32 @@ class _LoginCard extends StatelessWidget {
     final app = context.app;
     if (!account.isGuest) {
       return _Section(
-        title: context.t('account.login_title'),
+        title: context.tc('account.login_title'),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              context.t('account.signed_in_as', {'email': account.email ?? ''}),
+            TintText(
+              context.tc('account.signed_in_as', {
+                'email': account.email ?? '',
+              }),
             ),
             const SizedBox(height: AppSpacing.md),
             OutlinedButton.icon(
               icon: const Icon(Icons.logout),
-              label: Text(context.t('account.sign_out')),
+              label: TintText(context.tc('account.sign_out')),
               onPressed: () async {
                 final yes = await showDialog<bool>(
                   context: context,
                   builder: (dialogContext) => AlertDialog(
-                    content: Text(context.t('account.sign_out_confirm')),
+                    content: TintText(context.tc('account.sign_out_confirm')),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(dialogContext, false),
-                        child: Text(context.t('common.cancel')),
+                        child: TintText(context.tc('common.cancel')),
                       ),
                       FilledButton(
                         onPressed: () => Navigator.pop(dialogContext, true),
-                        child: Text(context.t('account.sign_out')),
+                        child: TintText(context.tc('account.sign_out')),
                       ),
                     ],
                   ),
@@ -629,20 +639,20 @@ class _LoginCard extends StatelessWidget {
     final apple =
         app.config?.setting<bool>('auth.apple_enabled', false) ?? false;
     return _Section(
-      title: context.t('account.login_title'),
+      title: context.tc('account.login_title'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(context.t('account.login_hint')),
+          TintText(context.tc('account.login_hint')),
           const SizedBox(height: AppSpacing.md),
-          if (!google && !apple) Text(context.t('account.login_soon')),
+          if (!google && !apple) TintText(context.tc('account.login_soon')),
           if (google) const _GoogleButton(),
           if (apple) ...[
             const SizedBox(height: AppSpacing.sm),
             FilledButton.icon(
               onPressed: null,
               icon: const Icon(Icons.apple),
-              label: Text(context.t('account.login_apple')),
+              label: TintText(context.tc('account.login_apple')),
             ),
           ],
         ],
@@ -673,11 +683,11 @@ class _GoogleButtonState extends State<_GoogleButton> {
         SignInOutcome.cancelled || SignInOutcome.redirecting => null,
       };
       if (key != null) {
-        messenger.showSnackBar(SnackBar(content: Text(app.t(key))));
+        messenger.showSnackBar(SnackBar(content: TintText(app.t(key))));
       }
     } catch (_) {
       messenger.showSnackBar(
-        SnackBar(content: Text(app.t('account.google_failed'))),
+        SnackBar(content: TintText(app.t('account.google_failed'))),
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -694,7 +704,7 @@ class _GoogleButtonState extends State<_GoogleButton> {
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           : const Icon(Icons.login),
-      label: Text(context.t('account.login_google')),
+      label: TintText(context.tc('account.login_google')),
     );
   }
 }
@@ -708,14 +718,14 @@ class _SubscriptionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final until = account.tierExpiresAt;
     return _Section(
-      title: context.t('account.subscription_title'),
+      title: context.tc('account.subscription_title'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(context.t('account.tier', {'tier': account.tierName})),
+          TintText(context.tc('account.tier', {'tier': account.tierName})),
           if (until != null)
-            Text(
-              context.t('account.tier_until', {
+            TintText(
+              context.tc('account.tier_until', {
                 'date': intl.DateFormat.yMMMd('ar').format(until.toLocal()),
               }),
             ),
@@ -725,7 +735,7 @@ class _SubscriptionCard extends StatelessWidget {
               MaterialPageRoute<void>(builder: (_) => const UpgradeScreen()),
             ),
             icon: const Icon(Icons.workspace_premium),
-            label: Text(context.t('account.upgrade')),
+            label: TintText(context.tc('account.upgrade')),
           ),
           const SizedBox(height: AppSpacing.md),
           const AdRewardCard(placement: 'account'),
@@ -760,28 +770,28 @@ class _SettingsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _Section(
-      title: context.t('account.settings_title'),
+      title: context.tc('account.settings_title'),
       child: Column(
         children: [
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             secondary: const Icon(Icons.volume_up_outlined),
-            title: Text(context.t('settings.sounds')),
+            title: TintText(context.tc('settings.sounds')),
             value: account.soundsOn,
             onChanged: (v) => _set(context, sounds: v),
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             secondary: const Icon(Icons.notifications_outlined),
-            title: Text(context.t('settings.notifications')),
+            title: TintText(context.tc('settings.notifications')),
             value: account.notifications,
             onChanged: (v) => _set(context, notifications: v),
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.language),
-            title: Text(context.t('settings.language')),
-            trailing: Text(context.t('settings.language_ar')),
+            title: TintText(context.tc('settings.language')),
+            trailing: TintText(context.tc('settings.language_ar')),
           ),
         ],
       ),

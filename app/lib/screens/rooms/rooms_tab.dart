@@ -14,6 +14,7 @@ import '../../ui/motion.dart';
 import '../../ui/pill_button.dart';
 import '../../ui/quiz_bot.dart';
 import '../../ui/soft_card.dart';
+import '../../ui/tint_text.dart';
 import 'create_room_screen.dart';
 import 'join_identity_screen.dart';
 import 'quick_join.dart';
@@ -214,8 +215,8 @@ class _RoomsTabState extends State<RoomsTab> {
                   const _LiveDot(),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
-                    child: Text(
-                      context.t('rooms.live', {'n': open}),
+                    child: TintText(
+                      context.tc('rooms.live', {'n': open}),
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: context.palette.sub,
                       ),
@@ -227,7 +228,7 @@ class _RoomsTabState extends State<RoomsTab> {
                     color: context.palette.title,
                     foreground: context.palette.ink,
                     icon: Icons.bolt_rounded,
-                    label: context.t('rooms.quick_join'),
+                    label: context.tc('rooms.quick_join'),
                     onPressed: () => quickJoin(context, mode),
                   ),
                 ],
@@ -245,7 +246,7 @@ class _RoomsTabState extends State<RoomsTab> {
                       child: TextButton.icon(
                         onPressed: _refresh,
                         icon: const Icon(Icons.refresh_rounded),
-                        label: Text(context.t('common.retry')),
+                        label: TintText(context.tc('common.retry')),
                       ),
                     )
             else if (rooms.isEmpty)
@@ -388,7 +389,9 @@ class _CodeBoxState extends State<_CodeBox> {
                 focusedBorder: InputBorder.none,
                 hintText: context.t('rooms.have_code'),
                 hintStyle: TextStyle(
-                  color: p.ink.withValues(alpha: .55),
+                  color:
+                      context.textColor('rooms.have_code') ??
+                      p.ink.withValues(alpha: .55),
                   letterSpacing: 0,
                   fontWeight: FontWeight.w500,
                 ),
@@ -398,7 +401,7 @@ class _CodeBoxState extends State<_CodeBox> {
           PillButton(
             expand: false,
             height: 44,
-            label: context.t('rooms.enter'),
+            label: context.tc('rooms.enter'),
             onPressed: _go,
           ),
         ],
@@ -462,7 +465,7 @@ class _ModeTabs extends StatelessWidget {
                           customBorder: const StadiumBorder(),
                           onTap: () => onSelected(m.key),
                           child: Center(
-                            child: Text(
+                            child: TintText(
                               m.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -500,7 +503,7 @@ class _ModeRow extends StatelessWidget {
           IconTile(icon: look.icon, color: look.main, size: 44),
           const SizedBox(width: AppSpacing.md),
           Expanded(
-            child: Text(
+            child: TintText(
               mode.name,
               style: Theme.of(context).textTheme.titleMedium,
             ),
@@ -538,7 +541,7 @@ class _Empty extends StatelessWidget {
             expand: false,
             color: look.main,
             icon: Icons.add_rounded,
-            label: context.t('rooms.create_mode', {'mode': mode.name}),
+            label: context.tc('rooms.create_mode', {'mode': mode.name}),
             onPressed: onCreate,
           ),
         ],
@@ -572,31 +575,31 @@ class RoomCard extends StatelessWidget {
     final dim = room.isFull || room.started;
     final name = (room.name?.isNotEmpty ?? false)
         ? room.name!
-        : context.t('rooms.host', {'name': room.hostName});
+        : context.tc('rooms.host', {'name': room.hostName});
     final status = room.started
-        ? context.t('rooms.started', {
+        ? context.tc('rooms.started', {
             'round': room.round,
             'total': room.totalRounds ?? room.rounds ?? '-',
           })
         : room.isPrivate
-        ? context.t('rooms.private_code')
-        : context.t('rooms.waiting');
+        ? context.tc('rooms.private_code')
+        : context.tc('rooms.waiting');
     final chips = <(IconData, String)>[
       (Icons.group_rounded, '${room.players}/${room.maxPlayers}'),
       if (room.questionTimeMs != null)
         (
           Icons.timer_rounded,
-          context.t('rooms.seconds', {'n': room.questionTimeMs! ~/ 1000}),
+          context.tc('rooms.seconds', {'n': room.questionTimeMs! ~/ 1000}),
         ),
       if (mode.isBoard && room.categoryCount != null)
         (
           Icons.grid_view_rounded,
-          context.t('rooms.categories', {'n': room.categoryCount}),
+          context.tc('rooms.categories', {'n': room.categoryCount}),
         )
       else if (room.rounds != null)
-        (Icons.repeat_rounded, context.t('rooms.rounds', {'n': room.rounds})),
+        (Icons.repeat_rounded, context.tc('rooms.rounds', {'n': room.rounds})),
       if (room.teamsEnabled)
-        (Icons.groups_rounded, context.t('rooms.teams_badge')),
+        (Icons.groups_rounded, context.tc('rooms.teams_badge')),
     ];
     return Opacity(
       opacity: dim ? .55 : 1,
@@ -639,7 +642,7 @@ class RoomCard extends StatelessWidget {
                   Row(
                     children: [
                       Flexible(
-                        child: Text(
+                        child: TintText(
                           name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -650,14 +653,29 @@ class RoomCard extends StatelessWidget {
                         const SizedBox(width: AppSpacing.xs),
                         _Badge(
                           icon: Icons.lock_rounded,
-                          text: context.t('rooms.private_badge'),
+                          text: context.tc('rooms.private_badge'),
                         ),
                       ],
                     ],
                   ),
-                  Text(
-                    status,
-                    style: theme.textTheme.bodySmall?.copyWith(color: p.sub),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TintText(
+                          status,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: p.sub,
+                          ),
+                        ),
+                      ),
+                      // Private and started rooms never show their code.
+                      if (room.code != null)
+                        IconButton(
+                          tooltip: context.t('rooms.share'),
+                          onPressed: () => shareInvite(context, room.code!),
+                          icon: const Icon(Icons.ios_share_rounded, size: 20),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Wrap(
@@ -680,7 +698,7 @@ class RoomCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.sm),
               child: room.isFull && !room.started
-                  ? _Badge(text: context.t('rooms.full'))
+                  ? _Badge(text: context.tc('rooms.full'))
                   : Tooltip(
                       message: context.t('rooms.join'),
                       child: Container(
@@ -729,7 +747,7 @@ class _Badge extends StatelessWidget {
           Icon(icon, size: 14, color: Colors.white),
           const SizedBox(width: 4),
         ],
-        Text(
+        TintText(
           text,
           style: Theme.of(context).textTheme.labelSmall
               ?.copyWith(color: Colors.white),

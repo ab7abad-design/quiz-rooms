@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../ads/ad_provider.dart';
 import '../../core/app_state.dart';
 import '../../models/store.dart';
+import '../../ui/tint_text.dart';
 
 /// «شاهد إعلاناً»: opt-in rewarded ads where the dashboard places them
 /// (create_room, upgrade, account). Shows progress for the day, the active
@@ -42,7 +43,7 @@ class _AdRewardCardState extends State<AdRewardCard> {
 
   void _say(String key) =>
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(context.t(key))));
+          .showSnackBar(SnackBar(content: TintText(context.tc(key))));
 
   Future<void> _watch() async {
     final app = context.app;
@@ -110,19 +111,19 @@ class _AdRewardCardState extends State<AdRewardCard> {
     final String? body;
     if (active != null) {
       title = active.kind == 'minutes' && active.endsAt != null
-          ? context.t('ads.active_minutes', {
+          ? context.tc('ads.active_minutes', {
               'time': intl.DateFormat.jm('ar').format(active.endsAt!.toLocal()),
             })
-          : context.t(
+          : context.tc(
               active.inRoom ? 'ads.active_in_room' : 'ads.active_match',
             );
       body = null;
     } else if (s.limitReached) {
-      title = context.t('ads.limit');
+      title = context.tc('ads.limit');
       body = null;
     } else {
-      title = context.t('ads.title');
-      body = context.t(
+      title = context.tc('ads.title');
+      body = context.tc(
         s.rewardKind == 'minutes' ? 'ads.offer_minutes' : 'ads.offer_match',
         {'n': s.required, 'minutes': s.rewardMinutes},
       );
@@ -145,12 +146,14 @@ class _AdRewardCardState extends State<AdRewardCard> {
                       : theme.colorScheme.primary,
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                Expanded(child: Text(title, style: theme.textTheme.titleSmall)),
+                Expanded(
+                  child: TintText(title, style: theme.textTheme.titleSmall),
+                ),
               ],
             ),
             if (body != null) ...[
               const SizedBox(height: AppSpacing.xs),
-              Text(body, style: theme.textTheme.bodyMedium),
+              TintText(body, style: theme.textTheme.bodyMedium),
             ],
             if (canWatch) ...[
               const SizedBox(height: AppSpacing.sm),
@@ -166,8 +169,8 @@ class _AdRewardCardState extends State<AdRewardCard> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.play_circle),
-                label: Text(
-                  context.t('ads.watch', {'n': s.watched, 'm': s.required}),
+                label: TintText(
+                  context.tc('ads.watch', {'n': s.watched, 'm': s.required}),
                 ),
               ),
             ],

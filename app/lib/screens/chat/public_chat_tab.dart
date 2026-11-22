@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../models/models.dart';
+import '../../ui/look.dart';
+import '../../ui/tint_text.dart';
 import '../account_tab.dart' show PlayerAvatar;
 import '../rooms/room_ui.dart' show showRoomError;
 
@@ -98,12 +100,12 @@ class _PublicChatTabState extends State<PublicChatTab> {
           children: [
             ListTile(
               leading: const Icon(Icons.flag_outlined),
-              title: Text(context.t('chat.report')),
+              title: TintText(context.tc('chat.report')),
               onTap: () => Navigator.pop(sheetContext, 'report'),
             ),
             ListTile(
               leading: const Icon(Icons.volume_off_outlined),
-              title: Text(context.t('chat.mute', {'name': m.name})),
+              title: TintText(context.tc('chat.mute', {'name': m.name})),
               onTap: () => Navigator.pop(sheetContext, 'mute'),
             ),
           ],
@@ -115,11 +117,13 @@ class _PublicChatTabState extends State<PublicChatTab> {
     try {
       if (choice == 'report') {
         await app.backend.reportMessage(m.id);
-        messenger.showSnackBar(SnackBar(content: Text(app.t('chat.reported'))));
+        messenger.showSnackBar(
+          SnackBar(content: TintText(app.t('chat.reported'))),
+        );
       } else {
         await app.muteUser(m.userId);
         messenger.showSnackBar(
-          SnackBar(content: Text(app.t('chat.muted', {'name': m.name}))),
+          SnackBar(content: TintText(app.t('chat.muted', {'name': m.name}))),
         );
       }
     } catch (e) {
@@ -145,9 +149,9 @@ class _PublicChatTabState extends State<PublicChatTab> {
           child: _loading
               ? const Center(child: CircularProgressIndicator())
               : _error != null
-              ? Center(child: Text(context.t('common.error')))
+              ? Center(child: TintText(context.tc('common.error')))
               : shown.isEmpty
-              ? Center(child: Text(context.t('chat.empty')))
+              ? Center(child: TintText(context.tc('chat.empty')))
               : ListView.builder(
                   reverse: true,
                   padding: const EdgeInsets.all(AppSpacing.md),
@@ -178,7 +182,7 @@ class _PublicChatTabState extends State<PublicChatTab> {
                                     crossAxisAlignment:
                                         WrapCrossAlignment.center,
                                     children: [
-                                      Text(
+                                      TintText(
                                         m.name,
                                         style: theme.textTheme.labelLarge
                                             ?.copyWith(
@@ -189,13 +193,13 @@ class _PublicChatTabState extends State<PublicChatTab> {
                                       ),
                                       if (m.badge != null)
                                         _Badge(text: m.badge!),
-                                      Text(
+                                      TintText(
                                         time.format(m.createdAt.toLocal()),
                                         style: theme.textTheme.bodySmall,
                                       ),
                                     ],
                                   ),
-                                  Text(
+                                  TintText(
                                     m.body,
                                     style: theme.textTheme.bodyLarge,
                                   ),
@@ -233,6 +237,9 @@ class _PublicChatTabState extends State<PublicChatTab> {
                           onSubmitted: (_) => _send(),
                           decoration: InputDecoration(
                             hintText: context.t('chat.hint'),
+                            hintStyle: TextStyle(
+                              color: context.textColor('chat.hint'),
+                            ),
                             counterText: '',
                           ),
                         ),
@@ -248,8 +255,8 @@ class _PublicChatTabState extends State<PublicChatTab> {
                   )
                 : Padding(
                     padding: const EdgeInsets.all(AppSpacing.sm),
-                    child: Text(
-                      context.t('chat.guest_read_only'),
+                    child: TintText(
+                      context.tc('chat.guest_read_only'),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -282,7 +289,7 @@ class _Badge extends StatelessWidget {
         children: [
           Icon(Icons.shield, size: 12, color: scheme.onTertiaryContainer),
           const SizedBox(width: 2),
-          Text(
+          TintText(
             text,
             style: Theme.of(context).textTheme.labelSmall
                 ?.copyWith(color: scheme.onTertiaryContainer),

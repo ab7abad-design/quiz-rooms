@@ -8,6 +8,7 @@ import '../../ui/look.dart';
 import '../../ui/motion.dart';
 import '../../ui/pill_button.dart';
 import '../../ui/soft_card.dart';
+import '../../ui/tint_text.dart';
 import '../rooms/room_ui.dart';
 
 /// «آخر الأخبار»: news written in the dashboard. The featured item sits on
@@ -73,7 +74,7 @@ class _NewsTabState extends State<NewsTab> {
                     child: TextButton.icon(
                       onPressed: _reload,
                       icon: const Icon(Icons.refresh_rounded),
-                      label: Text(context.t('common.retry')),
+                      label: TintText(context.tc('common.retry')),
                     ),
                   )
                 else if (items == null)
@@ -149,12 +150,12 @@ class _Featured extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          TintText(
             item.title,
             style: theme.textTheme.titleLarge?.copyWith(color: Colors.white),
           ),
           const SizedBox(height: AppSpacing.xs),
-          Text(
+          TintText(
             item.body,
             style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white),
           ),
@@ -167,7 +168,7 @@ class _Featured extends StatelessWidget {
               icon: reminded
                   ? Icons.notifications_active_rounded
                   : Icons.notifications_none_rounded,
-              label: context.t(reminded ? 'news.reminded' : 'news.remind'),
+              label: context.tc(reminded ? 'news.reminded' : 'news.remind'),
               onPressed: onRemind,
             ),
           ],
@@ -207,8 +208,8 @@ class _NewsCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(item.title, style: theme.textTheme.titleMedium),
-                    Text(
+                    TintText(item.title, style: theme.textTheme.titleMedium),
+                    TintText(
                       _date(context, item.publishAt),
                       style: theme.textTheme.bodySmall?.copyWith(color: p.sub),
                     ),
@@ -229,7 +230,10 @@ class _NewsCard extends StatelessWidget {
             child: open
                 ? Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.md),
-                    child: Text(item.body, style: theme.textTheme.bodyMedium),
+                    child: TintText(
+                      item.body,
+                      style: theme.textTheme.bodyMedium,
+                    ),
                   )
                 : const SizedBox(width: double.infinity),
           ),

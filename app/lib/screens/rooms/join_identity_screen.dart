@@ -11,6 +11,7 @@ import '../../ui/look.dart';
 import '../../ui/motion.dart';
 import '../../ui/pill_button.dart';
 import '../../ui/quiz_bot.dart';
+import '../../ui/tint_text.dart';
 import 'room_ui.dart';
 import 'waiting_room_screen.dart';
 
@@ -83,7 +84,7 @@ class _JoinIdentityScreenState extends State<JoinIdentityScreen> {
 
   void _choose(BotPart part) {
     if (part.gold && !_goldOk) {
-      _say(context.t('identity.gold_only', {'gold': context.goldWord}));
+      _say(context.tc('identity.gold_only', {'gold': context.goldWord}));
       return;
     }
     setState(() {
@@ -232,6 +233,9 @@ class _JoinIdentityScreenState extends State<JoinIdentityScreen> {
                         style: theme.textTheme.titleMedium,
                         decoration: InputDecoration(
                           hintText: context.t('identity.name_hint'),
+                          hintStyle: TextStyle(
+                            color: context.textColor('identity.name_hint'),
+                          ),
                         ),
                       ),
                       if (tabs.length > 1) ...[
@@ -242,7 +246,7 @@ class _JoinIdentityScreenState extends State<JoinIdentityScreen> {
                             for (final t in tabs)
                               ButtonSegment(
                                 value: t,
-                                label: Text(context.t('identity.tab_$t')),
+                                label: TintText(context.tc('identity.tab_$t')),
                               ),
                           ],
                           selected: {_tab},
@@ -293,7 +297,7 @@ class _JoinIdentityScreenState extends State<JoinIdentityScreen> {
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       PillButton(
-                        label: context.t('identity.enter'),
+                        label: context.tc('identity.enter'),
                         onPressed: _busy || _name.text.trim().isEmpty
                             ? null
                             : _join,
@@ -316,7 +320,7 @@ class _JoinIdentityScreenState extends State<JoinIdentityScreen> {
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(AppRadius.lg + 4),
                     ),
-                    child: Text(
+                    child: TintText(
                       _toast!,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium?.copyWith(

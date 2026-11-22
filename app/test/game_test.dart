@@ -4,6 +4,9 @@ import 'package:quiz_rooms/backend/backend.dart';
 import 'package:quiz_rooms/models/models.dart';
 
 import 'rooms_test.dart' show enterWaitingRoom;
+
+import 'package:quiz_rooms/ui/pill_button.dart';
+
 import 'support.dart';
 
 /// Enters a room whose match is already in [game].
@@ -24,12 +27,12 @@ void main() {
     final backend = await startGame(tester, gameJson('intro'));
     expect(find.text('طريقة اللعب'), findsOneWidget);
     expect(find.text('عدد الجولات: 5'), findsOneWidget);
-    await tester.tap(find.text('جاهز'));
+    await tester.tap(find.textContaining('جاهز'));
     await tester.pumpAndSettle();
     expect(backend.gameCalls, contains('ready'));
   });
 
-  testWidgets('choices: one tap answers; correct shows colour, icon, words', (
+  testWidgets('choices: one tap answers; the verdict waits for the reveal', (
     tester,
   ) async {
     final backend = await startGame(
@@ -48,8 +51,21 @@ void main() {
     await tester.tap(find.text('المشتري'));
     await tester.pumpAndSettle();
     expect(backend.gameCalls, contains('answer {"choice":"a1"}'));
-    expect(find.text('صحيح!'), findsOneWidget);
-    expect(find.byIcon(Icons.check_circle), findsWidgets);
+    expect(find.text('صحيح!'), findsNothing);
+
+    // A wrong pick looks like any pick: green with a check, no red.
+    backend.game = gameJson('question', {
+      'rule': rule('mcq'),
+      'question': question(
+        'أكبر كوكب؟',
+        options: [('a1', 'المشتري'), ('a2', 'زحل')],
+      ),
+      'me': {'finished': true, 'choice': 'a2', 'correct': false},
+    });
+    backend.serverChanged();
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.cancel_rounded), findsNothing);
   });
 
   testWidgets('top ten: my answers, answers locked by others, attempts left', (
@@ -186,10 +202,11 @@ void main() {
       }),
     );
     expect(find.text('تحوّل السؤال إلى نورة (600 نقطة)'), findsOneWidget);
-    final button = tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, 'المشتري'),
+    // Not this player's turn: tapping a choice does nothing.
+    final pressable = tester.widget<Pressable>(
+      find.ancestor(of: find.text('المشتري'), matching: find.byType(Pressable)),
     );
-    expect(button.onPressed, isNull);
+    expect(pressable.onTap, isNull);
   });
 
   testWidgets('board team: only the leader answers for the team', (
@@ -219,10 +236,10 @@ void main() {
       find.text('دور الفريق 1 (القائد نورة) يجيب (300 نقطة)'),
       findsOneWidget,
     );
-    final button = tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, 'المشتري'),
+    final pressable = tester.widget<Pressable>(
+      find.ancestor(of: find.text('المشتري'), matching: find.byType(Pressable)),
     );
-    expect(button.onPressed, isNull, reason: 'a teammate, not the leader');
+    expect(pressable.onTap, isNull, reason: 'a teammate, not the leader');
   });
 
   testWidgets('order: drag list, confirm sends the order once', (tester) async {
@@ -237,7 +254,7 @@ void main() {
         'me': {'finished': false},
       }),
     );
-    await tester.tap(find.text('تأكيد الترتيب'));
+    await tester.tap(find.text('أرسل الترتيب'));
     await tester.pumpAndSettle();
     expect(backend.gameCalls, contains('answer {"order":["i2","i1"]}'));
   });
@@ -262,9 +279,17 @@ void main() {
       }),
     );
     expect(find.text('خيارات متعددة'), findsOneWidget);
-    await tester.tap(find.text('تجميد منافس (1)'));
+    await tester.scrollUntilVisible(
+      find.text('تجميد منافس'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('تجميد منافس'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('نورة'));
+    await tester.tap(find.text('تجميد منافس'));
+    await tester.pumpAndSettle();
+    // The name is also in the small players row; the sheet's is on top.
+    await tester.tap(find.text('نورة').last);
     await tester.pumpAndSettle();
     expect(backend.gameCalls, contains('lifeline freeze p2'));
   });
@@ -294,7 +319,8 @@ void main() {
         },
       }),
     );
-    expect(find.text('+20'), findsOneWidget);
+    // My big points, and my row.
+    expect(find.text('+20'), findsNWidgets(2));
     expect(find.text('المشتري'), findsOneWidget);
     expect(find.text('زحل'), findsNothing);
     expect(find.text('استخدم: مضاعفة النقاط'), findsOneWidget);
@@ -348,5 +374,32 @@ void main() {
     expect(find.text('مبروك! أنت الفائز'), findsOneWidget);
     expect(find.text('10 نقطة'), findsOneWidget);
     expect(find.text('جاهز'), findsNothing);
+  });
+
+  testWidgets('remove two: the removed choices stay, struck and locked', (
+    tester,
+  ) async {
+    final q = question(
+      'أكبر كوكب؟',
+      options: [('a1', 'المشتري'), ('a2', 'زحل'), ('a3', 'المريخ')],
+    );
+    // The server keeps removed choices in the list, flagged.
+    q['options'] = [
+      ...(q['options'] as List).take(2),
+      {'id': 'a3', 'text': 'المريخ', 'removed': true},
+    ];
+    final backend = await startGame(
+      tester,
+      gameJson('question', {
+        'rule': rule('mcq'),
+        'question': q,
+        'me': {'finished': false},
+      }),
+    );
+    final mars = tester.widget<Text>(find.text('المريخ'));
+    expect(mars.style?.decoration, TextDecoration.lineThrough);
+    await tester.tap(find.text('المريخ'));
+    await tester.pumpAndSettle();
+    expect(backend.gameCalls.where((c) => c.startsWith('answer')), isEmpty);
   });
 }

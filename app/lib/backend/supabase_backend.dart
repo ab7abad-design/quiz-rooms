@@ -221,7 +221,7 @@ class SupabaseBackend implements Backend {
           'icon, color',
         )
         .eq('enabled', true)
-        .order('sort');
+        .order('sort', ascending: true);
     final lifelineRows = await _db
         .from('mode_components')
         .select('mode_id, component_key')
@@ -233,7 +233,7 @@ class SupabaseBackend implements Backend {
               .from('lifelines')
               .select('key, name')
               .eq('enabled', true)
-              .order('sort'))
+              .order('sort', ascending: true))
         l['key'] as String: _ar(l['name']),
     };
     final lifelineModes = {
@@ -250,17 +250,29 @@ class SupabaseBackend implements Backend {
         .from('chat_presets')
         .select('id, text, exclusive')
         .eq('enabled', true)
-        .order('sort');
+        .order('sort', ascending: true);
     final palettes = await _db
         .from('theme_palettes')
         .select('key, colors')
         .eq('enabled', true)
-        .order('sort');
+        .order('sort', ascending: true);
     final parts = await _db
         .from('avatar_parts')
         .select('kind, key, name, data, gold')
         .eq('enabled', true)
-        .order('sort');
+        .order('sort', ascending: true);
+    final topTier = await _db
+        .from('tiers')
+        .select('id')
+        .eq('enabled', true)
+        .order('rank', ascending: false)
+        .limit(1);
+    final topLimits = topTier.isEmpty
+        ? const <Map<String, dynamic>>[]
+        : await _db
+              .from('tier_feature_values')
+              .select('feature_key, value')
+              .eq('tier_id', topTier.first['id'] as String);
     final versions = await _db
         .from('app_versions')
         .select()
@@ -281,6 +293,11 @@ class SupabaseBackend implements Backend {
       palettes: {
         for (final p in palettes)
           p['key'] as String: (p['colors'] as Map).cast<String, dynamic>(),
+      },
+      topTierLimits: {
+        for (final l in topLimits)
+          if (l['value'] is num)
+            l['feature_key'] as String: (l['value'] as num).toInt(),
       },
       botParts: [
         for (final p in parts)
@@ -385,7 +402,7 @@ class SupabaseBackend implements Backend {
         .from('avatars')
         .select('id, file_path')
         .eq('enabled', true)
-        .order('sort');
+        .order('sort', ascending: true);
     return [
       for (final r in rows)
         AvatarInfo(
@@ -474,7 +491,9 @@ class SupabaseBackend implements Backend {
     groupsQuery = mode['separate_bank'] == true
         ? groupsQuery.eq('mode_id', mode['id'] as String)
         : groupsQuery.isFilter('mode_id', null);
-    final groups = await groupsQuery.eq('enabled', true).order('sort');
+    final groups = await groupsQuery
+        .eq('enabled', true)
+        .order('sort', ascending: true);
     final cats = await _db
         .from('question_categories')
         .select(
@@ -482,7 +501,7 @@ class SupabaseBackend implements Backend {
           'required_tier:tiers(name, rank)',
         )
         .eq('enabled', true)
-        .order('sort');
+        .order('sort', ascending: true);
     return [
       for (final g in groups)
         CategoryGroup(
@@ -1097,7 +1116,7 @@ class SupabaseBackend implements Backend {
         )
         .eq('store', store)
         .eq('enabled', true)
-        .order('sort');
+        .order('sort', ascending: true);
     return [for (final r in rows) StorePlan.fromJson(r)];
   });
 
@@ -1106,7 +1125,7 @@ class SupabaseBackend implements Backend {
     final features = await _db
         .from('tier_features')
         .select('key, name, default_value')
-        .order('sort');
+        .order('sort', ascending: true);
     final tiers = await _db.from('tiers').select('id, key').inFilter('key', [
       'normal',
       'gold',

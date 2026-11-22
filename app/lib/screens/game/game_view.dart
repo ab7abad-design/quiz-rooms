@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../backend/backend.dart';
 import '../../core/app_state.dart';
+import '../../ui/tint_text.dart';
 import '../rooms/room_ui.dart';
 import 'game_phases.dart';
 import 'game_widgets.dart';
@@ -19,10 +20,26 @@ class GameView extends StatefulWidget {
     required this.roomId,
     this.avatarUrls = const {},
     this.bubbleFor,
+    this.bots = const {},
+    this.modeColor,
+    this.onPlayer,
+    this.questionTimeMs,
   });
+
+  /// The room's time per question.
+  final int? questionTimeMs;
 
   final String roomId;
   final Map<String, String> avatarUrls;
+
+  /// user id -> quiz-bot part keys (from the room).
+  final Map<String, Map<String, String>?> bots;
+
+  /// The mode's (main, light) colours.
+  final (Color, Color)? modeColor;
+
+  /// Tapping another player (mute, vote to kick).
+  final void Function(String userId)? onPlayer;
 
   /// Room chat bubble currently shown over a player, if any.
   final String? Function(String userId)? bubbleFor;
@@ -49,6 +66,10 @@ class _GameViewState extends State<GameView> {
   /// Leaders when the previous results screen was shown.
   List<String> _shownLeaders = const [];
   List<String> _leadersBefore = const [];
+
+  /// Player order on the last points screen, and before it (re-order motion).
+  List<String> _shownOrder = const [];
+  List<String> _orderBefore = const [];
 
   Backend? _backend;
 
@@ -93,8 +114,14 @@ class _GameViewState extends State<GameView> {
         final old = _state;
         if (old == null || old.phaseKey != s.phaseKey) {
           _outcome = null;
-          if (old?.phase == GamePhase.results) _shownLeaders = old!.leaderIds;
-          if (s.phase == GamePhase.results) _leadersBefore = _shownLeaders;
+          if (old?.phase == GamePhase.results) {
+            _shownLeaders = old!.leaderIds;
+            _shownOrder = [for (final st in old.standings) st.userId];
+          }
+          if (s.phase == GamePhase.results) {
+            _leadersBefore = _shownLeaders;
+            _orderBefore = _shownOrder;
+          }
         }
         _state = s;
         _error = null;
@@ -149,7 +176,15 @@ class _GameViewState extends State<GameView> {
     try {
       final out = await _backend!.gameAnswer(widget.roomId, answer);
       if (!mounted) return out;
-      switch (out.result) {
+      // Choices and typed answers keep the verdict for the reveal, also
+      // under the finger.
+      final s = _state;
+      final hidden =
+          s != null &&
+          s.board == null &&
+          const ['mcq', 'typed'].contains(s.rule?.formatKey) &&
+          out.result != 'retry';
+      switch (hidden ? 'saved' : out.result) {
         case 'correct':
           HapticFeedback.mediumImpact();
         case 'wrong' || 'retry':
@@ -203,13 +238,13 @@ class _GameViewState extends State<GameView> {
       if (_error != null) {
         return GameMessage(
           icon: Icons.wifi_off,
-          text: context.t('game.loading_error'),
+          text: context.tc('game.loading_error'),
           action: FilledButton(
             onPressed: () {
               setState(() => _error = null);
               _refresh();
             },
-            child: Text(context.t('game.retry')),
+            child: TintText(context.tc('game.retry')),
           ),
         );
       }
@@ -224,6 +259,11 @@ class _GameViewState extends State<GameView> {
       bubbleFor: widget.bubbleFor,
       outcome: _outcome,
       leadersBefore: _leadersBefore,
+      orderBefore: _orderBefore,
+      bots: widget.bots,
+      modeColor: widget.modeColor,
+      onPlayer: widget.onPlayer,
+      questionTimeMs: widget.questionTimeMs,
       mediaUrl: _backend!.mediaUrl,
       onAnswer: _answer,
       onLifeline: _lifeline,
@@ -241,6 +281,7 @@ class _GameViewState extends State<GameView> {
                 ? Duration.zero
                 : const Duration(milliseconds: 300),
             switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
             child: KeyedSubtree(
               key: ValueKey(s.phaseKey),
               child: phaseBody(ctx),

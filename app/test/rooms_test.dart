@@ -198,7 +198,10 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.bySemanticsLabel(RegExp('^خرائط · ذهبي فقط')), findsOneWidget);
-    await tester.tap(find.text('خرائط'));
+    await tester.ensureVisible(find.text('خرائط'));
+    await tester.pumpAndSettle();
+    // The lock overlay is on top of the name: the tap lands on it.
+    await tester.tap(find.text('خرائط'), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(backend.roomCalls.where((c) => c.startsWith('pick')), isEmpty);
   });
@@ -214,6 +217,8 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(find.text('خرائط'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('خرائط'));
     await tester.pumpAndSettle();
     expect(backend.roomCalls, contains('pick [c3]'));

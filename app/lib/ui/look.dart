@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
 import '../models/models.dart';
+import 'tint_text.dart';
 
 /// The dashboard's look settings, read in one place: the palette in use,
 /// the background opacity, podium and gold colours, mode icons and colours.
@@ -86,7 +87,7 @@ class AppText extends StatelessWidget {
     final app = context.app;
     if (app.texts.hidden.contains(textKey)) return const SizedBox.shrink();
     final color = context.textColor(textKey);
-    return Text(
+    return TintText(
       app.t(textKey, params),
       style: color == null
           ? style

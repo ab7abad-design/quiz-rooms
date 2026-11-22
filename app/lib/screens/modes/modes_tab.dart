@@ -8,6 +8,7 @@ import '../../ui/mode_look.dart';
 import '../../ui/motion.dart';
 import '../../ui/pill_button.dart';
 import '../../ui/soft_card.dart';
+import '../../ui/tint_text.dart';
 import '../home_screen.dart';
 import '../rooms/create_room_screen.dart';
 import '../rooms/quick_join.dart';
@@ -127,14 +128,14 @@ class ModeCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    TintText(
                       mode.name,
                       style: theme.textTheme.titleLarge?.copyWith(
                         color: Colors.white,
                       ),
                     ),
                     if (mode.description.isNotEmpty)
-                      Text(
+                      TintText(
                         mode.description,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -314,7 +315,7 @@ class ModePanel extends StatelessWidget {
                       ),
                       const SizedBox(width: AppSpacing.lg),
                       Expanded(
-                        child: Text(
+                        child: TintText(
                           mode.name,
                           style: theme.textTheme.headlineSmall?.copyWith(
                             color: Colors.white,
@@ -332,7 +333,7 @@ class ModePanel extends StatelessWidget {
                   const SizedBox(height: AppSpacing.lg),
                   Expanded(
                     child: SingleChildScrollView(
-                      child: Text(
+                      child: TintText(
                         mode.description,
                         style: theme.textTheme.bodyLarge?.copyWith(
                           color: Colors.white,
@@ -346,7 +347,7 @@ class ModePanel extends StatelessWidget {
                     light: true,
                     foreground: look.main,
                     icon: Icons.add_rounded,
-                    label: context.t('modes.create'),
+                    label: context.tc('modes.create'),
                     onPressed: onCreate,
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -356,7 +357,7 @@ class ModePanel extends StatelessWidget {
                         child: PillButton(
                           height: 50,
                           color: Colors.white.withValues(alpha: .2),
-                          label: context.t('modes.rooms'),
+                          label: context.tc('modes.rooms'),
                           onPressed: onRooms,
                         ),
                       ),
@@ -367,7 +368,7 @@ class ModePanel extends StatelessWidget {
                           color: context.palette.title,
                           foreground: context.palette.ink,
                           icon: Icons.bolt_rounded,
-                          label: context.t('modes.quick_join'),
+                          label: context.tc('modes.quick_join'),
                           onPressed: onQuickJoin,
                         ),
                       ),

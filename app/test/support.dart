@@ -47,6 +47,15 @@ class FakeBackend
   int matches = 0;
   Map<String, String> serverTexts = {'modes.subtitle': 'اختر لعبتك'};
 
+  /// Text key -> colour from the dashboard.
+  Map<String, String> textColors = {};
+
+  /// What the creator may set in the fake mode.
+  List<String> modeOptions = const [];
+
+  /// The gold tier's limits.
+  Map<String, int> topTierLimits = {};
+
   /// Text keys the dashboard hid.
   Set<String> hiddenTexts = {};
 
@@ -98,6 +107,8 @@ class FakeBackend
       },
       texts: serverTexts,
       hiddenTexts: hiddenTexts,
+      textColors: textColors,
+      topTierLimits: topTierLimits,
       botParts: const [
         BotPart(
           kind: 'color',
@@ -116,9 +127,10 @@ class FakeBackend
         BotPart(kind: 'face', key: 'wink', name: 'غمزة', data: {'svg': ''}),
         BotPart(kind: 'extra', key: 'none', name: 'بدون', data: {'svg': ''}),
       ],
-      modes: const [
+      modes: [
         GameModeInfo(
           key: 'quick',
+          creatorOptions: modeOptions,
           name: 'سؤال سريع',
           description: 'كل سؤال بقانون',
         ),

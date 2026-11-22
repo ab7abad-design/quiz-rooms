@@ -7,9 +7,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../backend/backend.dart';
 import '../../core/app_state.dart';
+import '../../core/texts.dart';
 import '../../models/models.dart';
+import '../../ui/tint_text.dart';
 import '../game/game_view.dart';
 import '../../ui/look.dart';
+import '../../ui/mode_look.dart';
+import '../../ui/motion.dart';
 import '../../ui/pill_button.dart';
 import '../../ui/quiz_bot.dart';
 import 'room_chat_view.dart';
@@ -214,9 +218,9 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
     if (_gone) return;
     _gone = true;
     final messenger = ScaffoldMessenger.of(context);
-    final text = context.t(messageKey);
+    final text = context.tc(messageKey);
     Navigator.of(context).pop();
-    messenger.showSnackBar(SnackBar(content: Text(text)));
+    messenger.showSnackBar(SnackBar(content: TintText(text)));
   }
 
   @override
@@ -255,15 +259,15 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
     final yes = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        content: Text(context.t('waiting.leave_confirm')),
+        content: TintText(context.tc('waiting.leave_confirm')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(context.t('common.cancel')),
+            child: TintText(context.tc('common.cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(context.t('waiting.leave')),
+            child: TintText(context.tc('waiting.leave')),
           ),
         ],
       ),
@@ -322,6 +326,12 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
 
   // --- Build ---------------------------------------------------------------
 
+  /// No ready while a team has nobody (the server checks too).
+  bool _hasEmptyTeam(RoomSnapshot room) => [
+    for (var t = 1; t <= room.teamCount; t++)
+      room.players.any((p) => p.team == t),
+  ].contains(false);
+
   bool _away(String userId) => _present != null && !_present!.contains(userId);
 
   BotLook get _myLook => BotLook.fromMap(context.app.account?.bot);
@@ -332,10 +342,10 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
     myLook: _myLook,
     onShareToChat: () async {
       final messenger = ScaffoldMessenger.of(context);
-      final done = context.t('waiting.shared_chat');
+      final done = context.tc('waiting.shared_chat');
       try {
         await context.app.backend.shareRoomToChat(widget.roomId);
-        messenger.showSnackBar(SnackBar(content: Text(done)));
+        messenger.showSnackBar(SnackBar(content: TintText(done)));
       } catch (e) {
         if (mounted) showRoomError(context, e);
       }
@@ -348,7 +358,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
       context: context,
       builder: (_) => _TeamNameDialog(
         initial: room.teamNames[team] ?? '',
-        hint: current,
+        hint: AppTexts.plain(current),
         maxLength: settingInt(context, 'room.team_name_max', 16),
       ),
     );
@@ -356,6 +366,86 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
     await _act(
       () => context.app.backend.setTeamName(widget.roomId, team, name),
     );
+  }
+
+  /// The mode's colours (dashboard colour, else the palette's).
+  (Color, Color)? _modeColor(BuildContext context, RoomSnapshot room) {
+    for (final m in context.app.config?.modes ?? const <GameModeInfo>[]) {
+      if (m.key == room.modeKey) {
+        final look = ModeLook.of(context, m);
+        return (look.main, look.light);
+      }
+    }
+    return null;
+  }
+
+  /// During the game: mute, or vote to kick (the host cannot remove
+  /// players directly once the game started).
+  Future<void> _gameMenu(RoomSnapshot room, RoomPlayer p) async {
+    final muted = context.app.muted.contains(p.userId);
+    final voting = room.votes.any((v) => v.targetId == p.userId);
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: SizedBox.square(
+                dimension: 40,
+                child: QuizBot(look: BotLook.fromMap(p.bot)),
+              ),
+              title: TintText(
+                p.name,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            ListTile(
+              leading: Icon(
+                muted ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+              ),
+              title: TintText(
+                context.tc(muted ? 'chat.unmute' : 'chat.mute', {
+                  'name': p.name,
+                }),
+              ),
+              onTap: () => Navigator.pop(sheet, 'mute'),
+            ),
+            if (!voting && !(room.hostImmune && p.userId == room.hostId))
+              ListTile(
+                leading: const Icon(Icons.how_to_vote_rounded),
+                title: TintText(context.tc('kick.start')),
+                onTap: () => Navigator.pop(sheet, 'kick'),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
+    if (choice == 'mute') {
+      final app = context.app;
+      await _act(
+        () => muted ? app.unmuteUser(p.userId) : app.muteUser(p.userId),
+      );
+      return;
+    }
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        content: TintText(context.tc('kick.confirm', {'name': p.name})),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: TintText(context.tc('common.cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: TintText(context.tc('kick.start')),
+          ),
+        ],
+      ),
+    );
+    if (yes == true) await _vote(p.userId);
   }
 
   /// Most teams the host may choose: the tier limit, but never more teams
@@ -382,13 +472,15 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
         ? ''
         : (room.name?.isNotEmpty ?? false)
         ? room.name!
-        : context.t('rooms.host', {
+        : context.tc('rooms.host', {
             'name': room.player(room.hostId ?? '')?.name ?? '',
           });
     return PopScope(
       canPop: _gone,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _leave();
+        if (didPop) return;
+        // Back closes the chat sheet before it offers to leave.
+        playing && _tab == 1 ? _showChat(false) : _leave();
       },
       child: Scaffold(
         appBar: AppBar(
@@ -401,9 +493,13 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
               ? null
               : Column(
                   children: [
-                    Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    Text(
-                      context.t('waiting.mode_code', {
+                    TintText(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    TintText(
+                      context.tc('waiting.mode_code', {
                         'mode': room.modeName,
                         'code': room.code,
                       }),
@@ -420,7 +516,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
                   expand: false,
                   height: 38,
                   icon: Icons.person_add_alt_1_rounded,
-                  label: context.t('waiting.invite'),
+                  label: context.tc('waiting.invite'),
                   onPressed: () => _share(room),
                 ),
               ),
@@ -428,41 +524,38 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
         ),
         body: room == null
             ? const Center(child: CircularProgressIndicator())
-            : _tab == 1
-            ? SafeArea(
-                child: RoomChatView(
-                  messages: _chat,
-                  players: room.players,
-                  me: _me,
-                  onSend: (presetId) => _act(
-                    () => context.app.backend.sendRoomChat(
-                      widget.roomId,
-                      presetId,
-                    ),
-                  ),
-                  onSendText: _typed
-                      ? (text) async {
-                          final backend = context.app.backend;
-                          try {
-                            await backend.sendRoomText(
-                              widget.roomId,
-                              text,
-                            );
-                            return true;
-                          } catch (e) {
-                            if (mounted) showRoomError(this.context, e);
-                            return false;
-                          }
-                        }
-                      : null,
-                ),
-              )
+            : !playing && _tab == 1
+            ? SafeArea(child: _roomChat(room))
             : playing
-            ? SafeArea(
-                child: GameView(
-                  roomId: widget.roomId,
-                  avatarUrls: _avatarUrls,
-                  bubbleFor: _bubble,
+            // The chat slides over the game, which keeps running underneath.
+            ? _GameWithChat(
+                open: _tab == 1,
+                chat: _roomChat(room),
+                onClose: () => _showChat(false),
+                game: Column(
+                  children: [
+                    for (final v in room.votes)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                        ),
+                        child: VoteBanner(room: room, vote: v, onVote: _vote),
+                      ),
+                    Expanded(
+                      child: GameView(
+                        roomId: widget.roomId,
+                        avatarUrls: _avatarUrls,
+                        bubbleFor: _bubble,
+                        bots: {for (final p in room.players) p.userId: p.bot},
+                        questionTimeMs: room.questionTimeMs,
+                        modeColor: _modeColor(context, room),
+                        onPlayer: (id) {
+                          final p = room.player(id);
+                          if (p != null) _gameMenu(room, p);
+                        },
+                      ),
+                    ),
+                  ],
                 ),
               )
             : _body(context, room),
@@ -480,13 +573,35 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
     );
   }
 
-  Widget _pill() => GameChatPill(
-    chat: _tab == 1,
-    unread: _unread,
-    onChanged: (chat) => setState(() {
+  Widget _pill() =>
+      GameChatPill(chat: _tab == 1, unread: _unread, onChanged: _showChat);
+
+  void _showChat(bool chat) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
       _tab = chat ? 1 : 0;
       if (chat) _unread = 0;
-    }),
+    });
+  }
+
+  Widget _roomChat(RoomSnapshot room) => RoomChatView(
+    messages: _chat,
+    players: room.players,
+    me: _me,
+    onSend: (presetId) =>
+        _act(() => context.app.backend.sendRoomChat(widget.roomId, presetId)),
+    onSendText: _typed
+        ? (text) async {
+            final backend = context.app.backend;
+            try {
+              await backend.sendRoomText(widget.roomId, text);
+              return true;
+            } catch (e) {
+              if (mounted) showRoomError(context, e);
+              return false;
+            }
+          }
+        : null,
   );
 
   Widget _body(BuildContext context, RoomSnapshot room) {
@@ -499,10 +614,10 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
         _myLeader(room) == null ||
         _myLeader(room)!.userId == _me;
     final hint = !iPick
-        ? context.t('waiting.leader_picks')
+        ? context.tc('waiting.leader_picks')
         : room.pickQuota == 1
-        ? context.t('waiting.pick_hint_one')
-        : context.t('waiting.pick_hint_many', {'n': room.pickQuota});
+        ? context.tc('waiting.pick_hint_one')
+        : context.tc('waiting.pick_hint_many', {'n': room.pickQuota});
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -603,14 +718,16 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
         const SizedBox(height: AppSpacing.lg),
         Row(
           children: [
-            Text(
-              context.t('waiting.categories'),
+            TintText(
+              context.tc('waiting.categories'),
               style: theme.textTheme.titleLarge,
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
-              child: Text(
-                (me?.ready ?? false) ? context.t('waiting.ready_locked') : hint,
+              child: TintText(
+                (me?.ready ?? false)
+                    ? context.tc('waiting.ready_locked')
+                    : hint,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: context.palette.sub,
                 ),
@@ -643,6 +760,8 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
         ? 'waiting.need_player'
         : room.teamsEnabled && me?.team == null
         ? 'waiting.choose_team_first'
+        : room.teamsEnabled && _hasEmptyTeam(room)
+        ? 'waiting.team_empty'
         : !_picksDone(room)
         ? 'waiting.pick_first'
         : null;
@@ -666,15 +785,15 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
     if (left != null) {
       final s = (left.inMilliseconds / 1000).ceil();
       urgent = s <= 10;
-      status = context.t('waiting.starts_in', {
+      status = context.tc('waiting.starts_in', {
         't': '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}',
       });
     } else if (blocker != null && !ready) {
-      status = context.t(blocker);
+      status = context.tc(blocker);
     } else if (teamsWaiting) {
-      status = context.t('waiting.timer_needs_teams');
+      status = context.tc('waiting.timer_needs_teams');
     } else {
-      status = context.t('waiting.status', {
+      status = context.tc('waiting.status', {
         'ready': readyCount,
         'n': total,
         'mine': mine,
@@ -682,7 +801,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
       });
     }
     return ReadyPanel(
-      status: Text(
+      status: TintText(
         status,
         textAlign: TextAlign.center,
         style: theme.textTheme.bodyMedium?.copyWith(
@@ -692,8 +811,8 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
       ),
       button: PillButton(
         label: ready
-            ? context.t('waiting.wait_others')
-            : context.t('waiting.ready_n', {'ready': readyCount, 'n': total}),
+            ? context.tc('waiting.wait_others')
+            : context.tc('waiting.ready_n', {'ready': readyCount, 'n': total}),
         icon: ready ? Icons.hourglass_top_rounded : Icons.check_rounded,
         color: ready ? Colors.white.withValues(alpha: .18) : null,
         progress: total == 0 ? 0 : readyCount / total,
@@ -717,7 +836,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
                 ? null
                 : () => _act(() => context.app.backend.startNow(widget.roomId)),
             icon: const Icon(Icons.play_arrow_rounded),
-            label: Text(context.t('waiting.start_now')),
+            label: TintText(context.tc('waiting.start_now')),
           ),
         // Test mode (owner / testers): start now, no requirements.
         if ((context.app.account?.testMode ?? false) &&
@@ -729,7 +848,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
                 : () =>
                       _act(() => context.app.backend.forceStart(widget.roomId)),
             icon: const Icon(Icons.science_outlined),
-            label: Text(context.t('waiting.force_start')),
+            label: TintText(context.tc('waiting.force_start')),
           ),
       ],
       tabs: _pill(),
@@ -749,7 +868,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              title: Text(
+              title: TintText(
                 p.name,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
@@ -759,7 +878,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
             if (isHost)
               ListTile(
                 leading: const Icon(Icons.person_remove_outlined),
-                title: Text(context.t('kick.host')),
+                title: TintText(context.tc('kick.host')),
                 onTap: () => Navigator.pop(sheetContext, ('kick', null)),
               ),
             ListTile(
@@ -768,8 +887,8 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
                     ? Icons.volume_up_outlined
                     : Icons.volume_off_outlined,
               ),
-              title: Text(
-                context.t(
+              title: TintText(
+                context.tc(
                   context.app.muted.contains(p.userId)
                       ? 'chat.unmute'
                       : 'chat.mute',
@@ -781,7 +900,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
             if (isHost && room.teamsEnabled && p.team != null && !p.teamLeader)
               ListTile(
                 leading: const Icon(Icons.workspace_premium_outlined),
-                title: Text(context.t('waiting.make_leader')),
+                title: TintText(context.tc('waiting.make_leader')),
                 onTap: () => Navigator.pop(sheetContext, ('leader', null)),
               ),
             if (isHost && room.teamsEnabled)
@@ -789,9 +908,9 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
                 if (p.team != t)
                   ListTile(
                     leading: const Icon(Icons.swap_horiz),
-                    title: Text(
-                      '${context.t('kick.move_team')}: '
-                      '${context.t('waiting.team_n', {'n': t})}',
+                    title: TintText(
+                      '${context.tc('kick.move_team')}: '
+                      '${context.tc('waiting.team_n', {'n': t})}',
                     ),
                     onTap: () => Navigator.pop(sheetContext, ('team', t)),
                   ),
@@ -825,15 +944,15 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
     final yes = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        content: Text(context.t('kick.host_confirm', {'name': p.name})),
+        content: TintText(context.tc('kick.host_confirm', {'name': p.name})),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(context.t('common.cancel')),
+            child: TintText(context.tc('common.cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(context.t('kick.host')),
+            child: TintText(context.tc('kick.host')),
           ),
         ],
       ),
@@ -871,7 +990,7 @@ class _TeamNameDialogState extends State<_TeamNameDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(context.t('waiting.team_rename')),
+    title: TintText(context.tc('waiting.team_rename')),
     content: TextField(
       controller: _c,
       autofocus: true,
@@ -879,18 +998,125 @@ class _TeamNameDialogState extends State<_TeamNameDialog> {
       decoration: InputDecoration(
         hintText: widget.hint,
         helperText: context.t('waiting.team_rename_hint'),
+        helperStyle: TextStyle(
+          color: context.textColor('waiting.team_rename_hint'),
+        ),
       ),
       onSubmitted: (v) => Navigator.pop(context, v.trim()),
     ),
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: Text(context.t('common.cancel')),
+        child: TintText(context.tc('common.cancel')),
       ),
       FilledButton(
         onPressed: () => Navigator.pop(context, _c.text.trim()),
-        child: Text(context.t('common.save')),
+        child: TintText(context.tc('common.save')),
       ),
     ],
   );
+}
+
+/// During the game: the game, and the chat as a sheet over it (opens in
+/// 400 ms, closes in 350). The game is never rebuilt from scratch by it.
+class _GameWithChat extends StatelessWidget {
+  const _GameWithChat({
+    required this.open,
+    required this.game,
+    required this.chat,
+    required this.onClose,
+  });
+
+  final bool open;
+  final Widget game;
+  final Widget chat;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final duration = Motion.of(context, open ? Motion.slow : Motion.medium);
+    return SafeArea(
+      child: ClipRect(
+        child: LayoutBuilder(
+          builder: (context, box) => Stack(
+            children: [
+              Positioned.fill(
+                child: ExcludeFocus(excluding: open, child: game),
+              ),
+              if (open)
+                Positioned.fill(
+                  child: Semantics(
+                    button: true,
+                    label: context.t('modes.close'),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onClose,
+                    ),
+                  ),
+                ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                // With the keyboard up the sheet takes all the room left.
+                height: box.maxHeight < 420
+                    ? box.maxHeight
+                    : (box.maxHeight * .64).clamp(380, 520).toDouble(),
+                child: IgnorePointer(
+                  ignoring: !open,
+                  child: AnimatedSwitcher(
+                    duration: duration,
+                    switchInCurve: Motion.smoothOut,
+                    switchOutCurve: Motion.smoothOut.flipped,
+                    transitionBuilder: (child, animation) => SlideTransition(
+                      position: animation.drive(
+                        Tween(begin: const Offset(0, 1), end: Offset.zero),
+                      ),
+                      child: child,
+                    ),
+                    child: !open
+                        ? const SizedBox.shrink()
+                        : Material(
+                            key: const ValueKey('chat'),
+                            color: context.palette.bg1,
+                            clipBehavior: Clip.antiAlias,
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(AppRadius.sheet),
+                            ),
+                            child: Column(
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                    start: AppSpacing.lg,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: TintText(
+                                          context.tc('room.tab.chat'),
+                                          style: theme.textTheme.titleMedium,
+                                        ),
+                                      ),
+                                      IconButton(
+                                        tooltip: context.t('modes.close'),
+                                        onPressed: onClose,
+                                        icon: const Icon(Icons.close_rounded),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Expanded(child: chat),
+                              ],
+                            ),
+                          ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

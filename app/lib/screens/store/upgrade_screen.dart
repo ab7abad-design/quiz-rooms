@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../models/store.dart';
+import '../../ui/tint_text.dart';
 import '../rooms/room_ui.dart';
 import 'ad_reward_card.dart';
 
@@ -36,7 +37,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
     final account = app.account;
     void say(String key) =>
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(context.t(key))));
+            .showSnackBar(SnackBar(content: TintText(context.tc(key))));
     if (account == null || account.isGuest) {
       say('store.sign_in_first');
       return;
@@ -48,16 +49,16 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: Text(context.t('store.test_title')),
-        content: Text(context.t('store.test_body')),
+        title: TintText(context.tc('store.test_title')),
+        content: TintText(context.tc('store.test_body')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog, false),
-            child: Text(context.t('common.cancel')),
+            child: TintText(context.tc('common.cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialog, true),
-            child: Text(context.t('store.test_buy')),
+            child: TintText(context.tc('store.test_buy')),
           ),
         ],
       ),
@@ -76,8 +77,8 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
   }
 
   String _value(BuildContext context, Object? v) => switch (v) {
-    true => context.t('store.yes'),
-    false => context.t('store.no'),
+    true => context.tc('store.yes'),
+    false => context.tc('store.no'),
     null => '—',
     _ => '$v',
   };
@@ -89,7 +90,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
     final until = account?.tierExpiresAt;
     final isGold = (account?.tierRank ?? 0) >= 20;
     return Scaffold(
-      appBar: AppBar(title: Text(context.t('store.title'))),
+      appBar: AppBar(title: TintText(context.tc('store.title'))),
       body: SafeArea(
         child: FutureBuilder<(List<StorePlan>, List<TierFeatureRow>)>(
           future: _data,
@@ -98,7 +99,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
               return Center(
                 child: FilledButton(
                   onPressed: () => setState(() => _data = _load()),
-                  child: Text(context.t('common.retry')),
+                  child: TintText(context.tc('common.retry')),
                 ),
               );
             }
@@ -117,27 +118,27 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                         Icons.workspace_premium,
                         color: BrandColors.accent,
                       ),
-                      title: Text(context.t('store.you_are_gold')),
-                      subtitle: Text(
+                      title: TintText(context.tc('store.you_are_gold')),
+                      subtitle: TintText(
                         until == null
-                            ? context.t('store.forever')
-                            : context.t('account.tier_until', {
+                            ? context.tc('store.forever')
+                            : context.tc('account.tier_until', {
                                 'date': intl.DateFormat.yMMMd('ar')
                                     .format(until.toLocal()),
                               }),
                       ),
                     ),
                   ),
-                Text(
-                  context.t('store.subtitle'),
+                TintText(
+                  context.tc('store.subtitle'),
                   style: theme.textTheme.bodyLarge,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 for (final p in plans)
                   _PlanCard(plan: p, busy: _busy, onBuy: () => _buy(p)),
                 const SizedBox(height: AppSpacing.lg),
-                Text(
-                  context.t('store.compare'),
+                TintText(
+                  context.tc('store.compare'),
                   style: theme.textTheme.titleMedium,
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -148,13 +149,13 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                     TableRow(
                       children: [
                         const SizedBox.shrink(),
-                        Text(
-                          context.t('store.normal'),
+                        TintText(
+                          context.tc('store.normal'),
                           textAlign: TextAlign.center,
                           style: theme.textTheme.labelLarge,
                         ),
-                        Text(
-                          context.t('store.gold'),
+                        TintText(
+                          context.tc('store.gold'),
                           textAlign: TextAlign.center,
                           style: theme.textTheme.labelLarge?.copyWith(
                             color: BrandColors.accent,
@@ -169,13 +170,13 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                             padding: const EdgeInsets.symmetric(
                               vertical: AppSpacing.sm,
                             ),
-                            child: Text(f.name),
+                            child: TintText(f.name),
                           ),
-                          Text(
+                          TintText(
                             _value(context, f.normal),
                             textAlign: TextAlign.center,
                           ),
-                          Text(
+                          TintText(
                             _value(context, f.gold),
                             textAlign: TextAlign.center,
                             style: theme.textTheme.titleSmall,
@@ -209,7 +210,7 @@ class _PlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final badge = plan.badgeKey == null ? null : context.t(plan.badgeKey!);
+    final badge = plan.badgeKey == null ? null : context.tc(plan.badgeKey!);
     return Card(
       shape: badge == null
           ? null
@@ -230,21 +231,21 @@ class _PlanCard extends StatelessWidget {
                     spacing: AppSpacing.sm,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Text(
-                        context.t('store.plan.${plan.plan}'),
+                      TintText(
+                        context.tc('store.plan.${plan.plan}'),
                         style: theme.textTheme.titleMedium,
                       ),
                       if (badge != null)
                         Chip(
-                          label: Text(badge),
+                          label: TintText(badge),
                           backgroundColor: BrandColors.accent.withValues(
                             alpha: 0.15,
                           ),
                         ),
                     ],
                   ),
-                  Text(
-                    context.t(
+                  TintText(
+                    context.tc(
                       plan.renewing ? 'store.renewing' : 'store.one_time',
                       {'days': plan.durationDays ?? 0},
                     ),
@@ -257,8 +258,8 @@ class _PlanCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 if (plan.strikePrice != null)
-                  Text(
-                    context.t('store.price', {
+                  TintText(
+                    context.tc('store.price', {
                       'price': plan.strikePrice,
                       'currency': plan.currency,
                     }),
@@ -267,8 +268,8 @@ class _PlanCard extends StatelessWidget {
                     ),
                   ),
                 if (plan.price != null)
-                  Text(
-                    context.t('store.price', {
+                  TintText(
+                    context.tc('store.price', {
                       'price': plan.price,
                       'currency': plan.currency,
                     }),
@@ -277,7 +278,7 @@ class _PlanCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 FilledButton(
                   onPressed: busy ? null : onBuy,
-                  child: Text(context.t('store.buy')),
+                  child: TintText(context.tc('store.buy')),
                 ),
               ],
             ),

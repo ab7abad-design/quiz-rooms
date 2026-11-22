@@ -5,7 +5,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(19);
+select plan(21);
 
 insert into auth.users (id, aud, role, email, is_anonymous, instance_id) values
   ('00000000-0000-0000-0000-00000000d101', 'authenticated', 'authenticated', 'la@test.local', false, '00000000-0000-0000-0000-000000000000'),
@@ -113,6 +113,12 @@ select pg_temp.as_(1); select set_teams(pg_temp.room(), true, 2); select pg_temp
 -- explicitly: 1 and 3 in team 1, 2 and 4 in team 2.
 update room_players set team = case when user_id in (pg_temp.uid(1), pg_temp.uid(3)) then 1 else 2 end
  where room_id = pg_temp.room();
+update rooms set team_count = 3 where id = pg_temp.room();
+select pg_temp.as_(1); select pick_categories(pg_temp.room(), array[pg_temp.cat('cat1')]);
+select throws_ok($$select set_ready(pg_temp.room(), true)$$, '22023', 'teams_unbalanced', 'no ready while a team is empty');
+select throws_ok($$select start_now(pg_temp.room())$$, '22023', 'teams_unbalanced', 'no early start while a team is empty');
+select pg_temp.root();
+update rooms set team_count = 2 where id = pg_temp.room();
 select pg_temp.ready(1); select pg_temp.ready(3);
 select is(pg_temp.deadline(), null, 'two ready in the same team: no countdown');
 select pg_temp.ready(2);

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'look.dart';
 import 'motion.dart';
+import 'tint_text.dart';
 
 /// The white chat bubble shown above a player's name for a few seconds,
 /// with a small tail pointing down at them. Pops in, fades out.
@@ -47,7 +48,7 @@ class SpeechBubble extends StatelessWidget {
                 ),
               ],
             ),
-            child: Text(
+            child: TintText(
               text,
               style: style,
               textAlign: TextAlign.center,

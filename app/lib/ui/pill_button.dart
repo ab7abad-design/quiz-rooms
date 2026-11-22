@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'look.dart';
 import 'motion.dart';
+import 'tint_text.dart';
 
 /// The clean flat button: a pill in one solid colour, a soft coloured glow
 /// under it, and a slight shrink when pressed. [color] defaults to the
@@ -56,7 +57,7 @@ class PillButton extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
         ],
         Flexible(
-          child: Text(
+          child: TintText(
             label,
             style: textStyle,
             maxLines: 1,

@@ -146,4 +146,8 @@ extension AppStateX on BuildContext {
   AppState get app => AppScope.of(this);
   String t(String key, [Map<String, Object?> params = const {}]) =>
       AppScope.of(this).t(key, params);
+
+  /// Text to draw with TintText: carries its dashboard colour.
+  String tc(String key, [Map<String, Object?> params = const {}]) =>
+      AppScope.of(this).texts.tinted(key, params);
 }

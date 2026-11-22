@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(13);
+select plan(18);
 
 insert into auth.users (id, aud, role, email, is_anonymous, instance_id) values
   ('00000000-0000-0000-0000-00000000f001', 'authenticated', 'authenticated', 'la@test.local', false, '00000000-0000-0000-0000-000000000000'),
@@ -113,7 +113,8 @@ select pg_temp.b(); select game_use_lifeline(pg_temp.room(), 'remove_two');
 select pg_temp.root();
 select pg_temp.ready_both();
 select pg_temp.b();
-select is(jsonb_array_length(game_state(pg_temp.room()) -> 'question' -> 'options'), 2, 'two wrong choices are gone for B');
+select is((select count(*)::int from jsonb_array_elements(game_state(pg_temp.room()) -> 'question' -> 'options') o where not coalesce((o ->> 'removed')::boolean, false)), 2, 'two wrong choices are gone for B');
+select is((select count(*)::int from jsonb_array_elements(game_state(pg_temp.room()) -> 'question' -> 'options') o where (o ->> 'removed')::boolean), 2, 'the removed choices stay listed, flagged');
 select throws_ok($q$select game_answer(pg_temp.room(), jsonb_build_object('choice', pg_temp.answer_id('mcq', 'المشتري')))$q$,
                  '22023', 'frozen', 'a frozen player waits');
 select pg_temp.root();
@@ -148,8 +149,15 @@ select pg_temp.ready_both();
 select pg_temp.a(); select game_answer(pg_temp.room(), '{"text": "جدة"}');
 select pg_temp.b(); select game_answer(pg_temp.room(), '{"text": "الدمام"}');
 select pg_temp.a();
-select is(jsonb_array_length(game_state(pg_temp.room()) -> 'pick_options'), 1, 'A sees only the real answer left');
-select game_answer(pg_temp.room(), '{"pick": "c"}');
+select is((select count(*)::int from jsonb_array_elements(game_state(pg_temp.room()) -> 'pick_options') o
+            where not (o ->> 'mine')::boolean and not (o ->> 'removed')::boolean), 1, 'A can pick only the real answer left');
+select is((select count(*)::int from jsonb_array_elements(game_state(pg_temp.room()) -> 'pick_options') o
+            where (o ->> 'removed')::boolean), 1, 'the removed fake stays listed, flagged');
+select throws_ok($q$select game_answer(pg_temp.room(), jsonb_build_object('pick', (select o ->> 'key' from jsonb_array_elements(game_state(pg_temp.room()) -> 'pick_options') o where o ->> 'text' = 'الدمام')))$q$, '22023', 'bad_answer',
+                 'a removed fake cannot be picked');
+select game_answer(pg_temp.room(), jsonb_build_object('pick',
+  (select o ->> 'key' from jsonb_array_elements(game_state(pg_temp.room()) -> 'pick_options') o
+    where not (o ->> 'mine')::boolean and not (o ->> 'removed')::boolean)));
 select pg_temp.root();
 select pg_temp.expire();
 
@@ -168,6 +176,13 @@ select pg_temp.root();
 update rooms set phase_deadline = now() - interval '1 second' where id = pg_temp.room();
 select rooms_tick();
 select is(pg_temp.phase(), 'reveal', 'the cron tick ends a phase nobody advanced');
+select pg_temp.a();
+select is((select o ->> 'text' from jsonb_array_elements(game_state(pg_temp.room()) -> 'reveal' -> 'answers') o
+            where (o ->> 'correct')::boolean), 'عطارد', 'after a swap the reveal has the answer to A''s own question');
+select pg_temp.b();
+select is((select o ->> 'text' from jsonb_array_elements(game_state(pg_temp.room()) -> 'reveal' -> 'answers') o
+            where (o ->> 'correct')::boolean), 'المشتري', 'the others keep the round''s answer');
+select pg_temp.root();
 select pg_temp.ready_both(); select pg_temp.ready_both();
 select is((select leader_ids from rooms where id = pg_temp.room()), array['00000000-0000-0000-0000-00000000f001'::uuid],
           'team 1 wins: its members are the winners');

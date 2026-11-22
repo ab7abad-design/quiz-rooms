@@ -80,7 +80,11 @@ class AppConfig {
     this.botParts = const [],
     this.textColors = const {},
     this.hiddenTexts = const {},
+    this.topTierLimits = const {},
   });
+
+  /// The paid (top) tier's limits, for hints like «ذهبي حتى 16».
+  final Map<String, int> topTierLimits;
 
   /// Enabled colour palettes: key -> colours json (the one in use is the
   /// setting theme.palette).

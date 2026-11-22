@@ -3,6 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../models/game.dart';
+import '../../ui/look.dart';
+import '../../ui/motion.dart';
+import '../../ui/pill_button.dart';
+import '../../ui/quiz_bot.dart';
+import '../../ui/speech_bubble.dart';
+import '../../ui/tint_text.dart';
 
 /// Everything a phase screen needs, passed down from GameView.
 class PhaseContext {
@@ -17,7 +23,12 @@ class PhaseContext {
     this.bubbleFor,
     this.outcome,
     this.leadersBefore = const [],
+    this.orderBefore = const [],
     this.onPick,
+    this.bots = const {},
+    this.modeColor,
+    this.onPlayer,
+    this.questionTimeMs,
   });
 
   final GameState state;
@@ -32,10 +43,40 @@ class PhaseContext {
   final String? Function(String userId)? bubbleFor;
   final AnswerOutcome? outcome;
   final List<String> leadersBefore;
+
+  /// Player order on the previous points screen (for the re-order motion).
+  final List<String> orderBefore;
   final Future<void> Function(String categoryId, int level)? onPick;
+
+  /// user id -> quiz-bot part keys (from the room).
+  final Map<String, Map<String, String>?> bots;
+
+  /// The mode's (main, light) colours; null = the palette's action colour.
+  final (Color, Color)? modeColor;
+
+  /// Tapping another player (mute, vote to kick).
+  final void Function(String userId)? onPlayer;
+
+  /// The room's time per question (the rule card's chip).
+  final int? questionTimeMs;
+
+  /// Choices and typed answers show right / wrong on the reveal; only the
+  /// board tells at once (the turn passes on a wrong answer).
+  bool get showsVerdict => state.board != null;
+
+  String? bubble(String userId) => bubbleFor?.call(userId);
+
+  /// Opens [userId]'s menu; null for the player themself.
+  VoidCallback? menuFor(String userId) =>
+      userId == myId || onPlayer == null ? null : () => onPlayer!(userId);
 
   /// This player may answer now (board: only the side on turn).
   bool get canAnswer => state.canAnswer(myId);
+
+  BotLook botOf(String userId) => BotLook.fromMap(bots[userId]);
+
+  (Color, Color) colors(BuildContext context) =>
+      modeColor ?? (context.palette.accent, context.palette.accent);
 
   Duration left(DateTime? deadline) {
     if (deadline == null) return Duration.zero;
@@ -66,9 +107,9 @@ class GameMessage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: theme.colorScheme.primary),
+            Icon(icon, size: 56, color: context.palette.title),
             const SizedBox(height: AppSpacing.lg),
-            Text(
+            TintText(
               text,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium,
@@ -84,7 +125,7 @@ class GameMessage extends StatelessWidget {
   }
 }
 
-/// «الجولة 3 من 10» and the phase timer.
+/// «الجولة 3 من 10» and the phase timer (the question shows its own ring).
 class GameHeader extends StatelessWidget {
   const GameHeader({super.key, required this.ctx});
 
@@ -94,39 +135,57 @@ class GameHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = ctx.state;
     final theme = Theme.of(context);
+    // The question panel carries the round and its own timer ring.
+    if (s.phase == GamePhase.question || s.phase == GamePhase.bluffPick) {
+      return const SizedBox.shrink();
+    }
     final showRound = s.round > 0 && s.phase != GamePhase.finished;
-    // The question shows this player's own deadline (extra time included).
     final (start, end) = switch (s.phase) {
-      GamePhase.question
-          when s.question?.opensAt != null &&
-              ctx.now().isBefore(s.question!.opensAt!) =>
-        (null, null),
-      GamePhase.question => (s.question?.opensAt, s.question?.deadline),
-      GamePhase.bluffPick => (s.phaseStartedAt, s.question?.pickDeadline),
       GamePhase.finished => (null, null),
       _ => (s.phaseStartedAt, s.phaseDeadline),
     };
+    if (!showRound && (start == null || end == null)) {
+      return const SizedBox(height: AppSpacing.sm);
+    }
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.xs,
         AppSpacing.lg,
         AppSpacing.xs,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
         children: [
           if (showRound)
-            Text(
-              context.t('game.round', {
-                'current': s.round,
-                'total': s.totalRounds,
-              }),
-              style: theme.textTheme.labelLarge,
+            Flexible(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: 4,
+                ),
+                decoration: ShapeDecoration(
+                  shape: const StadiumBorder(),
+                  color: Colors.white.withValues(alpha: .10),
+                ),
+                child: TintText(
+                  context.tc('game.round', {
+                    'current': s.round,
+                    'total': s.totalRounds,
+                  }),
+                  style: theme.textTheme.labelLarge,
+                ),
+              ),
             ),
           if (start != null && end != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            TimerBar(start: start, end: end, now: ctx.now()),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: TimerBar(
+                start: start,
+                end: end,
+                now: ctx.now(),
+                color: ctx.colors(context).$2,
+              ),
+            ),
           ],
         ],
       ),
@@ -142,12 +201,14 @@ class TimerBar extends StatelessWidget {
     required this.end,
     required this.now,
     this.warnSeconds = 5,
+    this.color,
   });
 
   final DateTime start;
   final DateTime end;
   final DateTime now;
   final int warnSeconds;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -160,7 +221,7 @@ class TimerBar extends StatelessWidget {
     final fraction = total <= 0 ? 0.0 : left / total;
     final seconds = (left / 1000).ceil();
     final warn = seconds <= warnSeconds;
-    final color = warn ? scheme.error : scheme.primary;
+    final c = warn ? scheme.error : (color ?? context.palette.title);
     return Row(
       children: [
         Expanded(
@@ -169,8 +230,8 @@ class TimerBar extends StatelessWidget {
             child: LinearProgressIndicator(
               value: fraction,
               minHeight: AppSpacing.sm,
-              color: color,
-              backgroundColor: scheme.surfaceContainerHighest,
+              color: c,
+              backgroundColor: Colors.white.withValues(alpha: .12),
             ),
           ),
         ),
@@ -179,10 +240,10 @@ class TimerBar extends StatelessWidget {
           label: context.t('game.seconds_left', {'n': seconds}),
           child: Directionality(
             textDirection: TextDirection.ltr,
-            child: Text(
+            child: TintText(
               '$seconds',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: color,
+                color: c,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
@@ -193,7 +254,8 @@ class TimerBar extends StatelessWidget {
   }
 }
 
-/// «جاهز» at the bottom of screens that end when everyone is ready.
+/// «جاهز (2/5)» at the bottom of screens that end when everyone is ready;
+/// the button fills as players get ready.
 class ReadyBar extends StatelessWidget {
   const ReadyBar({super.key, required this.ctx, required this.onReady});
 
@@ -204,88 +266,166 @@ class ReadyBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = ctx.state;
     final ready = s.players.where((p) => p.ready).length;
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: s.iAmReady
-            ? OutlinedButton.icon(
-                onPressed: null,
-                icon: const Icon(Icons.hourglass_top),
-                label: Text(
-                  context.t('game.waiting_others', {
-                    'n': ready,
-                    'm': s.players.length,
-                  }),
-                ),
-              )
-            : FilledButton.icon(
-                onPressed: onReady,
-                icon: const Icon(Icons.check),
-                label: Text(context.t('game.ready')),
-              ),
+    final n = s.players.length;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        AppSpacing.xs,
+      ),
+      child: PillButton(
+        label: s.iAmReady
+            ? context.tc('game.waiting_others', {'n': ready, 'm': n})
+            : context.tc('game.ready_n', {'n': ready, 'm': n}),
+        icon: s.iAmReady ? Icons.hourglass_top_rounded : Icons.check_rounded,
+        color: s.iAmReady
+            ? Colors.white.withValues(alpha: .18)
+            : ctx.colors(context).$1,
+        progress: n == 0 ? 0 : ready / n,
+        onPressed: s.iAmReady ? null : onReady,
       ),
     );
   }
 }
 
-/// Small avatars of everyone, with a tick once they answered or are ready.
+/// Everyone as their bot, with a tick once they answered (or are ready),
+/// their points, and their latest chat bubble above them.
 class PlayersStrip extends StatelessWidget {
-  const PlayersStrip({super.key, required this.ctx, this.showReady = false});
+  const PlayersStrip({
+    super.key,
+    required this.ctx,
+    this.showReady = false,
+    this.showPoints = true,
+    this.compact = false,
+  });
 
   final PhaseContext ctx;
   final bool showReady;
+  final bool showPoints;
+
+  /// The small row on the rule card.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final p = context.palette;
+    final points = {for (final st in ctx.state.standings) st.userId: st.points};
+    final avatar = compact ? 36.0 : 44.0;
+    final line = MediaQuery.textScalerOf(context).scale(19);
+    // Room for a bubble; on the compact row it floats over what is above.
+    final bubbleSlot = compact ? 12.0 : 44.0;
     return SizedBox(
-      height: 72,
+      height:
+          bubbleSlot + 2 + avatar + line * (showPoints ? 2 : 1) + AppSpacing.xs,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        clipBehavior: Clip.none,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
         children: [
-          for (final p in ctx.state.players)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: AppSpacing.md),
-              child: Column(
-                children: [
-                  Badge(
-                    isLabelVisible: showReady ? p.ready : p.answered,
-                    backgroundColor: BrandColors.success,
-                    label: const Icon(Icons.check, size: 10),
-                    child: Tooltip(
-                      message: ctx.bubbleFor?.call(p.userId) ?? p.name,
-                      triggerMode: TooltipTriggerMode.tap,
-                      child: CircleAvatar(
-                        radius: 20,
-                        backgroundImage: ctx.avatarUrls[p.avatarId] == null
-                            ? null
-                            : NetworkImage(ctx.avatarUrls[p.avatarId]!),
-                        child: ctx.avatarUrls[p.avatarId] == null
-                            ? Text(
-                                p.name.isEmpty ? '?' : p.name.characters.first,
-                              )
-                            : null,
+          for (final pl in ctx.state.players)
+            Builder(
+              builder: (context) {
+                final done = showReady ? pl.ready : pl.answered;
+                final bubble = ctx.bubbleFor?.call(pl.userId);
+                final me = pl.userId == ctx.myId;
+                return Semantics(
+                  button: !me && ctx.onPlayer != null,
+                  label: [
+                    me ? context.t('game.you') : pl.name,
+                    if (done)
+                      context.t(showReady ? 'waiting.ready' : 'game.answered'),
+                  ].join('، '),
+                  child: GestureDetector(
+                    onTap: me || ctx.onPlayer == null
+                        ? null
+                        : () => ctx.onPlayer!(pl.userId),
+                    child: SizedBox(
+                      width: 72,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          SizedBox(
+                            height: bubbleSlot,
+                            child: OverflowBox(
+                              maxHeight: 120,
+                              alignment: Alignment.bottomCenter,
+                              child: bubble == null
+                                  ? const SizedBox.shrink()
+                                  : SpeechBubble(
+                                      key: ValueKey(bubble),
+                                      text: bubble,
+                                      maxWidth: 110,
+                                    ),
+                            ),
+                          ),
+                          Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Container(
+                                width: avatar,
+                                height: avatar,
+                                padding: const EdgeInsets.all(2),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.white.withValues(alpha: .08),
+                                  border: Border.all(
+                                    color: me
+                                        ? Colors.white
+                                        : Colors.white.withValues(alpha: .1),
+                                    width: me ? 2 : 1,
+                                  ),
+                                ),
+                                child: QuizBot(look: ctx.botOf(pl.userId)),
+                              ),
+                              if (done)
+                                PositionedDirectional(
+                                  bottom: -2,
+                                  end: -2,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF2FD279),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: p.bg2,
+                                        width: 2,
+                                      ),
+                                    ),
+                                    child: Icon(
+                                      Icons.check_rounded,
+                                      size: 14,
+                                      color: p.ink,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          TintText(
+                            me ? context.tc('game.you') : pl.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: me ? Colors.white : p.sub,
+                            ),
+                          ),
+                          if (showPoints && points[pl.userId] != null)
+                            Directionality(
+                              textDirection: TextDirection.ltr,
+                              child: TintText(
+                                '${points[pl.userId]}',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: p.title,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  SizedBox(
-                    width: 56,
-                    child: Text(
-                      ctx.bubbleFor?.call(p.userId) ??
-                          (p.userId == ctx.myId
-                              ? context.t('game.you')
-                              : p.name),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.labelSmall,
-                    ),
-                  ),
-                ],
-              ),
+                );
+              },
             ),
         ],
       ),
@@ -304,31 +444,40 @@ class FeedbackLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final extras = Theme.of(context).extension<BrandExtras>();
     final (icon, color) = switch (kind) {
-      'good' => (Icons.check_circle, BrandColors.success),
-      'bad' => (Icons.cancel, scheme.error),
-      _ => (Icons.info, scheme.primary),
+      'good' => (
+        Icons.check_circle_rounded,
+        extras?.success ?? BrandColors.success,
+      ),
+      'bad' => (Icons.cancel_rounded, scheme.error),
+      _ => (Icons.info_rounded, context.palette.title),
     };
     return AnimatedSwitcher(
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 200),
+      duration: Motion.of(context, const Duration(milliseconds: 200)),
       child: Container(
         key: ValueKey('$kind$text'),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
+          vertical: AppSpacing.sm + 2,
         ),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          color: color.withValues(alpha: 0.16),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(color: color.withValues(alpha: .35)),
         ),
         child: Row(
           children: [
             Icon(icon, color: color),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
-              child: Text(text, style: Theme.of(context).textTheme.bodyLarge),
+              child: TintText(
+                text,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ],
         ),
@@ -344,32 +493,32 @@ Widget? outcomeLine(BuildContext context, AnswerOutcome? o) {
     'correct' => FeedbackLine(
       kind: 'good',
       text: o.answer == null
-          ? context.t('game.question.correct')
-          : context.t('game.question.correct_answer', {'answer': o.answer}),
+          ? context.tc('game.question.correct')
+          : context.tc('game.question.correct_answer', {'answer': o.answer}),
     ),
     'wrong' => FeedbackLine(
       kind: 'bad',
-      text: context.t('game.question.wrong'),
+      text: context.tc('game.question.wrong'),
     ),
     'retry' => FeedbackLine(
       kind: 'bad',
-      text: context.t('game.question.retry'),
+      text: context.tc('game.question.retry'),
     ),
     'repeat' => FeedbackLine(
       kind: 'info',
-      text: context.t('game.question.repeat'),
+      text: context.tc('game.question.repeat'),
     ),
     'locked' => FeedbackLine(
       kind: 'info',
-      text: context.t('game.question.locked'),
+      text: context.tc('game.question.locked'),
     ),
     'write_fake' => FeedbackLine(
       kind: 'good',
-      text: context.t('game.bluff.write_fake'),
+      text: context.tc('game.bluff.write_fake'),
     ),
     'saved' => FeedbackLine(
       kind: 'info',
-      text: context.t('game.question.saved'),
+      text: context.tc('game.question.saved'),
     ),
     _ => null,
   };

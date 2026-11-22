@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
 import '../ui/notch_bar.dart';
+import '../ui/tint_text.dart';
 import 'account_tab.dart';
 import 'chat/public_chat_tab.dart';
 import 'modes/modes_tab.dart';
@@ -102,7 +103,7 @@ class _Page extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.t(title))),
+    appBar: AppBar(title: TintText(context.tc(title))),
     body: SafeArea(child: child),
   );
 }

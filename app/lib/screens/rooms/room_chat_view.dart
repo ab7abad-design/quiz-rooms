@@ -5,6 +5,7 @@ import '../../core/app_state.dart';
 import '../../models/models.dart';
 import '../../ui/look.dart';
 import '../../ui/quiz_bot.dart';
+import '../../ui/tint_text.dart';
 import 'room_ui.dart';
 
 /// The room's chat: messages as bubbles (mine on the start side), the
@@ -99,13 +100,13 @@ class _RoomChatViewState extends State<RoomChatView> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           if (!mine)
-                            Text(
+                            TintText(
                               who?.name ?? '',
                               style: theme.textTheme.labelSmall?.copyWith(
                                 color: p.title,
                               ),
                             ),
-                          Text(
+                          TintText(
                             m.body ?? textOf[m.presetId] ?? '',
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: Colors.white,
@@ -155,7 +156,7 @@ class _RoomChatViewState extends State<RoomChatView> {
                             color: p.gold,
                           )
                         : null,
-                    label: Text(x.text),
+                    label: TintText(x.text),
                     tooltip: x.exclusive && !exclusiveOk
                         ? context.t('chat.exclusive')
                         : null,
@@ -186,6 +187,9 @@ class _RoomChatViewState extends State<RoomChatView> {
                     decoration: InputDecoration(
                       counterText: '',
                       hintText: context.t('chat.type_hint'),
+                      hintStyle: TextStyle(
+                        color: context.textColor('chat.type_hint'),
+                      ),
                       isDense: true,
                     ),
                   ),

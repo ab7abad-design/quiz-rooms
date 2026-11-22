@@ -13,6 +13,7 @@ import '../../ui/pill_button.dart';
 import '../../ui/quiz_bot.dart';
 import '../../ui/soft_card.dart';
 import '../../ui/speech_bubble.dart';
+import '../../ui/tint_text.dart';
 import 'room_ui.dart';
 
 /// A team's name and colour: the leader's name for it, else the dashboard's
@@ -25,7 +26,7 @@ import 'room_ui.dart';
       ? named!
       : fallback.isNotEmpty
       ? fallback
-      : context.t('waiting.team_n', {'n': team});
+      : context.tc('waiting.team_n', {'n': team});
   final tiles = context.palette.tiles;
   final color =
       GamePalette.parseColor(cfg?.settings['teams.t${team}_color']) ??
@@ -146,7 +147,7 @@ class PlayerBadge extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                Text(
+                TintText(
                   player.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -260,11 +261,11 @@ class TeamSetupCard extends StatelessWidget {
             segments: [
               ButtonSegment(
                 value: false,
-                label: Text(context.t('waiting.solo')),
+                label: TintText(context.tc('waiting.solo')),
               ),
               ButtonSegment(
                 value: true,
-                label: Text(context.t('waiting.teams_mode')),
+                label: TintText(context.tc('waiting.teams_mode')),
               ),
             ],
             selected: {room.teamsEnabled},
@@ -272,8 +273,8 @@ class TeamSetupCard extends StatelessWidget {
           ),
           if (room.teamsEnabled) ...[
             const SizedBox(height: AppSpacing.md),
-            Text(
-              context.t('waiting.team_setup'),
+            TintText(
+              context.tc('waiting.team_setup'),
               style: theme.textTheme.titleSmall,
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -283,9 +284,11 @@ class TeamSetupCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(context.t('waiting.teams_count')),
-                      Text(
-                        context.t('waiting.per_team', {'n': room.teamCapacity}),
+                      TintText(context.tc('waiting.teams_count')),
+                      TintText(
+                        context.tc('waiting.per_team', {
+                          'n': room.teamCapacity,
+                        }),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: p.sub,
                         ),
@@ -300,7 +303,10 @@ class TeamSetupCard extends StatelessWidget {
                       : () => onCount(room.teamCount - 1),
                   icon: const Icon(Icons.remove_circle_outline_rounded),
                 ),
-                Text('${room.teamCount}', style: theme.textTheme.titleLarge),
+                TintText(
+                  '${room.teamCount}',
+                  style: theme.textTheme.titleLarge,
+                ),
                 IconButton(
                   tooltip: '+',
                   onPressed: busy || room.teamCount >= maxTeams
@@ -316,11 +322,11 @@ class TeamSetupCard extends StatelessWidget {
               segments: [
                 ButtonSegment(
                   value: 'free',
-                  label: Text(context.t('waiting.join_free')),
+                  label: TintText(context.tc('waiting.join_free')),
                 ),
                 ButtonSegment(
                   value: 'random',
-                  label: Text(context.t('waiting.join_random')),
+                  label: TintText(context.tc('waiting.join_random')),
                 ),
               ],
               selected: {room.teamJoin},
@@ -330,10 +336,10 @@ class TeamSetupCard extends StatelessWidget {
             TextButton.icon(
               onPressed: busy ? null : onShuffle,
               icon: const Icon(Icons.shuffle_rounded),
-              label: Text(context.t('waiting.shuffle')),
+              label: TintText(context.tc('waiting.shuffle')),
             ),
-            Text(
-              context.t('waiting.leader_note'),
+            TintText(
+              context.tc('waiting.leader_note'),
               style: theme.textTheme.bodySmall?.copyWith(color: p.sub),
             ),
           ],
@@ -396,14 +402,14 @@ class TeamCard extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: Text(
+                child: TintText(
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleMedium,
                 ),
               ),
-              Text(
+              TintText(
                 '${members.length}/${room.teamCapacity}',
                 textDirection: TextDirection.ltr,
                 style: theme.textTheme.labelLarge?.copyWith(
@@ -523,12 +529,12 @@ class _CategorySectionsState extends State<CategorySections> {
                             ),
                             const SizedBox(width: AppSpacing.md),
                             Expanded(
-                              child: Text(
+                              child: TintText(
                                 g.name,
                                 style: theme.textTheme.titleMedium,
                               ),
                             ),
-                            Text(
+                            TintText(
                               '$picked/${g.categories.length}',
                               textDirection: TextDirection.ltr,
                               style: theme.textTheme.labelLarge?.copyWith(
@@ -636,9 +642,12 @@ class CategoryCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(category.name, style: Theme.of(context).textTheme.titleLarge),
+            TintText(
+              category.name,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: AppSpacing.sm),
-            Text(
+            TintText(
               category.description,
               style: Theme.of(context).textTheme.bodyLarge,
             ),
@@ -710,7 +719,7 @@ class CategoryCard extends StatelessWidget {
                     vertical: 6,
                   ),
                   color: Colors.black.withValues(alpha: .45),
-                  child: Text(
+                  child: TintText(
                     category.name,
                     maxLines: 2,
                     textAlign: TextAlign.center,
@@ -797,7 +806,7 @@ class CategoryCard extends StatelessWidget {
                       children: [
                         Icon(goldIcon, size: 12, color: p.ink),
                         const SizedBox(width: 2),
-                        Text(
+                        TintText(
                           category.requiredTierName ?? context.goldWord,
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: p.ink,
@@ -915,8 +924,8 @@ class GameChatPill extends StatelessWidget {
               children: [
                 Icon(icon, size: 16, color: on ? p.ink : Colors.white),
                 const SizedBox(width: 6),
-                Text(
-                  context.t(key),
+                TintText(
+                  context.tc(key),
                   style: Theme.of(context).textTheme.labelMedium
                       ?.copyWith(color: on ? p.ink : Colors.white),
                 ),
@@ -1001,7 +1010,7 @@ Future<void> showShareSheet(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(AppRadius.card),
                 ),
-                child: Text(
+                child: TintText(
                   room.code,
                   textAlign: TextAlign.center,
                   textDirection: TextDirection.ltr,
@@ -1019,12 +1028,14 @@ Future<void> showShareSheet(
                       height: 50,
                       light: true,
                       icon: Icons.copy_rounded,
-                      label: sheet.t('waiting.share_copy'),
+                      label: sheet.tc('waiting.share_copy'),
                       onPressed: () async {
                         final messenger = ScaffoldMessenger.of(sheet);
-                        final done = sheet.t('waiting.invite_copied');
+                        final done = sheet.tc('waiting.invite_copied');
                         await Clipboard.setData(ClipboardData(text: text));
-                        messenger.showSnackBar(SnackBar(content: Text(done)));
+                        messenger.showSnackBar(
+                          SnackBar(content: TintText(done)),
+                        );
                       },
                     ),
                   ),
@@ -1033,7 +1044,7 @@ Future<void> showShareSheet(
                     child: PillButton(
                       height: 50,
                       icon: Icons.ios_share_rounded,
-                      label: sheet.t('waiting.share_send'),
+                      label: sheet.tc('waiting.share_send'),
                       onPressed: () async {
                         try {
                           await SharePlus.instance.share(
@@ -1055,7 +1066,7 @@ Future<void> showShareSheet(
                     await onShareToChat();
                   },
                   icon: const Icon(Icons.forum_rounded),
-                  label: Text(sheet.t('waiting.share_chat')),
+                  label: TintText(sheet.tc('waiting.share_chat')),
                 ),
               ],
             ],
@@ -1100,8 +1111,8 @@ class VoteBanner extends StatelessWidget {
             const Icon(Icons.how_to_vote_rounded),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
-              child: Text(
-                context.t('kick.vote_banner', {
+              child: TintText(
+                context.tc('kick.vote_banner', {
                   'name': target.name,
                   'yes': vote.yes,
                   'needed': needed,
@@ -1111,10 +1122,10 @@ class VoteBanner extends StatelessWidget {
             if (vote.iCanVote && !vote.iVoted)
               FilledButton(
                 onPressed: () => onVote(vote.targetId),
-                child: Text(context.t('kick.vote')),
+                child: TintText(context.tc('kick.vote')),
               )
             else if (vote.iVoted)
-              Text(context.t('kick.voted')),
+              TintText(context.tc('kick.voted')),
           ],
         ),
       ),
