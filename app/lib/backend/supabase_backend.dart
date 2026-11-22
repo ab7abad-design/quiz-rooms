@@ -222,15 +222,30 @@ class SupabaseBackend implements Backend {
         )
         .eq('enabled', true)
         .order('sort');
-    final lifelineModes = {
-      for (final c
+    final lifelineRows = await _db
+        .from('mode_components')
+        .select('mode_id, component_key')
+        .eq('component_kind', 'lifeline')
+        .eq('enabled', true);
+    final lifelineNames = {
+      for (final l
           in await _db
-              .from('mode_components')
-              .select('mode_id')
-              .eq('component_kind', 'lifeline')
-              .eq('enabled', true))
-        c['mode_id'] as String,
+              .from('lifelines')
+              .select('key, name')
+              .eq('enabled', true)
+              .order('sort'))
+        l['key'] as String: _ar(l['name']),
     };
+    final lifelineModes = {
+      for (final c in lifelineRows) c['mode_id'] as String,
+    };
+    List<LifelineInfo> lifelinesOf(String modeId) => [
+      for (final e in lifelineNames.entries)
+        if (lifelineRows.any(
+          (c) => c['mode_id'] == modeId && c['component_key'] == e.key,
+        ))
+          LifelineInfo(key: e.key, name: e.value),
+    ];
     final presets = await _db
         .from('chat_presets')
         .select('id, text, exclusive')
@@ -292,6 +307,7 @@ class SupabaseBackend implements Backend {
             ],
             isBoard: m['delivery'] == 'board_turns',
             hasLifelines: lifelineModes.contains(m['id']),
+            lifelines: lifelinesOf(m['id'] as String),
             icon: m['icon'] as String? ?? 'bolt',
             color: m['color'] as String?,
           ),
@@ -494,14 +510,35 @@ class SupabaseBackend implements Backend {
       for (final r in rows.cast<Map<String, dynamic>>())
         RoomSummary(
           id: r['id'] as String,
-          code: r['code'] as String,
+          code: r['code'] as String?,
           hostName: r['host_name'] as String? ?? '',
           players: (r['players'] as num).toInt(),
           maxPlayers: (r['max_players'] as num).toInt(),
           teamsEnabled: r['teams_enabled'] == true,
+          name: r['name'] as String?,
+          hostGold: r['host_gold'] == true,
+          hostBot: (r['host_bot'] as Map?)?.map((k, v) => MapEntry('$k', '$v')),
+          isPrivate: r['is_private'] == true,
+          status: r['status'] as String? ?? 'waiting',
+          round: (r['round'] as num? ?? 0).toInt(),
+          totalRounds: (r['total_rounds'] as num?)?.toInt(),
+          rounds: (r['rounds'] as num?)?.toInt(),
+          categoryCount: (r['category_count'] as num?)?.toInt(),
+          questionTimeMs: (r['question_time_ms'] as num?)?.toInt(),
+          groupNames: [
+            for (final g in (r['group_names'] as List? ?? const [])) _ar(g),
+          ],
+          createdAt: DateTime.tryParse(r['created_at'] as String? ?? ''),
         ),
     ];
   });
+
+  @override
+  Future<String> quickJoinCode(String modeKey) => _guard(
+    () async =>
+        await _db.rpc('quick_join_code', params: {'mode_key': modeKey})
+            as String,
+  );
 
   @override
   Future<String> createRoom(String modeKey, RoomSettings settings) => _guard(

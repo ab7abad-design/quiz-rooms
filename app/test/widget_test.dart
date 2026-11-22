@@ -52,7 +52,7 @@ void main() {
     await pumpApp(tester, backend);
     expect(backend.calls, contains('signInAsGuest'));
     // Server text wins over the bundled default.
-    expect(find.text('الألعاب'), findsWidgets);
+    expect(find.text('اختر لعبتك'), findsOneWidget);
     expect(find.text('سؤال سريع'), findsOneWidget);
     expect(find.byTooltip('حسابي'), findsOneWidget);
   });

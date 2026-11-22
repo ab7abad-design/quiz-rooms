@@ -17,6 +17,11 @@ abstract final class Motion {
   /// Pop-ins (badges, numbers). Entrances only, never on a close.
   static const bounce = Cubic(0.34, 1.36, 0.64, 1);
 
+  /// [d], or almost nothing when the device asked for less motion. Never
+  /// exactly zero: some widgets (AnimatedSize) break on a zero duration.
+  static Duration of(BuildContext context, Duration d) =>
+      reduced(context) ? const Duration(milliseconds: 1) : d;
+
   /// The device asked for less motion.
   static bool reduced(BuildContext context) =>
       MediaQuery.maybeDisableAnimationsOf(context) ?? false;

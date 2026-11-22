@@ -2,25 +2,30 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quiz_rooms/models/models.dart';
 
+import 'package:quiz_rooms/ui/pill_button.dart';
+
 import 'support.dart';
 
 Future<void> openMode(WidgetTester tester, FakeBackend backend) async {
   await pumpApp(tester, backend);
-  await tester.tap(find.text('سؤال سريع'));
+  await tester.tap(find.byTooltip('الغرف'));
+  await tester.pumpAndSettle();
+}
+
+/// From the rooms page: type a code and reach the «من أنت؟» page.
+Future<void> enterCode(WidgetTester tester, String code) async {
+  await tester.enterText(find.byType(TextField), code);
+  await tester.tap(find.text('دخول'));
   await tester.pumpAndSettle();
 }
 
 /// Lands in the waiting room as the only player.
 Future<void> enterWaitingRoom(WidgetTester tester, FakeBackend backend) async {
   await openMode(tester, backend);
-  await tester.tap(find.text('دخول بالكود'));
-  await tester.pumpAndSettle();
-  await tester.enterText(find.byType(TextField), 'abc234');
-  await tester.tap(find.widgetWithText(FilledButton, 'دخول'));
-  await tester.pumpAndSettle();
+  await enterCode(tester, 'abc234');
   await tester.enterText(find.byType(TextField), 'سعد');
   await tester.pump(); // the join button enables once a name is typed
-  await tester.tap(find.text('دخول الغرفة'));
+  await tester.tap(find.text('ادخل الغرفة'));
   await tester.pumpAndSettle();
 }
 
@@ -30,21 +35,20 @@ void main() {
   ) async {
     final backend = FakeBackend();
     await openMode(tester, backend);
-    expect(find.textContaining('لا توجد غرف مفتوحة الآن'), findsOneWidget);
+    expect(find.text('لا توجد غرف سؤال سريع الآن'), findsOneWidget);
 
-    await tester.tap(find.text('إنشاء غرفة'));
+    await tester.tap(find.text('أنشئ غرفة سؤال سريع'));
     await tester.pumpAndSettle();
-    final submit = find.widgetWithText(FilledButton, 'إنشاء الغرفة');
-    expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+    final submit = find.widgetWithText(PillButton, 'إنشاء الغرفة');
+    expect(tester.widget<PillButton>(submit).onPressed, isNull);
 
     await tester.tap(find.text('جغرافيا'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(submit, 200);
     await tester.tap(submit);
     await tester.pumpAndSettle();
     expect(backend.roomCalls, contains('create quick groups=[g1]'));
-    // Next comes the name and picture page.
-    expect(find.text('اسمك وصورتك في الغرفة'), findsOneWidget);
+    // Next comes the name and character page.
+    expect(find.text('من أنت؟'), findsOneWidget);
   });
 
   testWidgets('a full room cannot be joined from the list', (tester) async {
@@ -61,8 +65,10 @@ void main() {
       ];
     await openMode(tester, backend);
     expect(find.text('غرفة فهد'), findsOneWidget);
-    final full = find.widgetWithText(FilledButton, 'ممتلئة');
-    expect(tester.widget<FilledButton>(full).onPressed, isNull);
+    expect(find.text('ممتلئة'), findsOneWidget);
+    await tester.tap(find.text('غرفة فهد'));
+    await tester.pumpAndSettle();
+    expect(find.text('من أنت؟'), findsNothing);
   });
 
   testWidgets('join by code: the code is upper-cased', (tester) async {
@@ -145,7 +151,7 @@ void main() {
     backend.serverChanged();
     await tester.pumpAndSettle();
     expect(find.text('أُخرجت من هذه الغرفة.'), findsOneWidget);
-    expect(find.text('إنشاء غرفة'), findsOneWidget);
+    expect(find.text('عندك كود غرفة؟'), findsOneWidget);
   });
 
   testWidgets('the host removes another player from their menu', (
@@ -197,5 +203,74 @@ void main() {
   testWidgets('players do not see the test-mode button', (tester) async {
     await enterWaitingRoom(tester, FakeBackend());
     expect(find.text('ابدأ الآن (وضع التجربة)'), findsNothing);
+  });
+
+  testWidgets('quick join enters the open room, or says there is none', (
+    tester,
+  ) async {
+    final backend = FakeBackend();
+    await openMode(tester, backend);
+    await tester.tap(find.text('دخول سريع'));
+    await tester.pumpAndSettle();
+    expect(find.text('لا توجد غرف متاحة'), findsOneWidget);
+
+    backend.openRooms = const [
+      RoomSummary(
+        id: 'r7',
+        code: 'OPEN77',
+        hostName: 'سارة',
+        players: 1,
+        maxPlayers: 4,
+        teamsEnabled: false,
+      ),
+    ];
+    await tester.tap(find.text('دخول سريع'));
+    await tester.pumpAndSettle();
+    expect(find.text('من أنت؟'), findsOneWidget);
+  });
+
+  testWidgets('a private room shows its badge and no way in from the list', (
+    tester,
+  ) async {
+    final backend = FakeBackend()
+      ..openRooms = const [
+        RoomSummary(
+          id: 'r8',
+          code: null,
+          hostName: 'هند',
+          players: 1,
+          maxPlayers: 4,
+          teamsEnabled: false,
+          isPrivate: true,
+          name: 'أصدقاء الحي',
+        ),
+      ];
+    await openMode(tester, backend);
+    expect(find.text('أصدقاء الحي'), findsOneWidget);
+    expect(find.text('خاص'), findsOneWidget);
+    await tester.tap(find.text('أصدقاء الحي'));
+    await tester.pumpAndSettle();
+    expect(find.text('من أنت؟'), findsNothing);
+  });
+
+  testWidgets('character: gold parts are locked; a new look is saved', (
+    tester,
+  ) async {
+    final backend = FakeBackend();
+    await openMode(tester, backend);
+    await enterCode(tester, 'abc234');
+    await tester.tap(find.bySemanticsLabel('ذهبي'));
+    await tester.pump();
+    expect(find.text('خاص بـذهبي'), findsOneWidget);
+
+    await tester.tap(find.text('الوجه'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('غمزة'));
+    await tester.enterText(find.byType(TextField), 'سعد');
+    await tester.pump();
+    await tester.tap(find.text('ادخل الغرفة'));
+    await tester.pumpAndSettle();
+    expect(backend.roomCalls, contains('bot pink wink none'));
+    expect(backend.roomCalls, contains('join ABC234 سعد'));
   });
 }

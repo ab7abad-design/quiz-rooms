@@ -134,9 +134,9 @@ void main() {
   testWidgets('a text hidden in the dashboard disappears from the app', (
     tester,
   ) async {
-    final backend = FakeBackend()..hiddenTexts = {'games.title'};
+    final backend = FakeBackend()..hiddenTexts = {'modes.subtitle'};
     await pumpApp(tester, backend);
-    expect(find.text('اختر نوع اللعبة'), findsNothing);
+    expect(find.text('اختر لعبتك'), findsNothing);
     expect(find.text('سؤال سريع'), findsOneWidget);
   });
 }

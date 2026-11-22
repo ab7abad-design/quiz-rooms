@@ -25,7 +25,8 @@ const _gap = SizedBox(height: AppSpacing.lg);
 
 Duration _anim(BuildContext context, int ms) =>
     MediaQuery.disableAnimationsOf(context)
-    ? Duration.zero
+    // Not zero: AnimatedSize breaks on a zero duration.
+    ? const Duration(milliseconds: 1)
     : Duration(milliseconds: ms);
 
 // --- Before the first question ------------------------------------------------

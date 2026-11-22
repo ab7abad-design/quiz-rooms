@@ -54,6 +54,12 @@ mixin FakeRooms {
           for (final c in g.categories) c.id,
       };
 
+  Future<String> quickJoinCode(String modeKey) async {
+    final open = openRooms.where((r) => r.code != null && !r.isFull);
+    if (open.isEmpty) throw const BackendFailure('no_rooms', code: '22023');
+    return open.first.code!;
+  }
+
   Future<String> createRoom(String modeKey, RoomSettings settings) async {
     roomCalls.add('create $modeKey groups=${settings.groupIds}');
     return code;

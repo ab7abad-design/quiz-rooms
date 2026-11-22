@@ -19,7 +19,11 @@ class GameModeInfo {
     this.hasLifelines = false,
     this.icon = 'bolt',
     this.color,
+    this.lifelines = const [],
   });
+
+  /// The mode's enabled lifelines (the create page lets the host pick).
+  final List<LifelineInfo> lifelines;
 
   /// Icon key chosen in the dashboard (bolt, cup, grid, star, ...).
   final String icon;
@@ -42,6 +46,13 @@ class GameModeInfo {
   final bool hasLifelines;
 
   bool allows(String option) => creatorOptions.contains(option);
+}
+
+class LifelineInfo {
+  const LifelineInfo({required this.key, required this.name});
+
+  final String key;
+  final String name;
 }
 
 class AppVersionRule {
@@ -242,7 +253,11 @@ class RoomSettings {
     this.lifelineKeys,
     this.lifelineUses,
     this.isPrivate = false,
+    this.name,
   });
+
+  /// Optional room name (null = «غرفة» + the host's name).
+  final String? name;
 
   final List<String> groupIds;
   final int questionTimeMs;
@@ -268,6 +283,7 @@ class RoomSettings {
     'lifeline_keys': ?lifelineKeys,
     'lifeline_uses': ?lifelineUses,
     'is_private': isPrivate,
+    'name': ?name,
   };
 }
 
@@ -280,16 +296,47 @@ class RoomSummary {
     required this.players,
     required this.maxPlayers,
     required this.teamsEnabled,
+    this.name,
+    this.hostGold = false,
+    this.hostBot,
+    this.isPrivate = false,
+    this.status = 'waiting',
+    this.round = 0,
+    this.totalRounds,
+    this.rounds,
+    this.categoryCount,
+    this.questionTimeMs,
+    this.groupNames = const [],
+    this.createdAt,
   });
 
   final String id;
-  final String code;
+
+  /// null for private rooms (joined by code or link) and started rooms.
+  final String? code;
   final String hostName;
   final int players;
   final int maxPlayers;
   final bool teamsEnabled;
 
+  /// The name the host gave (null = «غرفة» + the host's name).
+  final String? name;
+  final bool hostGold;
+  final Map<String, String>? hostBot;
+  final bool isPrivate;
+
+  /// waiting or playing.
+  final String status;
+  final int round;
+  final int? totalRounds;
+  final int? rounds;
+  final int? categoryCount;
+  final int? questionTimeMs;
+  final List<String> groupNames;
+  final DateTime? createdAt;
+
   bool get isFull => players >= maxPlayers;
+  bool get started => status != 'waiting';
 }
 
 class RoomPlayer {

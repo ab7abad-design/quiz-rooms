@@ -45,7 +45,7 @@ class FakeBackend
   bool guest = true;
   bool testMode = false;
   int matches = 0;
-  Map<String, String> serverTexts = {'home.tab.games': 'الألعاب'};
+  Map<String, String> serverTexts = {'modes.subtitle': 'اختر لعبتك'};
 
   /// Text keys the dashboard hid.
   Set<String> hiddenTexts = {};
@@ -91,9 +91,31 @@ class FakeBackend
         'guest.signup_reminder_after_matches': 3,
         'profile.name_max_length': 10,
         'auth.google_enabled': google,
+        'brand.gold_word': 'ذهبي',
+        'character.default_color': 'pink',
+        'character.default_face': 'happy',
+        'character.default_extra': 'none',
       },
       texts: serverTexts,
       hiddenTexts: hiddenTexts,
+      botParts: const [
+        BotPart(
+          kind: 'color',
+          key: 'pink',
+          name: 'وردي',
+          data: {'main': '#e0287f', 'light': '#ff79b4', 'dark': '#9a1253'},
+        ),
+        BotPart(
+          kind: 'color',
+          key: 'gold',
+          name: 'ذهبي',
+          data: {'main': '#f2b705', 'light': '#fff0a0', 'dark': '#9a6b00'},
+          gold: true,
+        ),
+        BotPart(kind: 'face', key: 'happy', name: 'سعيد', data: {'svg': ''}),
+        BotPart(kind: 'face', key: 'wink', name: 'غمزة', data: {'svg': ''}),
+        BotPart(kind: 'extra', key: 'none', name: 'بدون', data: {'svg': ''}),
+      ],
       modes: const [
         GameModeInfo(
           key: 'quick',
@@ -175,6 +197,11 @@ Future<void> pumpApp(WidgetTester tester, FakeBackend backend) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 2.7;
   addTearDown(tester.view.reset);
+  // Reduced motion: no endless idle animations (the bot bobbing), so
+  // pumpAndSettle can settle.
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   final app = buildTestApp(backend, defaults());
   await tester.pumpWidget(app);
   await app.state.start();

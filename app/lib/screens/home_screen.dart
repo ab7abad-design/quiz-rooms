@@ -1,22 +1,42 @@
-import 'package:brand/brand.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
 import '../ui/notch_bar.dart';
 import 'account_tab.dart';
 import 'chat/public_chat_tab.dart';
-import 'rooms/mode_rooms_screen.dart';
+import 'modes/modes_tab.dart';
+import 'news/news_tab.dart';
+import 'rooms/rooms_tab.dart';
 
-/// Three tabs: game types, public chat, my account.
+/// The five places of the bottom bar, in bar order (the first sits at the
+/// start, i.e. on the right in Arabic).
+enum HomePlace { account, rooms, modes, chat, news }
+
+/// The app's home: the bottom bar and its five pages. Pages can move the
+/// player to another place with `HomeShell.of(context)`.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  State<HomeScreen> createState() => HomeShell();
 }
 
-class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
-  int _tab = 0;
+class HomeShell extends State<HomeScreen> with WidgetsBindingObserver {
+  HomePlace _place = HomePlace.modes;
+
+  /// The rooms page listens to this to open a given mode's tab.
+  final roomsMode = ValueNotifier<String?>(null);
+
+  static HomeShell of(BuildContext context) =>
+      context.findAncestorStateOfType<HomeShell>()!;
+
+  void go(HomePlace place) => setState(() => _place = place);
+
+  /// Opens the rooms page on [modeKey]'s tab.
+  void openRooms(String modeKey) {
+    roomsMode.value = modeKey;
+    go(HomePlace.rooms);
+  }
 
   @override
   void initState() {
@@ -27,6 +47,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    roomsMode.dispose();
     super.dispose();
   }
 
@@ -41,25 +62,30 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final tabs = [
-      (Icons.sports_esports_rounded, 'home.tab.games'),
-      (Icons.forum_rounded, 'home.tab.public_chat'),
-      (Icons.person_rounded, 'home.tab.account'),
+    final places = [
+      (HomePlace.account, Icons.person_rounded, 'nav.account'),
+      (HomePlace.rooms, Icons.meeting_room_rounded, 'nav.rooms'),
+      (HomePlace.modes, Icons.sports_esports_rounded, 'nav.modes'),
+      (HomePlace.chat, Icons.forum_rounded, 'nav.chat'),
+      (HomePlace.news, Icons.campaign_rounded, 'nav.news'),
     ];
     return Scaffold(
-      appBar: AppBar(title: Text(context.t(tabs[_tab].$2))),
-      body: SafeArea(
-        child: IndexedStack(
-          index: _tab,
-          children: const [_GamesTab(), PublicChatTab(), AccountTab()],
-        ),
-      ),
       extendBody: true,
+      body: IndexedStack(
+        index: _place.index,
+        children: [
+          const _Page(title: 'nav.account', child: AccountTab()),
+          RoomsTab(modeRequest: roomsMode),
+          const ModesTab(),
+          const _Page(title: 'nav.chat', child: PublicChatTab()),
+          const NewsTab(),
+        ],
+      ),
       bottomNavigationBar: NotchBar(
-        selected: _tab,
-        onSelected: (i) => setState(() => _tab = i),
+        selected: _place.index,
+        onSelected: (i) => go(HomePlace.values[i]),
         items: [
-          for (final (icon, key) in tabs)
+          for (final (_, icon, key) in places)
             NotchBarItem(icon: icon, label: context.t(key)),
         ],
       ),
@@ -67,69 +93,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 }
 
-class _GamesTab extends StatelessWidget {
-  const _GamesTab();
+/// Pages not redesigned yet (chat, account: A6) keep a simple title bar.
+class _Page extends StatelessWidget {
+  const _Page({required this.child, required this.title});
+
+  final Widget child;
+  final String title;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final modes = context.app.config?.modes ?? const [];
-    if (modes.isEmpty) {
-      return Center(child: Text(context.t('games.empty')));
-    }
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      children: [
-        Text(context.t('games.title'), style: theme.textTheme.titleLarge),
-        const SizedBox(height: AppSpacing.md),
-        for (final m in modes)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: Card(
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => ModeRoomsScreen(mode: m),
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 28,
-                        backgroundColor: theme.colorScheme.primaryContainer,
-                        foregroundImage: m.iconUrl == null
-                            ? null
-                            : NetworkImage(m.iconUrl!),
-                        child: Icon(
-                          Icons.quiz,
-                          color: theme.colorScheme.onPrimaryContainer,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.lg),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(m.name, style: theme.textTheme.titleMedium),
-                            if (m.description.isNotEmpty)
-                              Text(
-                                m.description,
-                                style: theme.textTheme.bodyMedium,
-                              ),
-                          ],
-                        ),
-                      ),
-                      const Icon(Icons.chevron_right),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(context.t(title))),
+    body: SafeArea(child: child),
+  );
 }

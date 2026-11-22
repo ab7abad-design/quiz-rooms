@@ -92,6 +92,10 @@ abstract class Backend {
   /// Creates a room and returns its code (the creator joins next).
   Future<String> createRoom(String modeKey, RoomSettings settings);
 
+  /// «دخول سريع»: the code of the newest open public room of [modeKey];
+  /// fails with reason no_rooms when there is none.
+  Future<String> quickJoinCode(String modeKey);
+
   /// Joins by code with this room's name and avatar; returns the room id.
   Future<String> joinRoom(
     String code, {
