@@ -1,5 +1,4 @@
 import 'package:brand/brand.dart';
-import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:material_ui/material_ui.dart';
 
@@ -7,6 +6,7 @@ import '../../core/app_state.dart';
 import '../../models/store.dart';
 import '../../ui/tint_text.dart';
 import '../rooms/room_ui.dart';
+import '../account_tab.dart' show storeName;
 import 'ad_reward_card.dart';
 
 /// «الترقية للذهبي»: the gold plans, what gold adds, and the rewarded-ad card.
@@ -23,54 +23,18 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
   late Future<(List<StorePlan>, List<TierFeatureRow>)> _data = _load();
   bool _busy = false;
 
-  String get _store => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
-      ? 'apple'
-      : 'google';
-
   Future<(List<StorePlan>, List<TierFeatureRow>)> _load() async {
     final backend = context.app.backend;
-    return (await backend.storePlans(_store), await backend.tierComparison());
+    return (
+      await backend.storePlans(storeName()),
+      await backend.tierComparison(),
+    );
   }
 
   Future<void> _buy(StorePlan plan) async {
-    final app = context.app;
-    final account = app.account;
-    void say(String key) =>
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: TintText(context.tc(key))));
-    if (account == null || account.isGuest) {
-      say('store.sign_in_first');
-      return;
-    }
-    if (!account.testMode) {
-      say('store.coming_with_release');
-      return;
-    }
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: TintText(context.tc('store.test_title')),
-        content: TintText(context.tc('store.test_body')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
-            child: TintText(context.tc('common.cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialog, true),
-            child: TintText(context.tc('store.test_buy')),
-          ),
-        ],
-      ),
-    );
-    if (yes != true || !mounted) return;
     setState(() => _busy = true);
     try {
-      await app.backend.testPurchase(plan.id);
-      await app.refreshAccount();
-      if (mounted) say('store.bought');
-    } catch (e) {
-      if (mounted) showRoomError(context, e);
+      await buyPlan(context, plan);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -286,5 +250,49 @@ class _PlanCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Buys [plan]. Store purchases arrive with the store release; until then
+/// test-mode accounts make a test purchase through the same server path.
+Future<void> buyPlan(BuildContext context, StorePlan plan) async {
+  final app = context.app;
+  final account = app.account;
+  final messenger = ScaffoldMessenger.of(context);
+  void say(String key) => messenger.showSnackBar(
+    SnackBar(content: TintText(app.texts.tinted(key))),
+  );
+  if (account == null || account.isGuest) {
+    say('store.sign_in_first');
+    return;
+  }
+  if (!account.testMode) {
+    say('store.coming_with_release');
+    return;
+  }
+  final yes = await showDialog<bool>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      title: TintText(context.tc('store.test_title')),
+      content: TintText(context.tc('store.test_body')),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialog, false),
+          child: TintText(context.tc('common.cancel')),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(dialog, true),
+          child: TintText(context.tc('store.test_buy')),
+        ),
+      ],
+    ),
+  );
+  if (yes != true || !context.mounted) return;
+  try {
+    await app.backend.testPurchase(plan.id);
+    await app.refreshAccount();
+    say('store.bought');
+  } catch (e) {
+    if (context.mounted) showRoomError(context, e);
   }
 }

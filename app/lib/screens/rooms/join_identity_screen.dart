@@ -19,13 +19,10 @@ import 'waiting_room_screen.dart';
 /// are remembered for the next rooms. Every part, tab and option comes from
 /// the dashboard; gold-only parts carry a crown.
 class JoinIdentityScreen extends StatefulWidget {
-  const JoinIdentityScreen({
-    super.key,
-    required this.code,
-    this.created = false,
-  });
+  const JoinIdentityScreen({super.key, this.code, this.created = false});
 
-  final String code;
+  /// The room to enter; null = only save the name and bot («حسابي»).
+  final String? code;
 
   /// The player just created this room.
   final bool created;
@@ -140,7 +137,16 @@ class _JoinIdentityScreenState extends State<JoinIdentityScreen> {
         );
         app.refreshAccount().ignore();
       }
-      final roomId = await app.backend.joinRoom(widget.code, displayName: name);
+      final code = widget.code;
+      if (code == null) {
+        if (name != app.account?.displayName) {
+          await app.backend.updateProfile(displayName: name);
+        }
+        await app.refreshAccount();
+        if (mounted) Navigator.of(context).pop();
+        return;
+      }
+      final roomId = await app.backend.joinRoom(code, displayName: name);
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
@@ -297,7 +303,11 @@ class _JoinIdentityScreenState extends State<JoinIdentityScreen> {
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       PillButton(
-                        label: context.tc('identity.enter'),
+                        label: context.tc(
+                          widget.code == null
+                              ? 'identity.save'
+                              : 'identity.enter',
+                        ),
                         onPressed: _busy || _name.text.trim().isEmpty
                             ? null
                             : _join,

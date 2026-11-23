@@ -17,6 +17,7 @@ import 'game_inputs.dart';
 import 'game_look.dart';
 import 'game_widgets.dart';
 import 'top_ten.dart';
+import 'winner.dart';
 
 Widget phaseBody(PhaseContext ctx) => switch (ctx.state.phase) {
   GamePhase.intro => IntroPhase(ctx: ctx),
@@ -26,7 +27,7 @@ Widget phaseBody(PhaseContext ctx) => switch (ctx.state.phase) {
   GamePhase.bluffPick => BluffPickPhase(ctx: ctx),
   GamePhase.reveal => RevealPhase(ctx: ctx),
   GamePhase.results => ResultsPhase(ctx: ctx),
-  GamePhase.finished => FinishedPhase(ctx: ctx),
+  GamePhase.finished => WinnerPhase(ctx: ctx),
   GamePhase.board => BoardPhase(ctx: ctx),
   GamePhase.unknown => const Center(child: CircularProgressIndicator()),
 };
@@ -1868,68 +1869,6 @@ class StandingsList extends StatelessWidget {
               ],
             ),
           ),
-      ],
-    );
-  }
-}
-
-class FinishedPhase extends StatelessWidget {
-  const FinishedPhase({super.key, required this.ctx});
-
-  final PhaseContext ctx;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = ctx.state;
-    final theme = Theme.of(context);
-    final winners = s.winnerIds;
-    final iWon = winners.contains(ctx.myId);
-    final winningTeam =
-        s.teams && s.teamStandings.isNotEmpty && winners.isNotEmpty
-        ? s.teamStandings.first.team
-        : null;
-    final title = winners.isEmpty
-        ? context.tc('game.finished.no_winner')
-        : winningTeam != null
-        ? context.tc('game.finished.team_won', {'n': winningTeam})
-        : context.tc('transition.winner', {
-            'name': winners.map(s.nameOf).join('، '),
-          });
-
-    return ListView(
-      padding: _pad,
-      children: [
-        TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0.3, end: 1),
-          duration: _anim(context, 600),
-          curve: Curves.elasticOut,
-          builder: (context, v, child) =>
-              Transform.scale(scale: v, child: child),
-          child: Icon(
-            Icons.emoji_events,
-            size: 96,
-            color: winners.isEmpty
-                ? theme.colorScheme.outline
-                : BrandColors.accent,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        TintText(
-          context.tc('game.finished.title'),
-          textAlign: TextAlign.center,
-          style: theme.textTheme.titleMedium,
-        ),
-        TintText(
-          title,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.headlineSmall,
-        ),
-        if (iWon) ...[
-          const SizedBox(height: AppSpacing.sm),
-          FeedbackLine(kind: 'good', text: context.tc('game.finished.you_won')),
-        ],
-        _gap,
-        StandingsList(ctx: ctx),
       ],
     );
   }

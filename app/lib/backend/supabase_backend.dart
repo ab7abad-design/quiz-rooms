@@ -386,6 +386,7 @@ class SupabaseBackend implements Backend {
           e.key: e.value is Map ? _ar(e.value) : e.value,
       },
       soundsOn: settings['sounds_on'] != false,
+      vibrationOn: settings['vibration_on'] != false,
       notifications: settings['notifications'] != false,
       locale: settings['locale'] as String? ?? 'ar',
       matchesPlayed: (a['matches_played'] as num? ?? 0).toInt(),
@@ -454,11 +455,13 @@ class SupabaseBackend implements Backend {
   @override
   Future<void> updateSettings({
     bool? soundsOn,
+    bool? vibrationOn,
     bool? notifications,
     String? locale,
   }) => _guard(() async {
     final values = {
       'sounds_on': ?soundsOn,
+      'vibration_on': ?vibrationOn,
       'notifications': ?notifications,
       'locale': ?locale,
     };
@@ -877,6 +880,8 @@ class SupabaseBackend implements Backend {
         : _publicUrl('avatars', m['photo'] as String),
     badge: (m['badge'] as Map?)?['ar'] as String?,
     kind: m['kind'] as String? ?? 'text',
+    gold: m['gold'] == true,
+    bot: (m['bot'] as Map?)?.map((k, v) => MapEntry('$k', '$v')),
     reply: switch (m['reply']) {
       final Map r => PublicReply(
         id: (r['id'] as num).toInt(),
@@ -937,6 +942,8 @@ class SupabaseBackend implements Backend {
 
   RealtimeChannel? _publicChannel;
   StreamController<PublicChatEvent>? _publicEvents;
+  StreamController<ChatPresence>? _publicPresence;
+  bool _typing = false;
 
   @override
   Future<List<PublicMessage>> publicChatHistory() => _guard(() async {
@@ -952,12 +959,16 @@ class SupabaseBackend implements Backend {
     if (existing != null) return existing.stream;
     final events = StreamController<PublicChatEvent>.broadcast();
     _publicEvents = events;
+    final presence = _publicPresence ??=
+        StreamController<ChatPresence>.broadcast();
+    final uid = _db.auth.currentUser!.id;
     Map<String, dynamic> body(Map<String, dynamic> p) =>
         (p['payload'] as Map? ?? p).cast<String, dynamic>();
-    _publicChannel = _db
+    late final RealtimeChannel ch;
+    ch = _publicChannel = _db
         .channel(
           'public-chat',
-          opts: const RealtimeChannelConfig(private: true),
+          opts: RealtimeChannelConfig(private: true, key: uid),
         )
         .onBroadcast(
           event: 'message',
@@ -969,8 +980,40 @@ class SupabaseBackend implements Backend {
           callback: (p) =>
               events.add(PublicMessageDeleted((body(p)['id'] as num).toInt())),
         )
-        .subscribe();
+        .onPresenceSync((_) {
+          final state = ch.presenceState();
+          presence.add(
+            ChatPresence(
+              online: state.length,
+              typing: {
+                for (final s in state)
+                  if (s.presences.any((p) => p.payload['typing'] == true))
+                    s.key,
+              },
+            ),
+          );
+        })
+        .subscribe((status, _) async {
+          if (status == RealtimeSubscribeStatus.subscribed) {
+            await ch.track({'typing': _typing});
+          }
+        });
     return events.stream;
+  }
+
+  @override
+  Stream<ChatPresence> publicPresence() =>
+      (_publicPresence ??= StreamController<ChatPresence>.broadcast()).stream;
+
+  @override
+  Future<void> setChatTyping(bool typing) async {
+    if (_typing == typing) return;
+    _typing = typing;
+    try {
+      await _publicChannel?.track({'typing': typing});
+    } catch (_) {
+      // Only a hint for the others.
+    }
   }
 
   @override
@@ -980,6 +1023,7 @@ class SupabaseBackend implements Backend {
     if (ch != null) await _db.removeChannel(ch);
     await _publicEvents?.close();
     _publicEvents = null;
+    _typing = false;
   }
 
   @override

@@ -22,8 +22,13 @@ void main() {
       ..guest = false
       ..testMode = true;
     await openAccount(tester, backend);
-    await tester.scrollUntilVisible(find.text('ترقية إلى الذهبي'), 200);
-    await tester.tap(find.text('ترقية إلى الذهبي'));
+    // The gold card in «حسابي» leads to every plan and what gold adds.
+    await tester.scrollUntilVisible(
+      find.text('كل المزايا'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('كل المزايا'));
     await tester.pumpAndSettle();
 
     expect(find.text('يومي'), findsOneWidget);
@@ -44,8 +49,13 @@ void main() {
     (tester) async {
       final backend = FakeBackend()..guest = false;
       await openAccount(tester, backend);
-      await tester.scrollUntilVisible(find.text('ترقية إلى الذهبي'), 200);
-      await tester.tap(find.text('ترقية إلى الذهبي'));
+      // The gold card in «حسابي» leads to every plan and what gold adds.
+      await tester.scrollUntilVisible(
+        find.text('كل المزايا'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('كل المزايا'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'اشترك').first);
       await tester.pumpAndSettle();

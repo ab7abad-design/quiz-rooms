@@ -42,6 +42,7 @@ class FakeBackend
   final _sessions = StreamController<PlayerSession?>.broadcast();
   String? displayName;
   bool sounds = true;
+  bool vibration = true;
   bool guest = true;
   bool testMode = false;
   int matches = 0;
@@ -58,6 +59,9 @@ class FakeBackend
 
   /// Text keys the dashboard hid.
   Set<String> hiddenTexts = {};
+
+  /// More dashboard settings for one test.
+  Map<String, Object?> extraSettings = {};
 
   @override
   String get name => 'Fake';
@@ -104,6 +108,7 @@ class FakeBackend
         'character.default_color': 'pink',
         'character.default_face': 'happy',
         'character.default_extra': 'none',
+        ...extraSettings,
       },
       texts: serverTexts,
       hiddenTexts: hiddenTexts,
@@ -158,6 +163,7 @@ class FakeBackend
     limits: {'public_chat_write': !guest, 'exclusive_chat': false},
     stats: {'matches': matches, 'correct_pct': 75},
     soundsOn: sounds,
+    vibrationOn: vibration,
     notifications: true,
     locale: 'ar',
     matchesPlayed: matches,
@@ -187,11 +193,17 @@ class FakeBackend
   @override
   Future<void> updateSettings({
     bool? soundsOn,
+    bool? vibrationOn,
     bool? notifications,
     String? locale,
   }) async {
-    calls.add('updateSettings sounds=$soundsOn');
+    calls.add(
+      vibrationOn != null
+          ? 'updateSettings vibration=$vibrationOn'
+          : 'updateSettings sounds=$soundsOn',
+    );
     if (soundsOn != null) sounds = soundsOn;
+    if (vibrationOn != null) vibration = vibrationOn;
   }
 
   @override

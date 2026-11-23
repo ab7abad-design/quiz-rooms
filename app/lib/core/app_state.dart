@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../ads/ad_provider.dart';
 import '../backend/backend.dart';
 import '../models/models.dart';
+import '../ui/haptics.dart';
 import 'texts.dart';
 import 'versions.dart';
 
@@ -59,7 +60,7 @@ class AppState extends ChangeNotifier {
         notifyListeners();
         return;
       }
-      account = await backend.myAccount();
+      _account(await backend.myAccount());
       muted = {for (final m in await backend.mutedUsers()) m.userId};
       try {
         avatarUrls = {for (final a in await backend.avatars()) a.id: a.url};
@@ -89,8 +90,13 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> refreshAccount() async {
-    account = await backend.myAccount();
+    _account(await backend.myAccount());
     notifyListeners();
+  }
+
+  void _account(AccountInfo a) {
+    account = a;
+    Haptics.on = a.vibrationOn;
   }
 
   /// Reloads config only when the dashboard changed something.
@@ -108,7 +114,7 @@ class AppState extends ChangeNotifier {
     final outcome = await backend.signInWithGoogle();
     if (outcome == SignInOutcome.linked ||
         outcome == SignInOutcome.switchedAccount) {
-      account = await backend.myAccount();
+      _account(await backend.myAccount());
       notifyListeners();
     }
     return outcome;

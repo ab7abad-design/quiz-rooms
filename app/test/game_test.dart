@@ -374,9 +374,9 @@ void main() {
         'winner_ids': ['g1'],
       }),
     );
-    expect(find.text('الفائز: سعد'), findsOneWidget);
-    expect(find.text('مبروك! أنت الفائز'), findsOneWidget);
-    expect(find.text('10 نقطة'), findsOneWidget);
+    expect(find.text('أنت الفائز!'), findsOneWidget);
+    expect(find.text('بفارق 10 نقطة عن نورة'), findsOneWidget);
+    expect(find.text('10 نقطة'), findsOneWidget, reason: 'the podium');
     expect(find.text('جاهز'), findsNothing);
   });
 

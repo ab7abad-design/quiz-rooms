@@ -70,6 +70,7 @@ abstract class Backend {
 
   Future<void> updateSettings({
     bool? soundsOn,
+    bool? vibrationOn,
     bool? notifications,
     String? locale,
   });
@@ -254,6 +255,12 @@ abstract class Backend {
   Stream<PublicChatEvent> publicChat();
 
   Future<void> closePublicChat();
+
+  /// How many are on the public chat page, and who is typing (presence).
+  Stream<ChatPresence> publicPresence();
+
+  /// Tells the others whether this player is typing in the public chat.
+  Future<void> setChatTyping(bool typing);
 
   Future<void> sendPublicChat(String text, {int? replyTo});
 

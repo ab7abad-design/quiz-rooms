@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:brand/brand.dart';
-import 'package:flutter/services.dart';
 import 'package:game_core/game_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,6 +18,9 @@ import '../../ui/quiz_bot.dart';
 import 'room_chat_view.dart';
 import 'waiting_parts.dart';
 import 'room_ui.dart';
+import '../../ui/haptics.dart';
+import '../game/game_widgets.dart' show FinishActions;
+import '../home_screen.dart';
 
 /// Players, code, categories, teams, ready + countdown, kick votes.
 /// Everything shown comes from the server's room_state, refreshed on every
@@ -291,6 +293,16 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
     nav.pop();
   }
 
+  /// The winner page's «الغرف»: leave and open the rooms list.
+  Future<void> _toRooms() async {
+    _gone = true;
+    final backend = context.app.backend;
+    final nav = Navigator.of(context);
+    await backend.leaveRoom(widget.roomId).catchError((_) {});
+    HomeShell.requests.value = HomePlace.rooms;
+    nav.pop();
+  }
+
   // --- Picks ---------------------------------------------------------------
 
   /// The picks this player controls: their own, or their team's when a
@@ -329,7 +341,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
     } else {
       return;
     }
-    HapticFeedback.selectionClick();
+    Haptics.selection();
     await _act(
       () => context.app.backend.pickCategories(widget.roomId, current),
     );
@@ -567,6 +579,25 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
                               t: teamLook(context, room, t),
                         },
                         modeColor: _modeColor(context, room),
+                        finish: FinishActions(
+                          wantsAgain: {
+                            for (final p in room.players)
+                              if (p.wantsAgain) p.userId,
+                          },
+                          players: room.players.length,
+                          modeName: room.modeName,
+                          playAgain: (wants) => _act(
+                            () => context.app.backend.playAgain(
+                              widget.roomId,
+                              wants: wants,
+                            ),
+                          ),
+                          toRooms: _toRooms,
+                          awards: () =>
+                              context.app.backend.matchAwards(widget.roomId),
+                          rate: (v) =>
+                              context.app.backend.rateMatch(widget.roomId, v),
+                        ),
                         onPlayer: (id) {
                           final p = room.player(id);
                           if (p != null) _gameMenu(room, p);
@@ -837,7 +868,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
         onPressed: _busy || (blocker != null && !ready)
             ? null
             : () {
-                HapticFeedback.lightImpact();
+                Haptics.light();
                 _act(
                   () => context.app.backend.setReady(
                     widget.roomId,

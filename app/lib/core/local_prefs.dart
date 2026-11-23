@@ -39,5 +39,8 @@ abstract final class LocalPrefs {
       write(key, jsonEncode(value));
 
   static const roomsMode = 'rooms.last_mode';
+
+  /// News ids this device opened (comma separated).
+  static const newsRead = 'news.read';
   static String createSettings(String mode) => 'create.last.$mode';
 }

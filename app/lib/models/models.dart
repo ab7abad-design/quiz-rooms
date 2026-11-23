@@ -164,10 +164,17 @@ class AccountInfo {
     this.tierRank = 0,
     this.testMode = false,
     this.bot,
+    this.vibrationOn = true,
   });
+
+  /// The «الاهتزاز» switch.
+  final bool vibrationOn;
 
   /// The player's quiz-bot: {color, face, extra} part keys (null = default).
   final Map<String, String>? bot;
+
+  /// On the paid tier (the same rank the upgrade page has always used).
+  bool get isGold => tierRank >= 20;
 
   /// May pick gold-only character parts.
   bool get goldCharacters => testMode || limits['gold_characters'] == true;
@@ -548,7 +555,15 @@ class PublicMessage {
     this.kind = 'text',
     this.reply,
     this.invite,
+    this.bot,
+    this.gold = false,
   });
+
+  /// The writer's quiz-bot part keys.
+  final Map<String, String>? bot;
+
+  /// The writer is on the paid tier.
+  final bool gold;
 
   final int id;
   final String userId;
@@ -683,4 +698,14 @@ class NewsItem {
   final DateTime publishAt;
   final DateTime? eventAt;
   final bool reminded;
+}
+
+/// Who is on the public chat page now, and who of them is typing.
+class ChatPresence {
+  const ChatPresence({this.online = 0, this.typing = const {}});
+
+  final int online;
+
+  /// User ids.
+  final Set<String> typing;
 }

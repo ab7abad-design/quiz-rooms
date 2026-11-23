@@ -47,7 +47,7 @@ void main() {
     expect(find.text('أهلين'), findsOneWidget);
   });
 
-  testWidgets('long-press: report or mute; muted messages disappear', (
+  testWidgets('tap a message: report or mute; muted messages disappear', (
     tester,
   ) async {
     final backend = FakeBackend();
@@ -55,13 +55,13 @@ void main() {
     backend.publicSays('u4', 'مزعج', 'رسالة مزعجة');
     await tester.pumpAndSettle();
 
-    await tester.longPress(find.text('رسالة مزعجة'));
+    await tester.tap(find.text('رسالة مزعجة'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('إبلاغ عن الرسالة'));
     await tester.pumpAndSettle();
     expect(backend.chatCalls.any((c) => c.startsWith('report')), isTrue);
 
-    await tester.longPress(find.text('رسالة مزعجة'));
+    await tester.tap(find.text('رسالة مزعجة'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('كتم مزعج'));
     await tester.pumpAndSettle();

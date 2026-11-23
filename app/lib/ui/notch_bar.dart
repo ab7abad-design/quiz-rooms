@@ -1,8 +1,8 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'look.dart';
 import 'motion.dart';
+import 'haptics.dart';
 
 /// One place in the bottom bar: an icon only (no label); [label] is read by
 /// screen readers.
@@ -78,7 +78,7 @@ class NotchBar extends StatelessWidget {
                         message: items[i].label,
                         child: InkResponse(
                           onTap: () {
-                            HapticFeedback.selectionClick();
+                            Haptics.selection();
                             onSelected(i);
                           },
                           radius: 28,

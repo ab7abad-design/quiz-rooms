@@ -1,3 +1,4 @@
+import 'package:brand/brand.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -121,4 +122,16 @@ String botSvg({
       '<rect x="25" y="43" width="70" height="55" rx="19" fill="#fff8f2" stroke="$dark" stroke-opacity=".35" stroke-width="2"/>'
       '$face${s(x, 'svg', '')}'
       '</svg>';
+}
+
+/// The main colour of [look]'s head (or the default colour's).
+Color? botMainColor(BuildContext context, BotLook look) {
+  final cfg = context.app.config;
+  final key = look.color ?? cfg?.setting<String>('character.default_color', '');
+  for (final p in cfg?.botParts ?? const <BotPart>[]) {
+    if (p.kind == 'color' && p.key == key) {
+      return GamePalette.parseColor(p.data['main']);
+    }
+  }
+  return null;
 }

@@ -1,10 +1,10 @@
 import 'package:brand/brand.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'look.dart';
 import 'motion.dart';
 import 'tint_text.dart';
+import 'haptics.dart';
 
 /// The clean flat button: a pill in one solid colour, a soft coloured glow
 /// under it, and a slight shrink when pressed. [color] defaults to the
@@ -72,7 +72,7 @@ class PillButton extends StatelessWidget {
       child: Pressable(
         onTap: enabled
             ? () {
-                HapticFeedback.selectionClick();
+                Haptics.selection();
                 onPressed!();
               }
             : null,

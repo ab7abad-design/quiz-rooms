@@ -84,14 +84,18 @@ void main() {
       find.text('تسجيل الدخول بـ Google وApple يُفعّل قريباً.'),
       findsOneWidget,
     );
-    // Hidden until sign-in.
-    expect(find.text('إحصائياتي'), findsNothing);
-    expect(find.byTooltip('تعديل الاسم'), findsNothing);
-    expect(find.text('الاشتراك'), findsNothing);
+    // Hidden until sign-in (the dashboard may show more to guests).
+    expect(find.text('75%'), findsNothing);
+    expect(find.text('عدّل اسمي وشخصيتي'), findsNothing);
+    expect(find.text('اشترك في ذهبي'), findsNothing);
+    expect(find.text('احفظ تقدّمك'), findsOneWidget);
 
-    // Settings open in a sheet.
-    await tester.tap(find.text('الإعدادات'));
-    await tester.pumpAndSettle();
+    // The switches are on the page.
+    await tester.scrollUntilVisible(
+      find.text('الأصوات'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('الأصوات'));
     await tester.pumpAndSettle();
     expect(backend.calls, contains('updateSettings sounds=false'));
@@ -107,12 +111,12 @@ void main() {
     await tester.tap(find.byTooltip('حسابي'));
     await tester.pumpAndSettle();
 
-    expect(find.text('إحصائياتي'), findsOneWidget);
     expect(find.text('75%'), findsOneWidget);
-    expect(find.text('حساب زائر'), findsNothing);
+    expect(find.text('player@test.local'), findsOneWidget);
+    expect(find.text('احفظ تقدّمك'), findsNothing);
     expect(find.textContaining('سجّل دخولك حتى لا تضيع'), findsNothing);
 
-    await tester.tap(find.byTooltip('تعديل الاسم'));
+    await tester.tap(find.text('عدّل اسمي وشخصيتي'));
     await tester.pumpAndSettle();
     // The field stops at the dashboard's limit (10 here) while typing.
     await tester.enterText(find.byType(TextField), 'اسم طويل جداً جداً');
@@ -122,7 +126,8 @@ void main() {
       10,
     );
     await tester.enterText(find.byType(TextField), 'أبو فهد');
-    await tester.tap(find.text('حفظ'));
+    await tester.pump();
+    await tester.tap(find.text('احفظ'));
     await tester.pumpAndSettle();
     expect(backend.calls, contains('updateProfile أبو فهد'));
     expect(find.text('أبو فهد'), findsOneWidget);

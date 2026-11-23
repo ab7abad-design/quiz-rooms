@@ -135,7 +135,10 @@ mixin FakeRooms {
   Future<void> rateMatch(String roomId, int value) async =>
       roomCalls.add('rate-match $value');
 
-  Future<List<MatchAward>> matchAwards(String roomId) async => const [];
+  /// What game_awards answers.
+  List<MatchAward> awards = const [];
+
+  Future<List<MatchAward>> matchAwards(String roomId) async => awards;
 
   Future<void> shuffleTeams(String roomId) async => roomCalls.add('shuffle');
 

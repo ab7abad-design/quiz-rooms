@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:game_core/game_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +10,7 @@ import '../rooms/room_ui.dart';
 import 'game_inputs.dart';
 import 'game_phases.dart';
 import 'game_widgets.dart';
+import '../../ui/haptics.dart';
 
 /// The match inside a room. Everything shown comes from the server's
 /// game_state, re-read on every room change. When this phone's timer hits
@@ -28,7 +28,11 @@ class GameView extends StatefulWidget {
     this.modeKey = '',
     this.teamLooks = const {},
     this.categoryImages = const {},
+    this.finish,
   });
+
+  /// The winner page's actions.
+  final FinishActions? finish;
 
   final String modeKey;
 
@@ -226,11 +230,11 @@ class _GameViewState extends State<GameView> {
           out.result != 'retry';
       switch (hidden ? 'saved' : out.result) {
         case 'correct':
-          HapticFeedback.mediumImpact();
+          Haptics.medium();
         case 'wrong' || 'retry':
-          HapticFeedback.heavyImpact();
+          Haptics.heavy();
         default:
-          HapticFeedback.selectionClick();
+          Haptics.selection();
       }
       setState(() => _outcome = out);
       await _refresh();
@@ -248,7 +252,7 @@ class _GameViewState extends State<GameView> {
     _busy = true;
     try {
       await _backend!.boardPick(widget.roomId, categoryId, level, slot: slot);
-      HapticFeedback.selectionClick();
+      Haptics.selection();
       await _refresh();
     } catch (e) {
       if (mounted) showRoomError(context, e);
@@ -263,7 +267,7 @@ class _GameViewState extends State<GameView> {
     _busy = true;
     try {
       await _backend!.useLifeline(widget.roomId, key, targetId: target);
-      HapticFeedback.selectionClick();
+      Haptics.selection();
       await _refresh();
     } catch (e) {
       if (mounted) showRoomError(context, e);
@@ -309,6 +313,7 @@ class _GameViewState extends State<GameView> {
       teamLooks: widget.teamLooks,
       categoryImages: widget.categoryImages,
       planned: _planned,
+      finish: widget.finish,
       onPlan: (key) => setState(() => _planned = key),
       mediaUrl: _backend!.mediaUrl,
       onAnswer: _answer,

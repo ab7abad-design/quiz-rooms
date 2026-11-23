@@ -15,6 +15,7 @@ import '../../ui/soft_card.dart';
 import '../../ui/speech_bubble.dart';
 import '../../ui/tint_text.dart';
 import 'room_ui.dart';
+import '../../ui/haptics.dart';
 
 /// A team's name and colour: the leader's name for it, else the dashboard's
 /// default (teams.tN_name / teams.tN_color), else «الفريق N».
@@ -674,7 +675,7 @@ class CategoryCard extends StatelessWidget {
         onTap: onTap == null
             ? null
             : () {
-                HapticFeedback.selectionClick();
+                Haptics.selection();
                 onTap!();
               },
         child: AnimatedContainer(

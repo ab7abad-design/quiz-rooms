@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
 import '../ui/notch_bar.dart';
-import '../ui/tint_text.dart';
 import 'account_tab.dart';
 import 'chat/public_chat_tab.dart';
 import 'modes/modes_tab.dart';
@@ -25,6 +24,16 @@ class HomeScreen extends StatefulWidget {
 class HomeShell extends State<HomeScreen> with WidgetsBindingObserver {
   HomePlace _place = HomePlace.modes;
 
+  /// A page outside the home (a finished room) asks for a place.
+  static final requests = ValueNotifier<HomePlace?>(null);
+
+  void _onRequest() {
+    final place = requests.value;
+    if (place == null) return;
+    requests.value = null;
+    go(place);
+  }
+
   /// The rooms page listens to this to open a given mode's tab.
   final roomsMode = ValueNotifier<String?>(null);
 
@@ -43,11 +52,22 @@ class HomeShell extends State<HomeScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    requests.addListener(_onRequest);
+    NewsSeen.unread.addListener(_redraw);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => NewsSeen.refresh(context.app),
+    );
+  }
+
+  void _redraw() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    requests.removeListener(_onRequest);
+    NewsSeen.unread.removeListener(_redraw);
     roomsMode.dispose();
     super.dispose();
   }
@@ -58,6 +78,7 @@ class HomeShell extends State<HomeScreen> with WidgetsBindingObserver {
       // Pick up dashboard changes and tell the server we're back.
       context.app.refreshConfigIfChanged().ignore();
       context.app.backend.touchLastSeen().ignore();
+      NewsSeen.refresh(context.app).ignore();
     }
   }
 
@@ -75,10 +96,10 @@ class HomeShell extends State<HomeScreen> with WidgetsBindingObserver {
       body: IndexedStack(
         index: _place.index,
         children: [
-          const _Page(title: 'nav.account', child: AccountTab()),
+          const AccountTab(),
           RoomsTab(modeRequest: roomsMode),
           const ModesTab(),
-          const _Page(title: 'nav.chat', child: PublicChatTab()),
+          const PublicChatTab(),
           const NewsTab(),
         ],
       ),
@@ -86,24 +107,14 @@ class HomeShell extends State<HomeScreen> with WidgetsBindingObserver {
         selected: _place.index,
         onSelected: (i) => go(HomePlace.values[i]),
         items: [
-          for (final (_, icon, key) in places)
-            NotchBarItem(icon: icon, label: context.t(key)),
+          for (final (place, icon, key) in places)
+            NotchBarItem(
+              icon: icon,
+              label: context.t(key),
+              dot: place == HomePlace.news && NewsSeen.unread.value > 0,
+            ),
         ],
       ),
     );
   }
-}
-
-/// Pages not redesigned yet (chat, account: A6) keep a simple title bar.
-class _Page extends StatelessWidget {
-  const _Page({required this.child, required this.title});
-
-  final Widget child;
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: TintText(context.tc(title))),
-    body: SafeArea(child: child),
-  );
 }

@@ -35,7 +35,11 @@ class PhaseContext {
     this.categoryImages = const {},
     this.planned,
     this.onPlan,
+    this.finish,
   });
+
+  /// The winner page's actions (play again, awards, rating, rooms).
+  final FinishActions? finish;
 
   final String modeKey;
 
@@ -582,4 +586,26 @@ Widget? outcomeLine(BuildContext context, AnswerOutcome? o) {
     ),
     _ => null,
   };
+}
+
+/// What the winner page can do, given by the room around the game.
+class FinishActions {
+  const FinishActions({
+    required this.wantsAgain,
+    required this.players,
+    required this.playAgain,
+    required this.toRooms,
+    required this.awards,
+    required this.rate,
+    this.modeName = '',
+  });
+
+  /// Players who pressed «العب مرة أخرى».
+  final Set<String> wantsAgain;
+  final int players;
+  final Future<void> Function(bool wants) playAgain;
+  final VoidCallback toRooms;
+  final Future<List<MatchAward>> Function() awards;
+  final Future<void> Function(int value) rate;
+  final String modeName;
 }

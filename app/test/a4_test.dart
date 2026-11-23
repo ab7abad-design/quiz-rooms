@@ -474,6 +474,12 @@ void main() {
     final semantics = tester.ensureSemantics();
     await pumpApp(tester, backend);
     check('home');
+    // A6: the account, chat and news pages too.
+    for (final tab in ['حسابي', 'المحادثة', 'آخر الأخبار']) {
+      await tester.tap(find.byTooltip(tab));
+      await tester.pumpAndSettle();
+      check(tab);
+    }
     await tester.tap(find.byTooltip('الغرف'));
     await tester.pumpAndSettle();
     check('rooms');

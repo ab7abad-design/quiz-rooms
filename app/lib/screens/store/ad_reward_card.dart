@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../ads/ad_provider.dart';
 import '../../core/app_state.dart';
 import '../../models/store.dart';
+import '../../ui/pill_button.dart';
+import '../../ui/soft_card.dart';
 import '../../ui/tint_text.dart';
 
 /// «شاهد إعلاناً»: opt-in rewarded ads where the dashboard places them
@@ -129,53 +131,40 @@ class _AdRewardCardState extends State<AdRewardCard> {
       );
     }
     final canWatch = active == null && !s.limitReached;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  active != null
-                      ? Icons.workspace_premium
-                      : Icons.smart_display,
-                  color: active != null
-                      ? BrandColors.accent
-                      : theme.colorScheme.primary,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: TintText(title, style: theme.textTheme.titleSmall),
-                ),
-              ],
-            ),
-            if (body != null) ...[
-              const SizedBox(height: AppSpacing.xs),
-              TintText(body, style: theme.textTheme.bodyMedium),
-            ],
-            if (canWatch) ...[
-              const SizedBox(height: AppSpacing.sm),
-              LinearProgressIndicator(
-                value: s.required == 0 ? 0 : s.watched / s.required,
+    return SoftCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(
+                active != null ? Icons.workspace_premium : Icons.smart_display,
+                color: active != null
+                    ? BrandColors.accent
+                    : theme.colorScheme.primary,
               ),
-              const SizedBox(height: AppSpacing.sm),
-              FilledButton.tonalIcon(
-                onPressed: _busy ? null : _watch,
-                icon: _busy
-                    ? const SizedBox.square(
-                        dimension: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.play_circle),
-                label: TintText(
-                  context.tc('ads.watch', {'n': s.watched, 'm': s.required}),
-                ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: TintText(title, style: theme.textTheme.titleSmall),
               ),
             ],
+          ),
+          if (body != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            TintText(body, style: theme.textTheme.bodyMedium),
           ],
-        ),
+          if (canWatch) ...[
+            const SizedBox(height: AppSpacing.md),
+            PillButton(
+              height: 46,
+              icon: Icons.play_circle_rounded,
+              color: Colors.white.withValues(alpha: .12),
+              progress: s.required == 0 ? 0 : s.watched / s.required,
+              label: context.tc('ads.watch', {'n': s.watched, 'm': s.required}),
+              onPressed: _busy ? null : _watch,
+            ),
+          ],
+        ],
       ),
     );
   }

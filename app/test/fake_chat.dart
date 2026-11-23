@@ -69,8 +69,22 @@ mixin FakeChat {
 
   Future<void> closePublicChat() async {}
 
+  final _presence = StreamController<ChatPresence>.broadcast();
+
+  /// [online] players on the chat page, [typing] of them typing.
+  void presenceIs(int online, [Set<String> typing = const {}]) =>
+      _presence.add(ChatPresence(online: online, typing: typing));
+
+  Stream<ChatPresence> publicPresence() => _presence.stream;
+
+  Future<void> setChatTyping(bool typing) async =>
+      chatCalls.add('typing $typing');
+
+  /// A message as the server would send it, with every field.
+  void publicMessage(PublicMessage m) => _public.add(PublicMessageAdded(m));
+
   Future<void> sendPublicChat(String text, {int? replyTo}) async {
-    chatCalls.add('public $text');
+    chatCalls.add(replyTo == null ? 'public $text' : 'public $text ↩$replyTo');
     publicSays(myId, 'أنا', text);
   }
 
