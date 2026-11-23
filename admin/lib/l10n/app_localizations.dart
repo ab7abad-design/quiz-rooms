@@ -3189,6 +3189,234 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أسئلة كل مستوى في اللوحة (اختيار 2 يحتاج ضعف الأسئلة المعتمدة في كل فئة)'**
   String get paramBoardQuestionsPerLevel;
+
+  /// No description provided for @importButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد أسئلة'**
+  String get importButton;
+
+  /// No description provided for @importTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد أسئلة'**
+  String get importTitle;
+
+  /// No description provided for @importSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب الأسئلة من أي ذكاء اصطناعي، ثم الصق ما أعطاك. كل سؤال يُفحص قبل الحفظ، ويدخل بانتظار المراجعة.'**
+  String get importSubtitle;
+
+  /// No description provided for @importBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع للأسئلة'**
+  String get importBack;
+
+  /// No description provided for @importStep1.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب الأسئلة من الذكاء الاصطناعي'**
+  String get importStep1;
+
+  /// No description provided for @importStep1Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسخ التعليمات والصقها في محادثة الذكاء الاصطناعي (Claude أو ChatGPT أو Gemini)، ثم اكتب بعدها طلبك، مثل: «أعطني 30 سؤالاً عن الدوري السعودي». يمكنك أن ترفق له ملف PDF ليصنع منه الأسئلة.'**
+  String get importStep1Body;
+
+  /// No description provided for @importCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسخ التعليمات'**
+  String get importCopy;
+
+  /// No description provided for @importCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'نُسخت التعليمات، الصقها في محادثة الذكاء الاصطناعي'**
+  String get importCopied;
+
+  /// No description provided for @importShowInstructions.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض التعليمات'**
+  String get importShowInstructions;
+
+  /// No description provided for @importClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق'**
+  String get importClose;
+
+  /// No description provided for @importStep2.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصق ما أعطاك'**
+  String get importStep2;
+
+  /// No description provided for @importStep2Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصق الرد كما هو (حتى لو فيه كلام قبل الأسئلة أو بعدها)، أو اختر ملفاً حفظته منه.'**
+  String get importStep2Body;
+
+  /// No description provided for @importPasteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصق هنا…'**
+  String get importPasteHint;
+
+  /// No description provided for @importCheck.
+  ///
+  /// In ar, this message translates to:
+  /// **'افحص الأسئلة'**
+  String get importCheck;
+
+  /// No description provided for @importPickFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر ملفاً (json أو txt)'**
+  String get importPickFile;
+
+  /// No description provided for @importStep3.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع وأدخل'**
+  String get importStep3;
+
+  /// No description provided for @importSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'صالح: {good} · فيه مشكلة: {bad}. الأسئلة التي فيها مشكلة لا تُدخل؛ صحّحها في النص وافحص مرة أخرى.'**
+  String importSummary(int good, int bad);
+
+  /// No description provided for @importSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل {n} سؤالاً بانتظار المراجعة'**
+  String importSave(int n);
+
+  /// No description provided for @importSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُدخل {n} سؤالاً. تجدها في الأسئلة بحالة «بانتظار المراجعة».'**
+  String importSaved(int n);
+
+  /// No description provided for @importLevel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستوى {n}'**
+  String importLevel(int n);
+
+  /// No description provided for @importCorrect.
+  ///
+  /// In ar, this message translates to:
+  /// **'{text} (الصحيحة)'**
+  String importCorrect(String text);
+
+  /// No description provided for @importFormatOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجابة واحدة'**
+  String get importFormatOne;
+
+  /// No description provided for @importFormatCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} إجابات بالضبط'**
+  String importFormatCount(int n);
+
+  /// No description provided for @importFormatRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {min} إلى {max} عناصر'**
+  String importFormatRange(int min, int max);
+
+  /// No description provided for @importPromptIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت تكتب أسئلة لتطبيق مسابقات عربي للاعبين في السعودية والخليج. أعطني الأسئلة بصيغة JSON فقط، دون أي شرح قبلها أو بعدها، على هذا الشكل:'**
+  String get importPromptIntro;
+
+  /// No description provided for @importPromptRules.
+  ///
+  /// In ar, this message translates to:
+  /// **'القواعد:\n1. c هي الفئة، واكتبها حرفياً كما في هذه القائمة فقط (التصنيف/الفئة):\n{categories}\n\n2. f هو شكل السؤال، واحد من هذه (وبين القوسين عدد الإجابات):\n{formats}\n\n3. l هو المستوى: 1 سهل، 2 متوسط، 3 صعب.\n4. q نص السؤال، و a قائمة الإجابات:\n- في الخيارات المتعددة ضع * قبل الإجابة الصحيحة الوحيدة.\n- في توب تن رتّب الإجابات من الأشهر إلى الأندر.\n- في رتّب العناصر اكتب العناصر بترتيبها الصحيح.\n- في الكتابة والخداع إجابة واحدة.\n5. لكتابة صيغ أخرى مقبولة للإجابة نفسها افصل بينها بالعلامة | مثل: أبوظبي|ابوظبي\n6. معلومات صحيحة ومؤكدة وثابتة مع الوقت، بلا تكرار، بالعربية الواضحة.\n\nطلبي:'**
+  String importPromptRules(String categories, String formats);
+
+  /// No description provided for @importErrJson.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم أجد أسئلة بصيغة JSON في النص. الصق رد الذكاء الاصطناعي كاملاً.'**
+  String get importErrJson;
+
+  /// No description provided for @importErrCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفئة «{name}» غير موجودة في البنك'**
+  String importErrCategory(String name);
+
+  /// No description provided for @importErrFormat.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشكل «{name}» غير معروف'**
+  String importErrFormat(String name);
+
+  /// No description provided for @importErrLevel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستوى يجب أن يكون من 1 إلى {max}'**
+  String importErrLevel(int max);
+
+  /// No description provided for @importErrPrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص السؤال فارغ'**
+  String get importErrPrompt;
+
+  /// No description provided for @importErrAnswers.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجابات ناقصة أو فيها إجابة فارغة'**
+  String get importErrAnswers;
+
+  /// No description provided for @importErrCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الإجابات لهذا الشكل: {n}'**
+  String importErrCount(String n);
+
+  /// No description provided for @importErrOneCorrect.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن تكون إجابة صحيحة واحدة بالضبط (عليها *)'**
+  String get importErrOneCorrect;
+
+  /// No description provided for @importErrNoModes.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد نمط لعب يقبل هذا الشكل'**
+  String get importErrNoModes;
+
+  /// No description provided for @importErrDuplicate.
+  ///
+  /// In ar, this message translates to:
+  /// **'السؤال موجود في البنك في الفئة نفسها'**
+  String get importErrDuplicate;
+
+  /// No description provided for @importErrDuplicateInFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'السؤال مكرر في النص نفسه'**
+  String get importErrDuplicateInFile;
+
+  /// No description provided for @importErrServer.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفضه الخادم: {message}'**
+  String importErrServer(String message);
 }
 
 class _AppLocalizationsDelegate

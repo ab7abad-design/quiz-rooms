@@ -588,7 +588,10 @@ class _CategoryTile extends StatelessWidget {
               child: Opacity(
                 opacity: enabled ? 1 : .4,
                 child: Image.network(
-                  backend.fileUrl('app-assets', category['icon_path'] as String),
+                  backend.fileUrl(
+                    'app-assets',
+                    category['icon_path'] as String,
+                  ),
                   width: 40,
                   height: 40,
                   fit: BoxFit.cover,
@@ -668,7 +671,10 @@ class _CategoryTile extends StatelessWidget {
                     picked = await pickMedia(video: false);
                   } catch (_) {
                     if (context.mounted) {
-                      showErrorSnack(context, UserMessage(l10n.mediaUnreadable));
+                      showErrorSnack(
+                        context,
+                        UserMessage(l10n.mediaUnreadable),
+                      );
                     }
                     return;
                   }
@@ -686,16 +692,16 @@ class _CategoryTile extends StatelessWidget {
                       context,
                       UserMessage(
                         l10n.mediaTooBig(
-                          (picked.bytes.length / (1024 * 1024))
-                              .toStringAsFixed(1),
+                          (picked.bytes.length / (1024 * 1024)).toStringAsFixed(
+                            1,
+                          ),
                           (max / (1024 * 1024)).toStringAsFixed(1),
                         ),
                       ),
                     );
                     return;
                   }
-                  final path =
-                      'categories/${mediaFileName(picked.extension)}';
+                  final path = 'categories/${mediaFileName(picked.extension)}';
                   await act(() async {
                     await backend.uploadFile(
                       'app-assets',

@@ -1707,4 +1707,151 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get paramBoardQuestionsPerLevel =>
       'أسئلة كل مستوى في اللوحة (اختيار 2 يحتاج ضعف الأسئلة المعتمدة في كل فئة)';
+
+  @override
+  String get importButton => 'استيراد أسئلة';
+
+  @override
+  String get importTitle => 'استيراد أسئلة';
+
+  @override
+  String get importSubtitle =>
+      'اطلب الأسئلة من أي ذكاء اصطناعي، ثم الصق ما أعطاك. كل سؤال يُفحص قبل الحفظ، ويدخل بانتظار المراجعة.';
+
+  @override
+  String get importBack => 'رجوع للأسئلة';
+
+  @override
+  String get importStep1 => 'اطلب الأسئلة من الذكاء الاصطناعي';
+
+  @override
+  String get importStep1Body =>
+      'انسخ التعليمات والصقها في محادثة الذكاء الاصطناعي (Claude أو ChatGPT أو Gemini)، ثم اكتب بعدها طلبك، مثل: «أعطني 30 سؤالاً عن الدوري السعودي». يمكنك أن ترفق له ملف PDF ليصنع منه الأسئلة.';
+
+  @override
+  String get importCopy => 'انسخ التعليمات';
+
+  @override
+  String get importCopied =>
+      'نُسخت التعليمات، الصقها في محادثة الذكاء الاصطناعي';
+
+  @override
+  String get importShowInstructions => 'عرض التعليمات';
+
+  @override
+  String get importClose => 'إغلاق';
+
+  @override
+  String get importStep2 => 'الصق ما أعطاك';
+
+  @override
+  String get importStep2Body =>
+      'الصق الرد كما هو (حتى لو فيه كلام قبل الأسئلة أو بعدها)، أو اختر ملفاً حفظته منه.';
+
+  @override
+  String get importPasteHint => 'الصق هنا…';
+
+  @override
+  String get importCheck => 'افحص الأسئلة';
+
+  @override
+  String get importPickFile => 'اختر ملفاً (json أو txt)';
+
+  @override
+  String get importStep3 => 'راجع وأدخل';
+
+  @override
+  String importSummary(int good, int bad) {
+    return 'صالح: $good · فيه مشكلة: $bad. الأسئلة التي فيها مشكلة لا تُدخل؛ صحّحها في النص وافحص مرة أخرى.';
+  }
+
+  @override
+  String importSave(int n) {
+    return 'أدخل $n سؤالاً بانتظار المراجعة';
+  }
+
+  @override
+  String importSaved(int n) {
+    return 'أُدخل $n سؤالاً. تجدها في الأسئلة بحالة «بانتظار المراجعة».';
+  }
+
+  @override
+  String importLevel(int n) {
+    return 'المستوى $n';
+  }
+
+  @override
+  String importCorrect(String text) {
+    return '$text (الصحيحة)';
+  }
+
+  @override
+  String get importFormatOne => 'إجابة واحدة';
+
+  @override
+  String importFormatCount(int n) {
+    return '$n إجابات بالضبط';
+  }
+
+  @override
+  String importFormatRange(int min, int max) {
+    return 'من $min إلى $max عناصر';
+  }
+
+  @override
+  String get importPromptIntro =>
+      'أنت تكتب أسئلة لتطبيق مسابقات عربي للاعبين في السعودية والخليج. أعطني الأسئلة بصيغة JSON فقط، دون أي شرح قبلها أو بعدها، على هذا الشكل:';
+
+  @override
+  String importPromptRules(String categories, String formats) {
+    return 'القواعد:\n1. c هي الفئة، واكتبها حرفياً كما في هذه القائمة فقط (التصنيف/الفئة):\n$categories\n\n2. f هو شكل السؤال، واحد من هذه (وبين القوسين عدد الإجابات):\n$formats\n\n3. l هو المستوى: 1 سهل، 2 متوسط، 3 صعب.\n4. q نص السؤال، و a قائمة الإجابات:\n- في الخيارات المتعددة ضع * قبل الإجابة الصحيحة الوحيدة.\n- في توب تن رتّب الإجابات من الأشهر إلى الأندر.\n- في رتّب العناصر اكتب العناصر بترتيبها الصحيح.\n- في الكتابة والخداع إجابة واحدة.\n5. لكتابة صيغ أخرى مقبولة للإجابة نفسها افصل بينها بالعلامة | مثل: أبوظبي|ابوظبي\n6. معلومات صحيحة ومؤكدة وثابتة مع الوقت، بلا تكرار، بالعربية الواضحة.\n\nطلبي:';
+  }
+
+  @override
+  String get importErrJson =>
+      'لم أجد أسئلة بصيغة JSON في النص. الصق رد الذكاء الاصطناعي كاملاً.';
+
+  @override
+  String importErrCategory(String name) {
+    return 'الفئة «$name» غير موجودة في البنك';
+  }
+
+  @override
+  String importErrFormat(String name) {
+    return 'الشكل «$name» غير معروف';
+  }
+
+  @override
+  String importErrLevel(int max) {
+    return 'المستوى يجب أن يكون من 1 إلى $max';
+  }
+
+  @override
+  String get importErrPrompt => 'نص السؤال فارغ';
+
+  @override
+  String get importErrAnswers => 'الإجابات ناقصة أو فيها إجابة فارغة';
+
+  @override
+  String importErrCount(String n) {
+    return 'عدد الإجابات لهذا الشكل: $n';
+  }
+
+  @override
+  String get importErrOneCorrect =>
+      'يجب أن تكون إجابة صحيحة واحدة بالضبط (عليها *)';
+
+  @override
+  String get importErrNoModes => 'لا يوجد نمط لعب يقبل هذا الشكل';
+
+  @override
+  String get importErrDuplicate => 'السؤال موجود في البنك في الفئة نفسها';
+
+  @override
+  String get importErrDuplicateInFile => 'السؤال مكرر في النص نفسه';
+
+  @override
+  String importErrServer(String message) {
+    return 'رفضه الخادم: $message';
+  }
 }

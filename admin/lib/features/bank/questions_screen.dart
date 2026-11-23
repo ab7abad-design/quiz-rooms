@@ -6,6 +6,7 @@ import '../../backend/admin_backend.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/common.dart';
 import 'question_editor.dart';
+import 'question_import_screen.dart';
 
 /// Questions: filter by status / category / format, search, review, open
 /// the editor. Writers add; reviewers approve, reject, disable.
@@ -100,6 +101,9 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
 
   /// null = list; '' = new question; otherwise the question being edited.
   String? _editing;
+
+  /// The import page is open.
+  bool _importing = false;
   BankLookups? _lookups;
 
   void _refresh() => setState(() => _version++);
@@ -232,6 +236,20 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
     return AsyncLoader<BankLookups>(
       load: () async => _lookups ??= await BankLookups.load(backend),
       builder: (context, lookups, _) {
+        if (_importing) {
+          return QuestionImportScreen(
+            lookups: lookups,
+            onClose: (saved) => setState(() {
+              _importing = false;
+              if (saved > 0) {
+                _status = 'pending';
+                _page = 0;
+                _selected.clear();
+              }
+              _version++;
+            }),
+          );
+        }
         final editing = _editing;
         if (editing != null) {
           return QuestionEditor(
@@ -251,6 +269,12 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
               title: l10n.sectionQuestions,
               subtitle: l10n.questionsSubtitle,
               actions: [
+                if (writer)
+                  OutlinedButton.icon(
+                    onPressed: () => setState(() => _importing = true),
+                    icon: const Icon(Icons.upload_file),
+                    label: Text(l10n.importButton),
+                  ),
                 if (writer)
                   FilledButton.icon(
                     onPressed: () => setState(() => _editing = ''),
