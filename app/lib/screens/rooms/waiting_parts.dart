@@ -227,25 +227,20 @@ class _Dashed extends CustomPainter {
   bool shouldRepaint(_Dashed old) => old.color != color;
 }
 
-/// The host's «تكوين الفرق» card: solo/teams, number of teams, joining
-/// (free / random), shuffle, and a note about leaders.
+/// The host's «تكوين الفرق» card in a team room: joining (free / random),
+/// shuffle, and a note about leaders. Solo or teams and how many teams are
+/// chosen on the create page.
 class TeamSetupCard extends StatelessWidget {
   const TeamSetupCard({
     super.key,
     required this.room,
     required this.busy,
-    required this.maxTeams,
-    required this.onTeams,
-    required this.onCount,
     required this.onJoin,
     required this.onShuffle,
   });
 
   final RoomSnapshot room;
   final bool busy;
-  final int maxTeams;
-  final ValueChanged<bool> onTeams;
-  final ValueChanged<int> onCount;
   final ValueChanged<String> onJoin;
   final VoidCallback onShuffle;
 
@@ -257,93 +252,40 @@ class TeamSetupCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SegmentedButton<bool>(
+          TintText(
+            context.tc('waiting.team_setup'),
+            style: theme.textTheme.titleSmall,
+          ),
+          TintText(
+            context.tc('waiting.per_team', {'n': room.teamCapacity}),
+            style: theme.textTheme.bodySmall?.copyWith(color: p.sub),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SegmentedButton<String>(
             showSelectedIcon: false,
             segments: [
               ButtonSegment(
-                value: false,
-                label: TintText(context.tc('waiting.solo')),
+                value: 'free',
+                label: TintText(context.tc('waiting.join_free')),
               ),
               ButtonSegment(
-                value: true,
-                label: TintText(context.tc('waiting.teams_mode')),
+                value: 'random',
+                label: TintText(context.tc('waiting.join_random')),
               ),
             ],
-            selected: {room.teamsEnabled},
-            onSelectionChanged: busy ? null : (s) => onTeams(s.single),
+            selected: {room.teamJoin},
+            onSelectionChanged: busy ? null : (s) => onJoin(s.single),
           ),
-          if (room.teamsEnabled) ...[
-            const SizedBox(height: AppSpacing.md),
-            TintText(
-              context.tc('waiting.team_setup'),
-              style: theme.textTheme.titleSmall,
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      TintText(context.tc('waiting.teams_count')),
-                      TintText(
-                        context.tc('waiting.per_team', {
-                          'n': room.teamCapacity,
-                        }),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: p.sub,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: '−',
-                  onPressed: busy || room.teamCount <= 2
-                      ? null
-                      : () => onCount(room.teamCount - 1),
-                  icon: const Icon(Icons.remove_circle_outline_rounded),
-                ),
-                TintText(
-                  '${room.teamCount}',
-                  style: theme.textTheme.titleLarge,
-                ),
-                IconButton(
-                  tooltip: '+',
-                  onPressed: busy || room.teamCount >= maxTeams
-                      ? null
-                      : () => onCount(room.teamCount + 1),
-                  icon: const Icon(Icons.add_circle_outline_rounded),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            SegmentedButton<String>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(
-                  value: 'free',
-                  label: TintText(context.tc('waiting.join_free')),
-                ),
-                ButtonSegment(
-                  value: 'random',
-                  label: TintText(context.tc('waiting.join_random')),
-                ),
-              ],
-              selected: {room.teamJoin},
-              onSelectionChanged: busy ? null : (s) => onJoin(s.single),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            TextButton.icon(
-              onPressed: busy ? null : onShuffle,
-              icon: const Icon(Icons.shuffle_rounded),
-              label: TintText(context.tc('waiting.shuffle')),
-            ),
-            TintText(
-              context.tc('waiting.leader_note'),
-              style: theme.textTheme.bodySmall?.copyWith(color: p.sub),
-            ),
-          ],
+          const SizedBox(height: AppSpacing.sm),
+          TextButton.icon(
+            onPressed: busy ? null : onShuffle,
+            icon: const Icon(Icons.shuffle_rounded),
+            label: TintText(context.tc('waiting.shuffle')),
+          ),
+          TintText(
+            context.tc('waiting.leader_note'),
+            style: theme.textTheme.bodySmall?.copyWith(color: p.sub),
+          ),
         ],
       ),
     );

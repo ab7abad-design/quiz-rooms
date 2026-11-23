@@ -44,12 +44,15 @@ mixin FakeRooms {
 
   Future<List<CategoryGroup>> categoryTree(String modeKey) async => groups;
 
-  Future<List<RoomSummary>> listRooms(String modeKey) async => openRooms;
+  Future<List<RoomSummary>> listRooms(String modeKey) async {
+    roomCalls.add('list $modeKey');
+    return openRooms;
+  }
 
   /// Board rooms: complete categories (null = all of them).
   Set<String>? completeCategories;
 
-  Future<Set<String>> boardCategories(String roomId) async =>
+  Future<Set<String>> roomCategories(String roomId) async =>
       completeCategories ??
       {
         for (final g in groups)
@@ -64,6 +67,11 @@ mixin FakeRooms {
 
   Future<String> createRoom(String modeKey, RoomSettings settings) async {
     roomCalls.add('create $modeKey groups=${settings.groupIds}');
+    if (settings.teams != null) {
+      roomCalls.add(
+        'create teams=${settings.teams} count=${settings.teamCount}',
+      );
+    }
     return code;
   }
 

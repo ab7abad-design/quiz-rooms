@@ -12,9 +12,10 @@ import 'support.dart';
 /// Enters a room whose match is already in [game].
 Future<FakeBackend> startGame(
   WidgetTester tester,
-  Map<String, dynamic> game,
-) async {
-  final backend = FakeBackend()..game = game;
+  Map<String, dynamic> game, [
+  FakeBackend? fake,
+]) async {
+  final backend = (fake ?? FakeBackend())..game = game;
   await enterWaitingRoom(tester, backend);
   backend.status = RoomStatus.playing;
   backend.serverChanged();

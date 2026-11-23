@@ -1854,4 +1854,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String importErrServer(String message) {
     return 'رفضه الخادم: $message';
   }
+
+  @override
+  String get modeSteps => 'خطوات «كيف تلعب» (سطر لكل خطوة)';
+
+  @override
+  String get modeStepsHelp => 'تظهر مرقمة في صفحة النمط الكاملة فوق الشرح';
+
+  @override
+  String get modeCover => 'صورة صفحة النمط';
+
+  @override
+  String get modeCoverRemove => 'إزالة الصورة';
 }

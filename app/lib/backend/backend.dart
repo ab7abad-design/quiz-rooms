@@ -83,9 +83,10 @@ abstract class Backend {
   /// Groups and their enabled categories for [modeKey]'s question bank.
   Future<List<CategoryGroup>> categoryTree(String modeKey);
 
-  /// Category board room: the categories complete enough to pick (a
-  /// question at every level of this room's board).
-  Future<Set<String>> boardCategories(String roomId);
+  /// The categories that can be played in the room: on the board, those
+  /// with questions at every level; elsewhere, those with an approved
+  /// question for the room's mode.
+  Future<Set<String>> roomCategories(String roomId);
 
   /// Open public rooms of a mode that still wait for players.
   Future<List<RoomSummary>> listRooms(String modeKey);

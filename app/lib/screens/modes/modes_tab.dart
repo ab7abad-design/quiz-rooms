@@ -333,12 +333,83 @@ class ModePanel extends StatelessWidget {
                   const SizedBox(height: AppSpacing.lg),
                   Expanded(
                     child: SingleChildScrollView(
-                      child: TintText(
-                        mode.description,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: Colors.white,
-                          height: 1.7,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (mode.coverUrl != null) ...[
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.card,
+                              ),
+                              child: AspectRatio(
+                                aspectRatio: 16 / 9,
+                                child: Image.network(
+                                  mode.coverUrl!,
+                                  fit: BoxFit.cover,
+                                  excludeFromSemantics: true,
+                                  errorBuilder: (_, _, _) =>
+                                      const SizedBox.shrink(),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.lg),
+                          ],
+                          if (mode.howSteps.isNotEmpty) ...[
+                            TintText(
+                              context.tc('modes.how_to_play'),
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            for (final (i, step) in mode.howSteps.indexed)
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: AppSpacing.sm,
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Container(
+                                      width: 28,
+                                      height: 28,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withValues(
+                                          alpha: .22,
+                                        ),
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: TintText(
+                                        '${i + 1}',
+                                        style: theme.textTheme.labelLarge
+                                            ?.copyWith(color: Colors.white),
+                                      ),
+                                    ),
+                                    const SizedBox(width: AppSpacing.sm),
+                                    Expanded(
+                                      child: TintText(
+                                        step,
+                                        style: theme.textTheme.bodyLarge
+                                            ?.copyWith(
+                                              color: Colors.white,
+                                              height: 1.6,
+                                            ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            const SizedBox(height: AppSpacing.md),
+                          ],
+                          TintText(
+                            mode.description,
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              color: Colors.white,
+                              height: 1.7,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

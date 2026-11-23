@@ -643,5 +643,9 @@
   "importErrDuplicate": "السؤال موجود في البنك في الفئة نفسها",
   "importErrDuplicateInFile": "السؤال مكرر في النص نفسه",
   "importErrServer": "رفضه الخادم: {message}",
-  "@importErrServer": {"placeholders":{"message":{"type":"String"}}}
+  "@importErrServer": {"placeholders":{"message":{"type":"String"}}},
+  "modeSteps": "خطوات «كيف تلعب» (سطر لكل خطوة)",
+  "modeStepsHelp": "تظهر مرقمة في صفحة النمط الكاملة فوق الشرح",
+  "modeCover": "صورة صفحة النمط",
+  "modeCoverRemove": "إزالة الصورة"
 }

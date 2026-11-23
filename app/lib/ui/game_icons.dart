@@ -20,4 +20,26 @@ abstract final class GameIcons {
   };
 
   static IconData of(String? key) => _byKey[key] ?? fallback;
+
+  /// Icons for the bottom bar's places (settings theme.nav_icon_*).
+  static const _nav = <String, IconData>{
+    'person': Icons.person_rounded,
+    'face': Icons.face_rounded,
+    'star': Icons.star_rounded,
+    'grid': Icons.grid_view_rounded,
+    'door': Icons.meeting_room_rounded,
+    'home': Icons.home_rounded,
+    'gamepad': Icons.sports_esports_rounded,
+    'trophy': Icons.emoji_events_rounded,
+    'bolt': Icons.bolt_rounded,
+    'puzzle': Icons.extension_rounded,
+    'chat': Icons.chat_bubble_rounded,
+    'forum': Icons.forum_rounded,
+    'megaphone': Icons.campaign_rounded,
+    'news': Icons.newspaper_rounded,
+    'bell': Icons.notifications_rounded,
+  };
+
+  static IconData nav(String? key, String fallback) =>
+      _nav[key] ?? _nav[fallback] ?? Icons.circle;
 }

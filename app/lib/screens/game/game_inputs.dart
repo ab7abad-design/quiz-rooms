@@ -66,7 +66,11 @@ class AnswerOption extends StatelessWidget {
     this.removed = false,
     this.dimmed = false,
     this.tag,
+    this.right = false,
   });
+
+  /// The board's verdict at once: the pick was right (green).
+  final bool right;
 
   static const letters = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح'];
 
@@ -88,7 +92,13 @@ class AnswerOption extends StatelessWidget {
     final theme = Theme.of(context);
     final p = context.palette;
     final good = theme.extension<BrandExtras>()?.success ?? BrandColors.success;
-    final fill = wrong ? theme.colorScheme.error : good;
+    // A pick is the dashboard's colour (yellow); only a verdict is green
+    // or red.
+    final fill = wrong
+        ? theme.colorScheme.error
+        : right
+        ? good
+        : pickedColor(context);
     final mine = tag != null;
     final bg = picked
         ? fill
@@ -102,9 +112,10 @@ class AnswerOption extends StatelessWidget {
         : mine
         ? p.title.withValues(alpha: .5)
         : Colors.white.withValues(alpha: .14);
-    // The green is light: dark words on it keep the contrast.
     final fg = picked
-        ? (wrong ? Colors.white : p.ink)
+        ? (ThemeData.estimateBrightnessForColor(fill) == Brightness.light
+              ? p.ink
+              : Colors.white)
         : removed
         ? Colors.white.withValues(alpha: .6)
         : Colors.white;
@@ -206,6 +217,7 @@ class ChoiceInput extends StatelessWidget {
                 text: o.text,
                 picked: me.choice == o.id,
                 wrong: ctx.showsVerdict && !me.correct,
+                right: ctx.showsVerdict && me.correct,
                 removed: o.removed,
                 dimmed: me.finished && me.choice != o.id,
                 onTap: me.finished || !ctx.canAnswer
@@ -288,8 +300,10 @@ class _AnswerFieldState extends State<AnswerField> {
       expand: widget.stacked,
       height: widget.stacked ? 56 : 46,
       color: sent == null ? null : Colors.white.withValues(alpha: .18),
+      // A drawn tick: ✓ is not in the bundled fonts.
+      icon: sent != null ? Icons.check_rounded : null,
       label: sent != null
-          ? context.tc('game.question.sent')
+          ? context.tc('game.question.sent_done')
           : widget.sendLabel ?? context.tc('game.question.answer_send'),
       onPressed: widget.enabled ? _send : null,
     );
@@ -455,7 +469,8 @@ class _OrderInputState extends State<OrderInput> {
           const SizedBox(height: AppSpacing.sm),
           PillButton(
             color: Colors.white.withValues(alpha: .18),
-            label: context.tc('game.question.sent'),
+            icon: Icons.check_rounded,
+            label: context.tc('game.question.sent_done'),
             onPressed: null,
           ),
         ],
@@ -638,3 +653,10 @@ class BluffWriteInput extends StatelessWidget {
     );
   }
 }
+
+/// The colour of the answer a player picks (setting theme.picked_color).
+Color pickedColor(BuildContext context) =>
+    GamePalette.parseColor(
+      context.app.config?.settings['theme.picked_color'],
+    ) ??
+    context.palette.title;

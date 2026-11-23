@@ -29,7 +29,11 @@ class NotchBar extends StatelessWidget {
     required this.items,
     required this.selected,
     required this.onSelected,
+    this.buttonColor,
   });
+
+  /// The selected place's round button (null = the action colour).
+  final Color? buttonColor;
 
   final List<NotchBarItem> items;
   final int selected;
@@ -42,6 +46,12 @@ class NotchBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final button = buttonColor ?? p.accent;
+    final onButton = buttonColor == null
+        ? p.onAccent
+        : ThemeData.estimateBrightnessForColor(button) == Brightness.light
+        ? p.ink
+        : Colors.white;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final bottom = MediaQuery.paddingOf(context).bottom;
     final duration = Motion.reduced(context) ? Duration.zero : Motion.fast;
@@ -104,10 +114,10 @@ class NotchBar extends StatelessWidget {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: p.accent,
+                        color: button,
                         boxShadow: [
                           BoxShadow(
-                            color: p.accent.withValues(alpha: .5),
+                            color: button.withValues(alpha: .5),
                             blurRadius: 18,
                             spreadRadius: -6,
                             offset: const Offset(0, 8),
@@ -119,7 +129,7 @@ class NotchBar extends StatelessWidget {
                         child: Icon(
                           items[selected].icon,
                           key: ValueKey(selected),
-                          color: p.onAccent,
+                          color: onButton,
                           size: 26,
                         ),
                       ),

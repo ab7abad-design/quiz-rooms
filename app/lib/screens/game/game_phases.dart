@@ -1197,7 +1197,7 @@ class RevealPhase extends StatelessWidget {
                       tag: at == 0
                           ? null
                           : ok
-                          ? context.tc('game.reveal.in_place')
+                          ? context.tc('game.reveal.in_place_tag')
                           : context.tc('game.reveal.you_put', {'n': at}),
                     );
                   },
@@ -1402,7 +1402,7 @@ class _BluffCard extends StatelessWidget {
             : name,
     ].join('، ');
     final tag = b.correct
-        ? context.tc('game.reveal.the_answer')
+        ? context.tc('game.reveal.the_answer_tag')
         : authors.isEmpty
         ? null
         : context.tc('game.reveal.bluff_of', {'names': authors});

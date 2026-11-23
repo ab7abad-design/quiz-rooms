@@ -30,7 +30,7 @@ Future<void> enterWaitingRoom(WidgetTester tester, FakeBackend backend) async {
 }
 
 void main() {
-  testWidgets('empty list invites to create; create needs a group', (
+  testWidgets('empty list invites to create; «الكل» or chosen groups', (
     tester,
   ) async {
     final backend = FakeBackend();
@@ -40,8 +40,15 @@ void main() {
     await tester.tap(find.text('أنشئ غرفة سؤال سريع'));
     await tester.pumpAndSettle();
     final submit = find.widgetWithText(PillButton, 'إنشاء الغرفة');
-    expect(tester.widget<PillButton>(submit).onPressed, isNull);
+    // «الكل» is on at first, so the room can be created at once.
+    expect(tester.widget<PillButton>(submit).onPressed, isNotNull);
 
+    // Choosing one group turns «الكل» off; none chosen = no room.
+    await tester.tap(find.text('جغرافيا'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('جغرافيا'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<PillButton>(submit).onPressed, isNull);
     await tester.tap(find.text('جغرافيا'));
     await tester.pumpAndSettle();
     await tester.tap(submit);
@@ -321,14 +328,28 @@ void main() {
     expect(find.text('نسخ الدعوة'), findsOneWidget);
   });
 
-  testWidgets('teams: the host sees the setup; a player joins a team seat', (
+  testWidgets('solo or teams is chosen on the create page only', (
     tester,
   ) async {
-    final backend = FakeBackend();
-    await enterWaitingRoom(tester, backend);
-    expect(find.text('فردي'), findsOneWidget);
+    final backend = FakeBackend()..modeOptions = const ['teams'];
+    await openMode(tester, backend);
+    await tester.tap(find.text('أنشئ غرفة سؤال سريع'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('فرق'));
     await tester.pumpAndSettle();
-    expect(backend.roomCalls.any((c) => c.startsWith('teams true')), isTrue);
+    expect(find.text('عدد الفرق'), findsOneWidget);
+    await tester.ensureVisible(find.text('إنشاء الغرفة'));
+    await tester.tap(find.text('إنشاء الغرفة'));
+    await tester.pumpAndSettle();
+    expect(backend.roomCalls, contains('create teams=true count=2'));
+  });
+
+  testWidgets('the waiting room no longer switches solo or teams', (
+    tester,
+  ) async {
+    final backend = FakeBackend()..modeOptions = const ['teams'];
+    await enterWaitingRoom(tester, backend);
+    expect(find.text('فردي'), findsNothing);
+    expect(find.text('فرق'), findsNothing);
   });
 }

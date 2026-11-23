@@ -30,11 +30,10 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-        <!-- AdMob app id (not a secret). Google's public test id until the
-             owner's AdMob app id replaces it. -->
+        <!-- The owner's AdMob app id «غرف المسابقات» (not a secret). -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713"/>
+            android:value="ca-app-pub-8964221604117626~7011285300"/>
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

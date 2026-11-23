@@ -580,10 +580,7 @@ Widget? outcomeLine(BuildContext context, AnswerOutcome? o) {
       kind: 'good',
       text: context.tc('game.bluff.write_fake'),
     ),
-    'saved' => FeedbackLine(
-      kind: 'info',
-      text: context.tc('game.question.saved'),
-    ),
+    // A saved answer needs no line: the locked field already says «أُرسلت».
     _ => null,
   };
 }

@@ -20,7 +20,21 @@ class GameModeInfo {
     this.icon = 'bolt',
     this.color,
     this.lifelines = const [],
+    this.coverUrl,
+    this.howSteps = const [],
+    this.teamsDefault = false,
+    this.teamsDefaultCount = 2,
   });
+
+  /// Picture on the mode's full page (dashboard).
+  final String? coverUrl;
+
+  /// «كيف تلعب» steps, in order (dashboard).
+  final List<String> howSteps;
+
+  /// Rooms of this mode start in teams, with this many (create page).
+  final bool teamsDefault;
+  final int teamsDefaultCount;
 
   /// The mode's enabled lifelines (the create page lets the host pick).
   final List<LifelineInfo> lifelines;
@@ -273,7 +287,13 @@ class RoomSettings {
     this.lifelineUses,
     this.isPrivate = false,
     this.name,
+    this.teams,
+    this.teamCount,
   });
+
+  /// Solo or teams, chosen on the create page (null = the mode's default).
+  final bool? teams;
+  final int? teamCount;
 
   /// Optional room name (null = «غرفة» + the host's name).
   final String? name;
@@ -302,6 +322,8 @@ class RoomSettings {
     'lifeline_keys': ?lifelineKeys,
     'lifeline_uses': ?lifelineUses,
     'is_private': isPrivate,
+    'teams': ?teams,
+    'team_count': ?teamCount,
     'name': ?name,
   };
 }
@@ -327,7 +349,11 @@ class RoomSummary {
     this.questionTimeMs,
     this.groupNames = const [],
     this.createdAt,
+    this.modeKey,
   });
+
+  /// The room's mode (the «الكل» list mixes modes).
+  final String? modeKey;
 
   final String id;
 

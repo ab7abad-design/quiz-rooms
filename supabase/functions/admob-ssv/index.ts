@@ -88,10 +88,17 @@ Deno.serve(async (req) => {
 
     const key = (await verifierKeys()).get(keyId);
     if (!key) return new Response("unknown key", { status: 400 });
+    // A malformed signature is a refused request, not a server error.
+    let raw: Uint8Array;
+    try {
+      raw = derToRaw(base64UrlDecode(signature));
+    } catch {
+      return new Response("bad signature", { status: 400 });
+    }
     const ok = await crypto.subtle.verify(
       { name: "ECDSA", hash: "SHA-256" },
       key,
-      derToRaw(base64UrlDecode(signature)),
+      raw,
       new TextEncoder().encode(message),
     );
     if (!ok) return new Response("bad signature", { status: 400 });

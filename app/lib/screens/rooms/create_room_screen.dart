@@ -43,6 +43,14 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
   bool _private = false;
   bool _busy = false;
 
+  /// Every group (the default, and new groups join it too).
+  bool _allGroups = true;
+  List<String> _allGroupIds = const [];
+
+  /// Solo or teams (null = the mode's default), and how many teams.
+  bool? _teams;
+  int? _teamCount;
+
   Future<List<CategoryGroup>> _loadGroups() =>
       context.app.backend.categoryTree(_mode.key);
 
@@ -65,9 +73,12 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
     );
     if (last == null || !mounted) return;
     setState(() {
+      _allGroups = last['all_groups'] != false;
       _groupIds
         ..clear()
         ..addAll([for (final g in last['groups'] as List? ?? const []) '$g']);
+      _teams = last['teams'] as bool?;
+      _teamCount = (last['team_count'] as num?)?.toInt();
       _timeMs = (last['time'] as num?)?.toInt();
       _rounds = (last['rounds'] as num?)?.toInt();
       _categories = (last['categories'] as num?)?.toInt();
@@ -90,6 +101,9 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
       _lifelineKeys = null;
       _lifelines = true;
       _private = false;
+      _allGroups = true;
+      _teams = null;
+      _teamCount = null;
     });
     _restore();
   }
@@ -100,13 +114,14 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
     final useLifelines =
         mode.hasLifelines && mode.allows('lifelines') && _lifelines;
     final keys = _lifelineKeys;
+    final teams = mode.allows('teams') ? (_teams ?? mode.teamsDefault) : null;
     setState(() => _busy = true);
     try {
       final name = _name.text.trim();
       final code = await app.backend.createRoom(
         mode.key,
         RoomSettings(
-          groupIds: _groupIds.toList(),
+          groupIds: _allGroups ? _allGroupIds : _groupIds.toList(),
           questionTimeMs: _timeMs!,
           rounds: mode.isBoard ? null : _rounds,
           categoryCount: mode.isBoard ? _categories : null,
@@ -116,6 +131,8 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
           lifelineUses: useLifelines ? _lifelineUses : null,
           isPrivate: _private,
           name: name.isEmpty ? null : name,
+          teams: teams,
+          teamCount: teams == true ? _teamCount : null,
         ),
       );
       LocalPrefs.writeJson(LocalPrefs.createSettings(mode.key), {
@@ -128,6 +145,9 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
         'lifeline_keys': keys?.toList(),
         'lifeline_uses': _lifelineUses,
         'private': _private,
+        'all_groups': _allGroups,
+        'teams': ?_teams,
+        'team_count': ?_teamCount,
       });
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(
@@ -200,6 +220,12 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
         (_lifelineUses ?? settingInt(context, 'room.lifeline_uses_default', 3))
             .clamp(1, maxUses);
     final showLifelines = mode.hasLifelines && mode.allows('lifelines');
+    // Never more teams than the tier allows or the room has seats.
+    final maxTeams = [
+      account?.limit('max_teams', 2) ?? 2,
+      _players!,
+    ].reduce((a, b) => a < b ? a : b).clamp(2, 1 << 20);
+    _teamCount = (_teamCount ?? mode.teamsDefaultCount).clamp(2, maxTeams);
     final hostName = account?.displayName?.trim();
 
     return Scaffold(
@@ -230,6 +256,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
             }
             final groups = snap.data!;
             _groupIds.retainWhere((id) => groups.any((g) => g.id == id));
+            _allGroupIds = [for (final g in groups) g.id];
             return Column(
               children: [
                 Expanded(
@@ -274,15 +301,27 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                         spacing: AppSpacing.sm,
                         runSpacing: AppSpacing.sm,
                         children: [
+                          FilterChip(
+                            label: TintText(context.tc('create.groups_all')),
+                            selected: _allGroups,
+                            onSelected: (v) => setState(() {
+                              _allGroups = v;
+                              _groupIds.clear();
+                            }),
+                          ),
                           for (final g in groups)
                             FilterChip(
                               label: TintText(g.name),
-                              selected: _groupIds.contains(g.id),
-                              onSelected: (v) => setState(
-                                () => v
+                              selected: !_allGroups && _groupIds.contains(g.id),
+                              onSelected: (v) => setState(() {
+                                if (_allGroups) {
+                                  _allGroups = false;
+                                  _groupIds.clear();
+                                }
+                                v
                                     ? _groupIds.add(g.id)
-                                    : _groupIds.remove(g.id),
-                              ),
+                                    : _groupIds.remove(g.id);
+                              }),
                             ),
                         ],
                       ),
@@ -354,6 +393,42 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                                 onChanged: (v) =>
                                     setState(() => _categories = v),
                               ),
+                            if (mode.allows('teams')) ...[
+                              const Divider(height: AppSpacing.xl),
+                              SegmentedButton<bool>(
+                                showSelectedIcon: false,
+                                segments: [
+                                  ButtonSegment(
+                                    value: false,
+                                    label: TintText(context.tc('waiting.solo')),
+                                  ),
+                                  ButtonSegment(
+                                    value: true,
+                                    label: TintText(
+                                      context.tc('waiting.teams_mode'),
+                                    ),
+                                  ),
+                                ],
+                                selected: {_teams ?? mode.teamsDefault},
+                                onSelectionChanged: (s) =>
+                                    setState(() => _teams = s.single),
+                              ),
+                              if (_teams ?? mode.teamsDefault)
+                                _Stepper(
+                                  label: context.tc('waiting.teams_count'),
+                                  hint: _limitHint(
+                                    context,
+                                    'max_teams',
+                                    maxTeams,
+                                  ),
+                                  value: _teamCount!,
+                                  min: 2,
+                                  max: maxTeams,
+                                  onLimit: _upgrade,
+                                  onChanged: (v) =>
+                                      setState(() => _teamCount = v),
+                                ),
+                            ],
                             if (mode.allows('max_players'))
                               _Stepper(
                                 label: context.tc('create.max_players'),
@@ -438,7 +513,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                     label: context.tc('create.submit'),
                     onPressed:
                         _busy ||
-                            _groupIds.isEmpty ||
+                            (!_allGroups && _groupIds.isEmpty) ||
                             (showLifelines &&
                                 _lifelines &&
                                 (_lifelineKeys?.isEmpty ?? false))

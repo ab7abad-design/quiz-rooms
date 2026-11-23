@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/admin_scope.dart';
 import '../../backend/admin_backend.dart';
 import '../../l10n/app_localizations.dart';
+import '../../platform/media_pick.dart';
+import '../bank/question_editor.dart' show mediaFileName;
 import '../../ui/common.dart';
 import '../../ui/value_fields.dart';
 
@@ -160,6 +162,16 @@ class _BasicsCardState extends State<_BasicsCard> {
   late final _desc = TextEditingController(
     text: arText(widget.mode['description']),
   );
+
+  /// «كيف تلعب»: one step per line.
+  late final _steps = TextEditingController(
+    text: [
+      for (final s in (widget.mode['how_steps'] as List? ?? const []))
+        arText(s),
+    ].join('\n'),
+  );
+  late String? _cover = widget.mode['cover_path'] as String?;
+  bool _uploading = false;
   late final _sort = TextEditingController(text: '${widget.mode['sort']}');
   late String _delivery = widget.mode['delivery'] as String;
   late String _teamDelivery = widget.mode['team_delivery'] as String;
@@ -196,8 +208,117 @@ class _BasicsCardState extends State<_BasicsCard> {
   void dispose() {
     _name.dispose();
     _desc.dispose();
+    _steps.dispose();
     _sort.dispose();
     super.dispose();
+  }
+
+  /// The picture on the mode's full page: upload (saved at once) or remove.
+  Widget _coverField(BuildContext context) {
+    final l10n = context.l10n;
+    final backend = context.backend;
+    final cover = _cover;
+    return SizedBox(
+      width: 400,
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            child: SizedBox(
+              width: 96,
+              height: 54,
+              child: cover == null
+                  ? ColoredBox(
+                      color: Theme.of(context).colorScheme.surfaceContainer,
+                      child: const Icon(Icons.image_outlined),
+                    )
+                  : Image.network(
+                      backend.fileUrl('app-assets', cover),
+                      fit: BoxFit.cover,
+                    ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Wrap(
+              spacing: AppSpacing.sm,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _uploading ? null : () => _upload(context),
+                  icon: const Icon(Icons.upload),
+                  label: Text(l10n.modeCover),
+                ),
+                if (cover != null)
+                  TextButton(
+                    onPressed: _uploading ? null : () => _setCover(null),
+                    child: Text(l10n.modeCoverRemove),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _setCover(String? path) async {
+    final ok = await runSave(
+      context,
+      () => context.backend.update(
+        'game_modes',
+        {'id': widget.mode['id']},
+        {'cover_path': path},
+      ),
+    );
+    if (ok && mounted) setState(() => _cover = path);
+  }
+
+  Future<void> _upload(BuildContext context) async {
+    final l10n = context.l10n;
+    final backend = context.backend;
+    final PickedMedia? picked;
+    try {
+      picked = await pickMedia(video: false);
+    } catch (_) {
+      if (context.mounted) {
+        showErrorSnack(context, UserMessage(l10n.mediaUnreadable));
+      }
+      return;
+    }
+    if (picked == null || !context.mounted) return;
+    final limit = await backend.fetch(
+      'app_settings',
+      where: const {'key': 'media.image_max_bytes'},
+    );
+    if (!context.mounted) return;
+    final max = limit.isEmpty ? null : limit.first['value'] as num?;
+    if (max != null && picked.bytes.length > max) {
+      showErrorSnack(
+        context,
+        UserMessage(
+          l10n.mediaTooBig(
+            (picked.bytes.length / (1024 * 1024)).toStringAsFixed(1),
+            (max / (1024 * 1024)).toStringAsFixed(1),
+          ),
+        ),
+      );
+      return;
+    }
+    final path = 'modes/${mediaFileName(picked.extension)}';
+    setState(() => _uploading = true);
+    try {
+      await backend.uploadFile(
+        'app-assets',
+        path,
+        picked.bytes,
+        contentType: picked.mimeType,
+      );
+      await _setCover(path);
+    } catch (err) {
+      if (context.mounted) showErrorSnack(context, err);
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
   }
 
   Future<void> _save() async {
@@ -218,6 +339,10 @@ class _BasicsCardState extends State<_BasicsCard> {
         {
           'name': withAr(widget.mode['name'], _name.text.trim()),
           'description': withAr(widget.mode['description'], _desc.text.trim()),
+          'how_steps': [
+            for (final line in _steps.text.split('\n'))
+              if (line.trim().isNotEmpty) {'ar': line.trim()},
+          ],
           'delivery': _delivery,
           'team_delivery': _teamDelivery,
           'rule_mode': _ruleMode,
@@ -295,9 +420,24 @@ class _BasicsCardState extends State<_BasicsCard> {
                 width: 400,
                 child: TextField(
                   controller: _desc,
+                  minLines: 2,
+                  maxLines: 8,
                   decoration: InputDecoration(labelText: l10n.descriptionAr),
                 ),
               ),
+              SizedBox(
+                width: 400,
+                child: TextField(
+                  controller: _steps,
+                  minLines: 3,
+                  maxLines: 10,
+                  decoration: InputDecoration(
+                    labelText: l10n.modeSteps,
+                    helperText: l10n.modeStepsHelp,
+                  ),
+                ),
+              ),
+              _coverField(context),
               SizedBox(
                 width: 120,
                 child: Directionality(

@@ -7,9 +7,10 @@ import 'room_ui.dart';
 
 /// «دخول سريع»: straight into the newest open public room of [mode]; when
 /// there is none, the server's reason (no_rooms) says «لا توجد غرف متاحة».
-Future<void> quickJoin(BuildContext context, GameModeInfo mode) async {
+Future<void> quickJoin(BuildContext context, GameModeInfo? mode) async {
   try {
-    final code = await context.app.backend.quickJoinCode(mode.key);
+    // No mode: the newest open room of any mode.
+    final code = await context.app.backend.quickJoinCode(mode?.key ?? '');
     if (!context.mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => JoinIdentityScreen(code: code)),

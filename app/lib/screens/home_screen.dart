@@ -1,6 +1,8 @@
+import 'package:brand/brand.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
+import '../ui/game_icons.dart';
 import '../ui/notch_bar.dart';
 import 'account_tab.dart';
 import 'chat/public_chat_tab.dart';
@@ -84,12 +86,15 @@ class HomeShell extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.app.config?.settings ?? const {};
+    IconData icon(String place, String fallback) =>
+        GameIcons.nav(settings['theme.nav_icon_$place'] as String?, fallback);
     final places = [
-      (HomePlace.account, Icons.person_rounded, 'nav.account'),
-      (HomePlace.rooms, Icons.meeting_room_rounded, 'nav.rooms'),
-      (HomePlace.modes, Icons.sports_esports_rounded, 'nav.modes'),
-      (HomePlace.chat, Icons.forum_rounded, 'nav.chat'),
-      (HomePlace.news, Icons.campaign_rounded, 'nav.news'),
+      (HomePlace.account, icon('account', 'person'), 'nav.account'),
+      (HomePlace.rooms, icon('rooms', 'door'), 'nav.rooms'),
+      (HomePlace.modes, icon('modes', 'gamepad'), 'nav.modes'),
+      (HomePlace.chat, icon('chat', 'forum'), 'nav.chat'),
+      (HomePlace.news, icon('news', 'megaphone'), 'nav.news'),
     ];
     return Scaffold(
       extendBody: true,
@@ -105,6 +110,7 @@ class HomeShell extends State<HomeScreen> with WidgetsBindingObserver {
       ),
       bottomNavigationBar: NotchBar(
         selected: _place.index,
+        buttonColor: GamePalette.parseColor(settings['theme.nav_button_color']),
         onSelected: (i) => go(HomePlace.values[i]),
         items: [
           for (final (place, icon, key) in places)

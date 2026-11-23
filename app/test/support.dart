@@ -54,6 +54,12 @@ class FakeBackend
   /// What the creator may set in the fake mode.
   List<String> modeOptions = const [];
 
+  /// More modes beside «سؤال سريع».
+  List<GameModeInfo> moreModes = const [];
+
+  /// «كيف تلعب» steps of the fake mode.
+  List<String> modeSteps = const [];
+
   /// The gold tier's limits.
   Map<String, int> topTierLimits = {};
 
@@ -138,7 +144,9 @@ class FakeBackend
           creatorOptions: modeOptions,
           name: 'سؤال سريع',
           description: 'كل سؤال بقانون',
+          howSteps: modeSteps,
         ),
+        ...moreModes,
       ],
       presets: const [
         ChatPreset(id: 'p1', text: 'السلام عليكم'),
@@ -151,23 +159,29 @@ class FakeBackend
     );
   }
 
+  /// How many times the app loaded the account.
+  int accountLoads = 0;
+
   @override
-  Future<AccountInfo> myAccount() async => AccountInfo(
-    userId: 'g1',
-    isGuest: guest,
-    email: guest ? null : 'player@test.local',
-    displayName: displayName,
-    tierName: guest ? 'زائر' : 'عادي',
-    tierRank: guest ? 0 : 10,
-    testMode: testMode,
-    limits: {'public_chat_write': !guest, 'exclusive_chat': false},
-    stats: {'matches': matches, 'correct_pct': 75},
-    soundsOn: sounds,
-    vibrationOn: vibration,
-    notifications: true,
-    locale: 'ar',
-    matchesPlayed: matches,
-  );
+  Future<AccountInfo> myAccount() async => (
+    accountLoads++,
+    AccountInfo(
+      userId: 'g1',
+      isGuest: guest,
+      email: guest ? null : 'player@test.local',
+      displayName: displayName,
+      tierName: guest ? 'زائر' : 'عادي',
+      tierRank: guest ? 0 : 10,
+      testMode: testMode,
+      limits: {'public_chat_write': !guest, 'exclusive_chat': false},
+      stats: {'matches': matches, 'correct_pct': 75},
+      soundsOn: sounds,
+      vibrationOn: vibration,
+      notifications: true,
+      locale: 'ar',
+      matchesPlayed: matches,
+    ),
+  ).$2;
 
   @override
   Future<List<AvatarInfo>> avatars() async => const [];

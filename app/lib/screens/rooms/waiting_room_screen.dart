@@ -141,10 +141,9 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
             },
           );
         }
-        // The board shows only categories with a question at every level.
-        final complete = room.isBoard
-            ? await backend.boardCategories(widget.roomId)
-            : null;
+        // Only categories that can be played here (the board: a question
+        // at every level; elsewhere: an approved question for the mode).
+        final playable = await backend.roomCategories(widget.roomId);
         if (mounted) {
           setState(
             () => _groups = [
@@ -155,7 +154,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
                     name: g.name,
                     categories: [
                       for (final c in g.categories)
-                        if (complete == null || complete.contains(c.id)) c,
+                        if (playable.contains(c.id)) c,
                     ],
                   ),
             ],
@@ -195,8 +194,15 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
 
   Future<void> _refresh() async {
     try {
-      final room = await context.app.backend.roomState(widget.roomId);
+      final app = context.app;
+      final room = await app.backend.roomState(widget.roomId);
       if (!mounted) return;
+      // The match started, ended or began again: what this player may do
+      // (tier, a one-match ad reward) can have changed, so reload it.
+      final before = _room?.status;
+      if (before != null && before != room.status) {
+        app.refreshAccount().catchError((_) {});
+      }
       setState(() {
         _room = room;
         _clock = ServerClock(
@@ -471,19 +477,6 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
     if (yes == true) await _vote(p.userId);
   }
 
-  /// Most teams the host may choose: the tier limit, but never more teams
-  /// than the room has seats.
-  int _teamMax(RoomSnapshot room) =>
-      room.maxTeams < room.maxPlayers ? room.maxTeams : room.maxPlayers;
-
-  void _setTeamCount(RoomSnapshot room, int n) => _act(
-    () => context.app.backend.setTeams(
-      widget.roomId,
-      enabled: true,
-      teamCount: n,
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
     final room = _room;
@@ -697,20 +690,11 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
               ],
             ),
           ),
-        if (isHost && room.allows('teams')) ...[
+        if (isHost && room.allows('teams') && room.teamsEnabled) ...[
           const SizedBox(height: AppSpacing.md),
           TeamSetupCard(
             room: room,
             busy: _busy,
-            maxTeams: _teamMax(room),
-            onTeams: (on) => _act(
-              () => context.app.backend.setTeams(
-                widget.roomId,
-                enabled: on,
-                teamCount: room.teamCount,
-              ),
-            ),
-            onCount: (n) => _setTeamCount(room, n),
             onJoin: (mode) => _act(
               () => context.app.backend.setTeamJoin(widget.roomId, mode),
             ),
@@ -755,12 +739,22 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
               color: context.palette.title,
               borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
-            child: AppText(
-              'waiting.board_no_pass',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: context.palette.ink,
-                fontWeight: FontWeight.w600,
-              ),
+            // A drawn bulb: 💡 is not in the bundled fonts.
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.lightbulb_rounded, color: context.palette.ink),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: AppText(
+                    'waiting.board_no_pass_note',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: context.palette.ink,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

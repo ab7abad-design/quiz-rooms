@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
-import '../../core/local_prefs.dart';
 import '../../models/models.dart';
 import '../../ui/look.dart';
 import '../../ui/mode_look.dart';
@@ -33,7 +32,8 @@ class RoomsTab extends StatefulWidget {
 }
 
 class _RoomsTabState extends State<RoomsTab> {
-  String? _mode;
+  /// '' = every mode («الكل», the default).
+  String _mode = '';
   List<RoomSummary>? _rooms;
   Object? _error;
   Timer? _timer;
@@ -42,20 +42,25 @@ class _RoomsTabState extends State<RoomsTab> {
   List<GameModeInfo> get _modes =>
       context.app.config?.modes ?? const <GameModeInfo>[];
 
+  /// The chosen mode; null on «الكل» (with one mode, that mode).
   GameModeInfo? get _current {
     for (final m in _modes) {
       if (m.key == _mode) return m;
     }
-    return _modes.isEmpty ? null : _modes.first;
+    return _modes.length == 1 ? _modes.first : null;
+  }
+
+  GameModeInfo? _modeOf(String? key) {
+    for (final m in _modes) {
+      if (m.key == key) return m;
+    }
+    return null;
   }
 
   @override
   void initState() {
     super.initState();
     widget.modeRequest?.addListener(_onRequest);
-    LocalPrefs.read(LocalPrefs.roomsMode).then((m) {
-      if (mounted && _mode == null && m != null) _select(m);
-    });
   }
 
   @override
@@ -81,22 +86,20 @@ class _RoomsTabState extends State<RoomsTab> {
   }
 
   void _select(String mode) {
-    if (mode == _current?.key && _rooms != null) return;
+    if (mode == _mode && _rooms != null) return;
     setState(() {
       _mode = mode;
       _rooms = null;
       _error = null;
     });
-    LocalPrefs.write(LocalPrefs.roomsMode, mode);
     _refresh();
   }
 
   Future<void> _refresh() async {
-    final mode = _current;
-    if (mode == null) return;
+    if (_modes.isEmpty) return;
     final ticket = ++_load;
     try {
-      final rooms = await context.app.backend.listRooms(mode.key);
+      final rooms = await context.app.backend.listRooms(_mode);
       if (mounted && ticket == _load) {
         setState(() {
           _rooms = rooms;
@@ -203,13 +206,9 @@ class _RoomsTabState extends State<RoomsTab> {
             _CodeBox(onCode: _openJoin),
             const SizedBox(height: AppSpacing.lg),
             if (_modes.length > 1)
-              _ModeTabs(
-                modes: _modes,
-                selected: mode?.key,
-                onSelected: _select,
-              ),
+              _ModeTabs(modes: _modes, selected: _mode, onSelected: _select),
             const SizedBox(height: AppSpacing.md),
-            if (mode != null)
+            if (_modes.isNotEmpty)
               Row(
                 children: [
                   const _LiveDot(),
@@ -234,7 +233,7 @@ class _RoomsTabState extends State<RoomsTab> {
                 ],
               ),
             const SizedBox(height: AppSpacing.md),
-            if (mode == null)
+            if (_modes.isEmpty)
               const SizedBox.shrink()
             else if (rooms == null)
               _error == null
@@ -250,17 +249,22 @@ class _RoomsTabState extends State<RoomsTab> {
                       ),
                     )
             else if (rooms.isEmpty)
-              _Empty(mode: mode, onCreate: () => _create(mode))
+              _Empty(
+                mode: mode,
+                onCreate: mode == null
+                    ? _pickModeToCreate
+                    : () => _create(mode),
+              )
             else
               for (var i = 0; i < rooms.length; i++)
                 _Reveal(
-                  key: ValueKey('${mode.key}-${rooms[i].id}'),
+                  key: ValueKey('$_mode-${rooms[i].id}'),
                   index: i,
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.md),
                     child: RoomCard(
                       room: rooms[i],
-                      mode: mode,
+                      mode: _modeOf(rooms[i].modeKey) ?? mode ?? _modes.first,
                       onJoin: rooms[i].code == null
                           ? null
                           : () => _openJoin(rooms[i].code!),
@@ -419,13 +423,24 @@ class _ModeTabs extends StatelessWidget {
   });
 
   final List<GameModeInfo> modes;
-  final String? selected;
+
+  /// '' = «الكل».
+  final String selected;
   final ValueChanged<String> onSelected;
 
   @override
   Widget build(BuildContext context) {
-    final index = modes.indexWhere((m) => m.key == selected).clamp(0, 99);
-    final look = ModeLook.of(context, modes[index]);
+    // Slot 0 is «الكل»; the modes follow.
+    final index = selected == ''
+        ? 0
+        : modes.indexWhere((m) => m.key == selected) + 1;
+    final color = index == 0
+        ? context.palette.accent
+        : ModeLook.of(context, modes[index - 1]).main;
+    final tabs = [
+      ('', context.tc('rooms.all')),
+      for (final m in modes) (m.key, m.name),
+    ];
     final duration = Motion.reduced(context) ? Duration.zero : Motion.fast;
     return Container(
       height: 48,
@@ -436,7 +451,7 @@ class _ModeTabs extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, box) {
-          final w = box.maxWidth / modes.length;
+          final w = box.maxWidth / tabs.length;
           return Stack(
             children: [
               AnimatedPositionedDirectional(
@@ -450,23 +465,23 @@ class _ModeTabs extends StatelessWidget {
                   duration: duration,
                   decoration: ShapeDecoration(
                     shape: const StadiumBorder(),
-                    color: look.main,
+                    color: color,
                   ),
                 ),
               ),
               Row(
                 children: [
-                  for (final m in modes)
+                  for (final (i, (key, name)) in tabs.indexed)
                     Expanded(
                       child: Semantics(
                         button: true,
-                        selected: m.key == modes[index].key,
+                        selected: i == index,
                         child: InkWell(
                           customBorder: const StadiumBorder(),
-                          onTap: () => onSelected(m.key),
+                          onTap: () => onSelected(key),
                           child: Center(
                             child: TintText(
-                              m.name,
+                              name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: Theme.of(context).textTheme.labelLarge
@@ -518,30 +533,45 @@ class _ModeRow extends StatelessWidget {
 class _Empty extends StatelessWidget {
   const _Empty({required this.mode, required this.onCreate});
 
-  final GameModeInfo mode;
+  /// null on «الكل».
+  final GameModeInfo? mode;
   final VoidCallback onCreate;
 
   @override
   Widget build(BuildContext context) {
-    final look = ModeLook.of(context, mode);
+    final m = mode;
+    final look = m == null ? null : ModeLook.of(context, m);
+    final color = look?.main ?? context.palette.accent;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
       child: Column(
         children: [
-          IconTile(icon: look.icon, color: look.main, size: 72),
-          const SizedBox(height: AppSpacing.lg),
-          AppText(
-            'rooms.no_rooms_mode',
-            params: {'mode': mode.name},
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium,
+          IconTile(
+            icon: look?.icon ?? Icons.grid_view_rounded,
+            color: color,
+            size: 72,
           ),
+          const SizedBox(height: AppSpacing.lg),
+          m == null
+              ? AppText(
+                  'rooms.no_rooms_all',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium,
+                )
+              : AppText(
+                  'rooms.no_rooms_mode',
+                  params: {'mode': m.name},
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
           const SizedBox(height: AppSpacing.lg),
           PillButton(
             expand: false,
-            color: look.main,
+            color: color,
             icon: Icons.add_rounded,
-            label: context.tc('rooms.create_mode', {'mode': mode.name}),
+            label: m == null
+                ? context.tc('rooms.create_any')
+                : context.tc('rooms.create_mode', {'mode': m.name}),
             onPressed: onCreate,
           ),
         ],

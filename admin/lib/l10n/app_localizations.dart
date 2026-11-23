@@ -3417,6 +3417,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رفضه الخادم: {message}'**
   String importErrServer(String message);
+
+  /// No description provided for @modeSteps.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوات «كيف تلعب» (سطر لكل خطوة)'**
+  String get modeSteps;
+
+  /// No description provided for @modeStepsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر مرقمة في صفحة النمط الكاملة فوق الشرح'**
+  String get modeStepsHelp;
+
+  /// No description provided for @modeCover.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة صفحة النمط'**
+  String get modeCover;
+
+  /// No description provided for @modeCoverRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة الصورة'**
+  String get modeCoverRemove;
 }
 
 class _AppLocalizationsDelegate

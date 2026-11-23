@@ -218,7 +218,7 @@ class SupabaseBackend implements Backend {
         .from('game_modes')
         .select(
           'id, key, name, description, icon_path, delivery, creator_options, '
-          'icon, color',
+          'icon, color, cover_path, how_steps, params',
         )
         .eq('enabled', true)
         .order('sort', ascending: true);
@@ -327,6 +327,17 @@ class SupabaseBackend implements Backend {
             lifelines: lifelinesOf(m['id'] as String),
             icon: m['icon'] as String? ?? 'bolt',
             color: m['color'] as String?,
+            coverUrl: m['cover_path'] == null
+                ? null
+                : _publicUrl('app-assets', m['cover_path'] as String),
+            howSteps: [
+              for (final s in (m['how_steps'] as List? ?? const []))
+                if (_ar(s).trim().isNotEmpty) _ar(s).trim(),
+            ],
+            teamsDefault: (m['params'] as Map?)?['teams_default'] == true,
+            teamsDefaultCount:
+                ((m['params'] as Map?)?['teams_default_count'] as num? ?? 2)
+                    .toInt(),
           ),
       ],
       presets: [
@@ -478,8 +489,8 @@ class SupabaseBackend implements Backend {
   // --- Rooms ---------------------------------------------------------------
 
   @override
-  Future<Set<String>> boardCategories(String roomId) => _guard(() async {
-    final rows = await _db.rpc('board_categories', params: {'room': roomId});
+  Future<Set<String>> roomCategories(String roomId) => _guard(() async {
+    final rows = await _db.rpc('room_categories', params: {'room': roomId});
     return {for (final r in (rows as List)) '$r'};
   });
 
@@ -558,6 +569,7 @@ class SupabaseBackend implements Backend {
             for (final g in (r['group_names'] as List? ?? const [])) _ar(g),
           ],
           createdAt: DateTime.tryParse(r['created_at'] as String? ?? ''),
+          modeKey: r['mode_key'] as String?,
         ),
     ];
   });
