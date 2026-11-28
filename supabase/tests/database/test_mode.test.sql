@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(10);
+select plan(13);
 
 insert into auth.users (id, aud, role, email, is_anonymous, instance_id) values
   ('00000000-0000-0000-0000-0000000000e1', 'authenticated', 'authenticated', 'tester@test.local', false, '00000000-0000-0000-0000-000000000000'),
@@ -38,6 +38,8 @@ select throws_ok($$select pick_categories((select v::uuid from t where k = 'g'),
 select lives_ok($$select pick_categories((select v::uuid from t where k = 'g'), array[pg_temp.cat('أعلام')])$$,
                 'other categories are fine');
 select throws_ok($$select force_start((select v::uuid from t where k = 'g'))$$, '42501', null, 'players cannot force a start');
+select throws_ok($$select start_now((select v::uuid from t where k = 'g'))$$, '22023', 'need_players',
+                 'a player alone cannot start early');
 
 -- The tester
 select pg_temp.as_('00000000-0000-0000-0000-0000000000e1');
@@ -49,6 +51,10 @@ select lives_ok($$select pick_categories((select v::uuid from t where k = 'r'), 
                 'tester may pick a gold-only category');
 select lives_ok($$select force_start((select v::uuid from t where k = 'r'))$$, 'tester starts alone at once');
 select is((room_state((select v::uuid from t where k = 'r')) -> 'room' ->> 'status'), 'playing', 'the room is playing');
+insert into t values ('r2', join_room(create_room('quick', jsonb_build_object('group_ids', pg_temp.geo())), 'مختبر'));
+select lives_ok($$select start_now((select v::uuid from t where k = 'r2'))$$,
+                'the tester''s «ابدأ الآن» starts alone too (the app shows it instead of the test button)');
+select is((room_state((select v::uuid from t where k = 'r2')) -> 'room' ->> 'status'), 'playing', 'that room is playing');
 
 select * from finish();
 rollback;
