@@ -565,6 +565,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
                         bots: {for (final p in room.players) p.userId: p.bot},
                         questionTimeMs: room.questionTimeMs,
                         modeKey: room.modeKey,
+                        formatKey: room.formatKey,
                         categoryImages: _categoryImages,
                         teamLooks: {
                           if (room.teamsEnabled)

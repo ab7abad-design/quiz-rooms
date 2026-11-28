@@ -22,6 +22,9 @@ mixin FakeRooms {
   bool teams = false;
   int teamCount = 2;
 
+  /// The room's one question format («حسب النمط»).
+  String? formatKey;
+
   final groups = const [
     CategoryGroup(
       id: 'g1',
@@ -67,6 +70,9 @@ mixin FakeRooms {
 
   Future<String> createRoom(String modeKey, RoomSettings settings) async {
     roomCalls.add('create $modeKey groups=${settings.groupIds}');
+    if (settings.formatKey != null) {
+      roomCalls.add('create format=${settings.formatKey}');
+    }
     if (settings.teams != null) {
       roomCalls.add(
         'create teams=${settings.teams} count=${settings.teamCount}',
@@ -94,6 +100,7 @@ mixin FakeRooms {
     code: code,
     status: status,
     hostId: myId,
+    formatKey: formatKey,
     modeKey: 'quick',
     modeName: 'سؤال سريع',
     isBoard: board,

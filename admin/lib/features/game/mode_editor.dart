@@ -126,6 +126,7 @@ class _Card extends StatelessWidget {
 /// Room settings a creator may be allowed to change.
 const creatorOptionKeys = [
   'categories',
+  'format',
   'question_time',
   'rounds',
   'category_count',
@@ -144,6 +145,7 @@ String creatorOptionLabel(AppLocalizations l10n, String key) => switch (key) {
   'lifelines' => l10n.optLifelines,
   'private' => l10n.optPrivate,
   'teams' => l10n.optTeams,
+  'format' => l10n.optFormat,
   _ => key,
 };
 

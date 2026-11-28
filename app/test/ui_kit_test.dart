@@ -54,6 +54,15 @@ void main() {
     expect(p.tiles, GamePalette.violet.tiles);
   });
 
+  test('a palette saved before «حسب النمط» gives its colours to by_format', () {
+    final p = GamePalette.fromJson({
+      'modes': {
+        'top_ten': ['#333333', '#444444'],
+      },
+    });
+    expect(p.mode('by_format').$1, const Color(0xFF333333));
+  });
+
   test('the theme follows the palette named in the dashboard', () {
     const cfg = AppConfig(
       version: 1,

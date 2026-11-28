@@ -236,6 +236,28 @@ class SupabaseBackend implements Backend {
               .order('sort', ascending: true))
         l['key'] as String: _ar(l['name']),
     };
+    final formatRows = await _db
+        .from('mode_components')
+        .select('mode_id, component_key')
+        .eq('component_kind', 'format')
+        .eq('enabled', true)
+        .gt('draw_weight', 0);
+    final formatNames = {
+      for (final f
+          in await _db
+              .from('question_formats')
+              .select('key, name')
+              .eq('enabled', true)
+              .order('sort', ascending: true))
+        f['key'] as String: _ar(f['name']),
+    };
+    List<FormatInfo> formatsOf(String modeId) => [
+      for (final e in formatNames.entries)
+        if (formatRows.any(
+          (c) => c['mode_id'] == modeId && c['component_key'] == e.key,
+        ))
+          FormatInfo(key: e.key, name: e.value),
+    ];
     final lifelineModes = {
       for (final c in lifelineRows) c['mode_id'] as String,
     };
@@ -325,6 +347,7 @@ class SupabaseBackend implements Backend {
             isBoard: m['delivery'] == 'board_turns',
             hasLifelines: lifelineModes.contains(m['id']),
             lifelines: lifelinesOf(m['id'] as String),
+            formats: formatsOf(m['id'] as String),
             icon: m['icon'] as String? ?? 'bolt',
             color: m['color'] as String?,
             coverUrl: m['cover_path'] == null
@@ -570,6 +593,8 @@ class SupabaseBackend implements Backend {
           ],
           createdAt: DateTime.tryParse(r['created_at'] as String? ?? ''),
           modeKey: r['mode_key'] as String?,
+          formatKey: r['format_key'] as String?,
+          formatName: r['format_name'] == null ? null : _ar(r['format_name']),
         ),
     ];
   });
@@ -629,6 +654,7 @@ class SupabaseBackend implements Backend {
       hostId: r['host_id'] as String?,
       modeKey: mode['key'] as String,
       modeName: _ar(mode['name']),
+      formatKey: r['format_key'] as String?,
       isBoard: mode['delivery'] == 'board_turns',
       creatorOptions: [
         for (final o in (mode['creator_options'] as List? ?? const []))

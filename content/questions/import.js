@@ -24,11 +24,11 @@ const batch = JSON.parse(fs.readFileSync(file, 'utf8'));
 
 // Which modes take a format by default (a question may override with "m").
 const defaultModes = {
-  top_ten: ['quick', 'top_ten', 'board'],
-  order: ['quick', 'board'],
-  mcq: ['quick', 'board'],
-  typed: ['quick', 'board'],
-  bluff: ['quick'],
+  top_ten: ['quick', 'by_format', 'board'],
+  order: ['quick', 'by_format', 'board'],
+  mcq: ['quick', 'by_format', 'board'],
+  typed: ['quick', 'by_format', 'board'],
+  bluff: ['quick', 'by_format'],
 };
 
 let tag = 0;

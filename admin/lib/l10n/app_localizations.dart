@@ -820,6 +820,12 @@ abstract class AppLocalizations {
   /// **'وضع الفرق'**
   String get optTeams;
 
+  /// No description provided for @optFormat.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكل واحد للأسئلة (يختاره المنشئ لكل الجولات)'**
+  String get optFormat;
+
   /// No description provided for @modeParams.
   ///
   /// In ar, this message translates to:
@@ -2847,6 +2853,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'توب تن'**
   String get modeTopTen;
+
+  /// No description provided for @modeByFormat.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب النمط'**
+  String get modeByFormat;
 
   /// No description provided for @modeBoard.
   ///

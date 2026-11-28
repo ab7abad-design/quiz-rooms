@@ -574,5 +574,8 @@
   "modes.how_to_play": "كيف تلعب",
   "rooms.all": "الكل",
   "rooms.no_rooms_all": "لا توجد غرف الآن",
-  "rooms.create_any": "أنشئ غرفة"
+  "rooms.create_any": "أنشئ غرفة",
+  "create.format": "شكل الأسئلة",
+  "create.format_hint": "شكل واحد لكل الجولات",
+  "game.intro.body_format": "كل الجولات بشكل واحد للأسئلة اختاره منشئ الغرفة. أجب بدقة وسرعة، وصاحب أعلى نقاط يفوز."
 }

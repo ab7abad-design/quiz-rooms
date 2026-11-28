@@ -96,21 +96,29 @@ select is((select public_message_json(m) -> 'bot' ->> 'face' from public_message
 select is((select (public_message_json(m) ->> 'gold')::boolean from public_messages m
             where id = (select v::bigint from t where k = 'msg')), false, 'and whether the writer is gold');
 
+-- Realtime keeps one partition per day and makes them only while clients
+-- connect: write into the newest day that exists, so the test does not
+-- depend on the date (only the access rules are being checked).
+insert into t select 'rt_day', (max(to_date(right(c.relname, 10), 'YYYY_MM_DD')) + interval '12 hours')::text
+  from pg_inherits i join pg_class c on c.oid = i.inhrelid join pg_class p on p.oid = i.inhparent
+  join pg_namespace n on n.oid = p.relnamespace
+ where n.nspname = 'realtime' and p.relname = 'messages';
+create or replace function pg_temp.rt(topic text, ext text) returns text language sql as $$
+  select format('insert into realtime.messages (topic, extension, inserted_at) values (%L, %L, %L)',
+                topic, ext, (select v from t where k = 'rt_day'))
+$$;
 select pg_temp.as_(1);
 select set_config('realtime.topic', 'public-chat', true);
-select lives_ok($$insert into realtime.messages (topic, extension) values ('public-chat', 'presence')$$,
-                'a player announces presence on the chat page');
-select throws_ok($$insert into realtime.messages (topic, extension) values ('public-chat', 'broadcast')$$,
-                 '42501', null, 'a player cannot broadcast a forged message');
+select lives_ok(pg_temp.rt('public-chat', 'presence'), 'a player announces presence on the chat page');
+select throws_ok(pg_temp.rt('public-chat', 'broadcast'), '42501', null, 'a player cannot broadcast a forged message');
 select set_config('realtime.topic', 'room:00000000-0000-0000-0000-000000000000', true);
-select throws_ok($$insert into realtime.messages (topic, extension) values ('room:00000000-0000-0000-0000-000000000000', 'presence')$$,
+select throws_ok(pg_temp.rt('room:00000000-0000-0000-0000-000000000000', 'presence'),
                  '42501', null, 'the chat policy opens no other channel');
 select pg_temp.root();
 insert into chat_bans (user_id, kind) values (pg_temp.uid(2), 'ban');
 select pg_temp.as_(2);
 select set_config('realtime.topic', 'public-chat', true);
-select throws_ok($$insert into realtime.messages (topic, extension) values ('public-chat', 'presence')$$,
-                 '42501', null, 'a banned player announces nothing');
+select throws_ok(pg_temp.rt('public-chat', 'presence'), '42501', null, 'a banned player announces nothing');
 
 select pg_temp.root();
 select is((select count(*)::int from app_settings

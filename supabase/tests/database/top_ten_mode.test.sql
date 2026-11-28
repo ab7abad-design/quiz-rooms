@@ -29,7 +29,7 @@ begin
   insert into question_answers (question_id, position, text, is_correct)
   select q, i, (array['تفاح', 'موز', 'برتقال', 'عنب', 'مانجو', 'فراولة', 'بطيخ', 'رمان', 'تين', 'كيوي'])[i], true
     from generate_series(1, 10) i;
-  insert into question_modes (question_id, mode_id) select q, id from game_modes where key = 'top_ten';
+  insert into question_modes (question_id, mode_id) select q, id from game_modes where key = 'by_format';
   insert into t values (name, q);
   return q;
 end $$;
@@ -69,7 +69,7 @@ create or replace function pg_temp.new_room(rounds int) returns void language pl
 declare v_code text;
 begin
   perform pg_temp.a();
-  v_code := create_room('top_ten', jsonb_build_object(
+  v_code := create_room('by_format', jsonb_build_object('format_key', 'top_ten',
     'group_ids', jsonb_build_array((select v from t where k = 'group')), 'rounds', rounds));
   perform pg_temp.root();
   delete from t where k in ('room', 'code');
@@ -99,7 +99,7 @@ select is((select l ->> 'text' from jsonb_array_elements(game_state(pg_temp.room
 select is(game_answer(pg_temp.room(), '{"text": "تفاح"}') ->> 'result', 'locked', 'it is A''s now');
 select is((game_state(pg_temp.room()) -> 'me' ->> 'attempts')::int, 0, 'no attempt lost on a locked answer');
 select pg_temp.root();
-update game_modes set params = params || '{"top_ten_live_reveal": false}' where key = 'top_ten';
+update game_modes set params = params || '{"top_ten_live_reveal": false}' where key = 'by_format';
 select pg_temp.b();
 select ok((select l ->> 'text' is null from jsonb_array_elements(game_state(pg_temp.room()) -> 'locked') l
             where (l ->> 'position')::int = 1), 'live reveal off: B only sees the slot is taken');

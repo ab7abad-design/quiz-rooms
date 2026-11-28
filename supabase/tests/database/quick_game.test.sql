@@ -162,7 +162,7 @@ select is(game_answer(pg_temp.room(), '{"text": "تين"}') ->> 'result', 'corre
 select is((game_state(pg_temp.room()) -> 'me' ->> 'attempts')::int, 1, 'a locked answer costs no attempt');
 select pg_temp.root();
 select is(pg_temp.phase(), 'reveal', 'quick mode: one top-ten attempt each, so the question ends');
-select is((game_format_params((select id from game_modes where key = 'top_ten'), 'top_ten') ->> 'attempts')::int, 3,
+select is((game_format_params((select id from game_modes where key = 'by_format'), 'top_ten') ->> 'attempts')::int, 3,
           'the top ten mode keeps three attempts');
 select is(array[pg_temp.points('00000000-0000-0000-0000-00000000e001'), pg_temp.points('00000000-0000-0000-0000-00000000e002')],
           array[20, 9], 'top ten points; A doubled');

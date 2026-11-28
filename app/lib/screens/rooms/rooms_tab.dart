@@ -14,6 +14,7 @@ import '../../ui/pill_button.dart';
 import '../../ui/quiz_bot.dart';
 import '../../ui/soft_card.dart';
 import '../../ui/tint_text.dart';
+import '../game/game_look.dart' show formatIcon;
 import 'create_room_screen.dart';
 import 'join_identity_screen.dart';
 import 'quick_join.dart';
@@ -615,6 +616,8 @@ class RoomCard extends StatelessWidget {
         ? context.tc('rooms.private_code')
         : context.tc('rooms.waiting');
     final chips = <(IconData, String)>[
+      if (room.formatKey != null && room.formatName != null)
+        (formatIcon(room.formatKey!), room.formatName!),
       (Icons.group_rounded, '${room.players}/${room.maxPlayers}'),
       if (room.questionTimeMs != null)
         (

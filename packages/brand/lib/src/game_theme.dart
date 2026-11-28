@@ -61,7 +61,7 @@ ThemeData buildGameTheme(GamePalette p) {
     onPrimaryContainer: white,
     secondary: p.title,
     onSecondary: p.ink,
-    tertiary: p.mode('top_ten').$1,
+    tertiary: p.mode('by_format').$1,
     onTertiary: white,
     error: const Color(0xFFFF5C6C),
     onError: white,

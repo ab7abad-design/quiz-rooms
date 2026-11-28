@@ -39,7 +39,7 @@ class GamePalette extends ThemeExtension<GamePalette> {
     barIcon: Color(0xFF3A2470),
     modes: {
       'quick': (Color(0xFFD3237A), Color(0xFFFF70B1)),
-      'top_ten': (Color(0xFF6B3EF0), Color(0xFFA68AFF)),
+      'by_format': (Color(0xFF6B3EF0), Color(0xFFA68AFF)),
       'board': (Color(0xFF12A6C8), Color(0xFF62D9F1)),
     },
     tiles: [
@@ -127,7 +127,11 @@ class GamePalette extends ThemeExtension<GamePalette> {
           final main = parseColor(pair[0]);
           final light = parseColor(pair[1]);
           if (main != null && light != null) {
-            modes['${e.key}'] = (main, light);
+            // The «توب تن» mode became «حسب النمط» (key by_format).
+            modes[e.key == 'top_ten' ? 'by_format' : '${e.key}'] = (
+              main,
+              light,
+            );
           }
         }
       }

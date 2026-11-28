@@ -60,6 +60,9 @@ class FakeBackend
   /// «كيف تلعب» steps of the fake mode.
   List<String> modeSteps = const [];
 
+  /// The quick mode's formats a creator may choose from («حسب النمط»).
+  List<FormatInfo> modeFormats = const [];
+
   /// The gold tier's limits.
   Map<String, int> topTierLimits = {};
 
@@ -145,6 +148,7 @@ class FakeBackend
           name: 'سؤال سريع',
           description: 'كل سؤال بقانون',
           howSteps: modeSteps,
+          formats: modeFormats,
         ),
         ...moreModes,
       ],

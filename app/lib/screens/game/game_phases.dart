@@ -103,8 +103,10 @@ class IntroPhase extends StatelessWidget {
                         ? (_passes(ctx.state)
                               ? 'game.intro.body_board_pass'
                               : 'game.intro.body_board')
-                        : ctx.modeKey == 'top_ten'
+                        : ctx.formatKey == 'top_ten'
                         ? 'game.intro.body_top_ten'
+                        : ctx.formatKey != null
+                        ? 'game.intro.body_format'
                         : 'game.intro.body',
                   ),
                   textAlign: TextAlign.center,
@@ -1599,8 +1601,8 @@ class ResultsPhase extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      ctx.modeKey == 'top_ten'
-                          ? Icons.emoji_events_rounded
+                      ctx.formatKey != null
+                          ? formatIcon(ctx.formatKey!)
                           : Icons.bolt_rounded,
                       size: 20,
                     ),

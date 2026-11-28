@@ -716,7 +716,7 @@ class _Bubble extends StatelessWidget {
         ? Colors.white.withValues(alpha: .85)
         : m.gold
         ? p.title
-        : Color.lerp(p.sub, p.mode('top_ten', index: 1).$1, .4)!;
+        : Color.lerp(p.sub, p.mode('by_format', index: 1).$1, .4)!;
     final bot = QuizBot(look: BotLook.fromMap(m.bot), size: 36);
     final bubble = Flexible(
       child: Semantics(
@@ -879,7 +879,7 @@ class _InviteCard extends StatelessWidget {
           end: AlignmentDirectional.bottomEnd,
           colors: [
             p.accent.withValues(alpha: .28),
-            p.mode('top_ten', index: 1).$1.withValues(alpha: .22),
+            p.mode('by_format', index: 1).$1.withValues(alpha: .22),
           ],
         ),
         border: Border.all(color: Colors.white.withValues(alpha: .14)),

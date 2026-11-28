@@ -24,7 +24,11 @@ class GameModeInfo {
     this.howSteps = const [],
     this.teamsDefault = false,
     this.teamsDefaultCount = 2,
+    this.formats = const [],
   });
+
+  /// The question formats a creator may choose from («حسب النمط»), in order.
+  final List<FormatInfo> formats;
 
   /// Picture on the mode's full page (dashboard).
   final String? coverUrl;
@@ -60,6 +64,13 @@ class GameModeInfo {
   final bool hasLifelines;
 
   bool allows(String option) => creatorOptions.contains(option);
+}
+
+class FormatInfo {
+  const FormatInfo({required this.key, required this.name});
+
+  final String key;
+  final String name;
 }
 
 class LifelineInfo {
@@ -289,7 +300,11 @@ class RoomSettings {
     this.name,
     this.teams,
     this.teamCount,
+    this.formatKey,
   });
+
+  /// The one question format of every round («حسب النمط»).
+  final String? formatKey;
 
   /// Solo or teams, chosen on the create page (null = the mode's default).
   final bool? teams;
@@ -325,6 +340,7 @@ class RoomSettings {
     'teams': ?teams,
     'team_count': ?teamCount,
     'name': ?name,
+    'format_key': ?formatKey,
   };
 }
 
@@ -350,10 +366,16 @@ class RoomSummary {
     this.groupNames = const [],
     this.createdAt,
     this.modeKey,
+    this.formatKey,
+    this.formatName,
   });
 
   /// The room's mode (the «الكل» list mixes modes).
   final String? modeKey;
+
+  /// The room's one question format («حسب النمط») and its name.
+  final String? formatKey;
+  final String? formatName;
 
   final String id;
 
@@ -441,6 +463,7 @@ class RoomSnapshot {
     required this.hostId,
     required this.modeKey,
     required this.modeName,
+    this.formatKey,
     required this.isBoard,
     required this.creatorOptions,
     required this.isPrivate,
@@ -483,6 +506,9 @@ class RoomSnapshot {
   final String? hostId;
   final String modeKey;
   final String modeName;
+
+  /// The room's one question format («حسب النمط»); null = the mode draws.
+  final String? formatKey;
   final bool isBoard;
   final List<String> creatorOptions;
   final bool isPrivate;

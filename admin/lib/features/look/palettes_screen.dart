@@ -23,7 +23,7 @@ class PalettesScreen extends StatelessWidget {
     'bar',
     'bar_icon',
   ];
-  static const modes = ['quick', 'top_ten', 'board'];
+  static const modes = ['quick', 'by_format', 'board'];
 
   static String colorLabel(AppLocalizations l10n, String key) => switch (key) {
     'bg1' => l10n.paletteBg1,
@@ -38,7 +38,7 @@ class PalettesScreen extends StatelessWidget {
   };
 
   static String modeLabel(AppLocalizations l10n, String key) => switch (key) {
-    'top_ten' => l10n.modeTopTen,
+    'by_format' => l10n.modeByFormat,
     'board' => l10n.modeBoard,
     _ => l10n.modeQuick,
   };

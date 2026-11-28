@@ -26,6 +26,7 @@ class GameView extends StatefulWidget {
     this.onPlayer,
     this.questionTimeMs,
     this.modeKey = '',
+    this.formatKey,
     this.teamLooks = const {},
     this.categoryImages = const {},
     this.finish,
@@ -35,6 +36,9 @@ class GameView extends StatefulWidget {
   final FinishActions? finish;
 
   final String modeKey;
+
+  /// The room's one question format («حسب النمط»); null = the mode draws.
+  final String? formatKey;
 
   /// Team number -> its name and colour.
   final Map<int, (String, Color)> teamLooks;
@@ -310,6 +314,7 @@ class _GameViewState extends State<GameView> {
       onPlayer: widget.onPlayer,
       questionTimeMs: widget.questionTimeMs,
       modeKey: widget.modeKey,
+      formatKey: widget.formatKey,
       teamLooks: widget.teamLooks,
       categoryImages: widget.categoryImages,
       planned: _planned,

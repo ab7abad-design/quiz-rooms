@@ -23,7 +23,7 @@ class ModeLook {
       icon: GameIcons.of(mode.icon),
       pattern: switch (mode.key) {
         'quick' => ModePattern.speed,
-        'top_ten' => ModePattern.ranks,
+        'by_format' => ModePattern.ranks,
         _ when mode.isBoard => ModePattern.grid,
         _ => ModePattern.dots,
       },

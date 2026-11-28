@@ -62,7 +62,7 @@ select throws_ok($$select admin_save_question(pg_temp.q('order', '[{"text": "a"}
                  '22023', 'answers_count', 'order needs 4 to 6 items');
 select throws_ok($$select admin_save_question(pg_temp.q('typed', '[{"text": "  "}]'))$$,
                  '22023', 'empty_text', 'empty answers are rejected');
-select throws_ok($$select admin_save_question(pg_temp.q('typed', '[{"text": "x"}]', array['top_ten']))$$,
+select throws_ok($$select admin_save_question(pg_temp.q('bluff', '[{"text": "x"}]', array['board']))$$,
                  '22023', 'mode_format', 'a mode only takes formats it allows');
 select throws_ok($$select admin_save_question(pg_temp.q('typed', '[{"text": "x"}]', array[]::text[]))$$,
                  '22023', 'no_modes', 'a question needs at least one mode');

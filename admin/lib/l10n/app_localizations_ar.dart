@@ -399,6 +399,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get optTeams => 'وضع الفرق';
 
   @override
+  String get optFormat => 'شكل واحد للأسئلة (يختاره المنشئ لكل الجولات)';
+
+  @override
   String get modeParams => 'خيارات النمط';
 
   @override
@@ -1531,6 +1534,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get modeTopTen => 'توب تن';
+
+  @override
+  String get modeByFormat => 'حسب النمط';
 
   @override
   String get modeBoard => 'لوحة الفئات';

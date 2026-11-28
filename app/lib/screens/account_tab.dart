@@ -258,7 +258,7 @@ class _SaveProgress extends StatelessWidget {
     final app = context.app;
     final theme = Theme.of(context);
     final p = context.palette;
-    final (main, _) = p.mode('top_ten', index: 1);
+    final (main, _) = p.mode('by_format', index: 1);
     final google =
         app.config?.setting<bool>('auth.google_enabled', false) ?? false;
     final apple =

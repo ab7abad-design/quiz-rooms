@@ -31,6 +31,7 @@ class PhaseContext {
     this.onPlayer,
     this.questionTimeMs,
     this.modeKey = '',
+    this.formatKey,
     this.teamLooks = const {},
     this.categoryImages = const {},
     this.planned,
@@ -42,6 +43,9 @@ class PhaseContext {
   final FinishActions? finish;
 
   final String modeKey;
+
+  /// The room's one question format («حسب النمط»); null = the mode draws.
+  final String? formatKey;
 
   /// Team number -> its name and colour.
   final Map<int, (String, Color)> teamLooks;

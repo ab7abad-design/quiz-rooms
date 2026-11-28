@@ -11,6 +11,7 @@ import '../../ui/motion.dart';
 import '../../ui/pill_button.dart';
 import '../../ui/soft_card.dart';
 import '../../ui/tint_text.dart';
+import '../game/game_look.dart' show formatIcon;
 import '../store/ad_reward_card.dart';
 import '../store/upgrade_screen.dart';
 import 'join_identity_screen.dart';
@@ -51,6 +52,13 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
   bool? _teams;
   int? _teamCount;
 
+  /// «حسب النمط»: the one question format of every round.
+  String? _format;
+
+  /// The formats this mode lets the creator choose from (none = it draws).
+  List<FormatInfo> get _formats =>
+      _mode.allows('format') ? _mode.formats : const [];
+
   Future<List<CategoryGroup>> _loadGroups() =>
       context.app.backend.categoryTree(_mode.key);
 
@@ -79,6 +87,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
         ..addAll([for (final g in last['groups'] as List? ?? const []) '$g']);
       _teams = last['teams'] as bool?;
       _teamCount = (last['team_count'] as num?)?.toInt();
+      _format = last['format'] as String?;
       _timeMs = (last['time'] as num?)?.toInt();
       _rounds = (last['rounds'] as num?)?.toInt();
       _categories = (last['categories'] as num?)?.toInt();
@@ -104,6 +113,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
       _allGroups = true;
       _teams = null;
       _teamCount = null;
+      _format = null;
     });
     _restore();
   }
@@ -133,6 +143,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
           name: name.isEmpty ? null : name,
           teams: teams,
           teamCount: teams == true ? _teamCount : null,
+          formatKey: _formats.isEmpty ? null : _format,
         ),
       );
       LocalPrefs.writeJson(LocalPrefs.createSettings(mode.key), {
@@ -148,6 +159,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
         'all_groups': _allGroups,
         'teams': ?_teams,
         'team_count': ?_teamCount,
+        'format': ?_format,
       });
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(
@@ -227,6 +239,10 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
     ].reduce((a, b) => a < b ? a : b).clamp(2, 1 << 20);
     _teamCount = (_teamCount ?? mode.teamsDefaultCount).clamp(2, maxTeams);
     final hostName = account?.displayName?.trim();
+    final formats = _formats;
+    if (formats.isNotEmpty && !formats.any((f) => f.key == _format)) {
+      _format = formats.first.key;
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -276,6 +292,26 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                           label: (m) => m.name,
                           color: (m) => ModeLook.of(context, m).main,
                           onSelected: _switchMode,
+                        ),
+                      ],
+                      if (formats.isNotEmpty) ...[
+                        _Section(
+                          text: context.tc('create.format'),
+                          hint: context.tc('create.format_hint'),
+                        ),
+                        Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.sm,
+                          children: [
+                            for (final f in formats)
+                              ChoiceChip(
+                                avatar: Icon(formatIcon(f.key), size: 18),
+                                label: TintText(f.name),
+                                selected: _format == f.key,
+                                onSelected: (_) =>
+                                    setState(() => _format = f.key),
+                              ),
+                          ],
                         ),
                       ],
                       _Section(text: context.tc('create.name')),
