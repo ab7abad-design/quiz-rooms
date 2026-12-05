@@ -3453,6 +3453,486 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إزالة الصورة'**
   String get modeCoverRemove;
+
+  /// No description provided for @sectionStats.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإحصائيات'**
+  String get sectionStats;
+
+  /// No description provided for @statsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرقام اللعبة من الخادم. اختر الفترة لترى الجديد فيها.'**
+  String get statsSubtitle;
+
+  /// No description provided for @statsToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر يوم'**
+  String get statsToday;
+
+  /// No description provided for @statsWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'٧ أيام'**
+  String get statsWeek;
+
+  /// No description provided for @statsMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'٣٠ يوماً'**
+  String get statsMonth;
+
+  /// No description provided for @statsAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get statsAll;
+
+  /// No description provided for @statsRefresh.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث'**
+  String get statsRefresh;
+
+  /// No description provided for @statsAccounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحسابات'**
+  String get statsAccounts;
+
+  /// No description provided for @statsRegistered.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابات مسجّلة'**
+  String get statsRegistered;
+
+  /// No description provided for @statsGuests.
+  ///
+  /// In ar, this message translates to:
+  /// **'زوّار'**
+  String get statsGuests;
+
+  /// No description provided for @statsNewRegistered.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسجّلون جدد في الفترة'**
+  String get statsNewRegistered;
+
+  /// No description provided for @statsNewGuests.
+  ///
+  /// In ar, this message translates to:
+  /// **'زوّار جدد في الفترة'**
+  String get statsNewGuests;
+
+  /// No description provided for @statsActiveDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشطون آخر ٢٤ ساعة'**
+  String get statsActiveDay;
+
+  /// No description provided for @statsActivePeriod.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشطون في الفترة'**
+  String get statsActivePeriod;
+
+  /// No description provided for @statsGold.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشتركون ذهبيون'**
+  String get statsGold;
+
+  /// No description provided for @statsBanned.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابات محظورة'**
+  String get statsBanned;
+
+  /// No description provided for @statsAdRewards.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكافآت إعلانات في الفترة'**
+  String get statsAdRewards;
+
+  /// No description provided for @statsRooms.
+  ///
+  /// In ar, this message translates to:
+  /// **'الغرف المنشأة حسب النمط (في الفترة)'**
+  String get statsRooms;
+
+  /// No description provided for @statsRoomsTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'غرفة'**
+  String get statsRoomsTotal;
+
+  /// No description provided for @statsWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنتظر'**
+  String get statsWaiting;
+
+  /// No description provided for @statsPlaying.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلعب'**
+  String get statsPlaying;
+
+  /// No description provided for @statsFinished.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت'**
+  String get statsFinished;
+
+  /// No description provided for @statsClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُغلقت قبل اللعب'**
+  String get statsClosed;
+
+  /// No description provided for @statsFormats.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب شكل الأسئلة'**
+  String get statsFormats;
+
+  /// No description provided for @statsMatches.
+  ///
+  /// In ar, this message translates to:
+  /// **'المباريات'**
+  String get statsMatches;
+
+  /// No description provided for @statsMatchesFinished.
+  ///
+  /// In ar, this message translates to:
+  /// **'مباريات مكتملة في الفترة'**
+  String get statsMatchesFinished;
+
+  /// No description provided for @statsAvgPlayers.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط اللاعبين في المباراة'**
+  String get statsAvgPlayers;
+
+  /// No description provided for @statsQuestions.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنك الأسئلة'**
+  String get statsQuestions;
+
+  /// No description provided for @statsApproved.
+  ///
+  /// In ar, this message translates to:
+  /// **'معتمدة'**
+  String get statsApproved;
+
+  /// No description provided for @statsPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار المراجعة'**
+  String get statsPending;
+
+  /// No description provided for @statsRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوضة'**
+  String get statsRejected;
+
+  /// No description provided for @statsDisabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقوفة'**
+  String get statsDisabled;
+
+  /// No description provided for @statsDaily.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوماً بيوم'**
+  String get statsDaily;
+
+  /// No description provided for @statsDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get statsDay;
+
+  /// No description provided for @statsDailyRooms.
+  ///
+  /// In ar, this message translates to:
+  /// **'غرف'**
+  String get statsDailyRooms;
+
+  /// No description provided for @sectionAccounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحسابات'**
+  String get sectionAccounts;
+
+  /// No description provided for @accountsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن أي لاعب، اعرض تفاصيله، واحظره أو ارفع حظره. كل حظر يُسجَّل في سجل الأعمال.'**
+  String get accountsSubtitle;
+
+  /// No description provided for @accountsSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحث بالاسم أو البريد أو رقم الحساب'**
+  String get accountsSearch;
+
+  /// No description provided for @accountsAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get accountsAll;
+
+  /// No description provided for @accountsRegistered.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسجّل'**
+  String get accountsRegistered;
+
+  /// No description provided for @accountsGuest.
+  ///
+  /// In ar, this message translates to:
+  /// **'زائر'**
+  String get accountsGuest;
+
+  /// No description provided for @accountsGold.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذهبي'**
+  String get accountsGold;
+
+  /// No description provided for @accountsBannedFilter.
+  ///
+  /// In ar, this message translates to:
+  /// **'محظور'**
+  String get accountsBannedFilter;
+
+  /// No description provided for @accountsTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} حساب'**
+  String accountsTotal(int count);
+
+  /// No description provided for @accountsMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المزيد'**
+  String get accountsMore;
+
+  /// No description provided for @accountsNoName.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون اسم'**
+  String get accountsNoName;
+
+  /// No description provided for @accountsJoined.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل {date}'**
+  String accountsJoined(String date);
+
+  /// No description provided for @accountsLastSeen.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر ظهور {date}'**
+  String accountsLastSeen(String date);
+
+  /// No description provided for @accountsBannedUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'محظور حتى {date}'**
+  String accountsBannedUntil(String date);
+
+  /// No description provided for @accountsBannedForever.
+  ///
+  /// In ar, this message translates to:
+  /// **'محظور دائماً'**
+  String get accountsBannedForever;
+
+  /// No description provided for @accountsOwner.
+  ///
+  /// In ar, this message translates to:
+  /// **'المالك'**
+  String get accountsOwner;
+
+  /// No description provided for @accountsDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الحساب'**
+  String get accountsDetails;
+
+  /// No description provided for @accountsId.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الحساب'**
+  String get accountsId;
+
+  /// No description provided for @accountsEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد'**
+  String get accountsEmail;
+
+  /// No description provided for @accountsType.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get accountsType;
+
+  /// No description provided for @accountsTier.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستوى'**
+  String get accountsTier;
+
+  /// No description provided for @accountsSignIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الدخول'**
+  String get accountsSignIn;
+
+  /// No description provided for @accountsMatches.
+  ///
+  /// In ar, this message translates to:
+  /// **'مباريات'**
+  String get accountsMatches;
+
+  /// No description provided for @accountsWins.
+  ///
+  /// In ar, this message translates to:
+  /// **'فوز'**
+  String get accountsWins;
+
+  /// No description provided for @accountsAnswers.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجابات صحيحة'**
+  String get accountsAnswers;
+
+  /// No description provided for @accountsRoomsCreated.
+  ///
+  /// In ar, this message translates to:
+  /// **'غرف أنشأها'**
+  String get accountsRoomsCreated;
+
+  /// No description provided for @accountsRoomsJoined.
+  ///
+  /// In ar, this message translates to:
+  /// **'غرف دخلها'**
+  String get accountsRoomsJoined;
+
+  /// No description provided for @accountsMessages.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسائل في الدردشة العامة'**
+  String get accountsMessages;
+
+  /// No description provided for @accountsReports.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلاغات على رسائله'**
+  String get accountsReports;
+
+  /// No description provided for @accountsChatRestriction.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد الدردشة'**
+  String get accountsChatRestriction;
+
+  /// No description provided for @accountsBanHistory.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل الحظر'**
+  String get accountsBanHistory;
+
+  /// No description provided for @accountsNoBans.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُحظر من قبل'**
+  String get accountsNoBans;
+
+  /// No description provided for @accountsBanLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{from} → {until} · {by}'**
+  String accountsBanLine(String from, String until, String by);
+
+  /// No description provided for @accountsLifted.
+  ///
+  /// In ar, this message translates to:
+  /// **'رُفع {date}'**
+  String accountsLifted(String date);
+
+  /// No description provided for @accountsRecentRooms.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر الغرف'**
+  String get accountsRecentRooms;
+
+  /// No description provided for @accountsHosted.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشأها'**
+  String get accountsHosted;
+
+  /// No description provided for @accountsBan.
+  ///
+  /// In ar, this message translates to:
+  /// **'حظر الحساب'**
+  String get accountsBan;
+
+  /// No description provided for @accountsUnban.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفع الحظر'**
+  String get accountsUnban;
+
+  /// No description provided for @accountsBanTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حظر {name}'**
+  String accountsBanTitle(String name);
+
+  /// No description provided for @accountsBanHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن يستطيع إنشاء غرفة أو دخولها أو الإجابة أو الكتابة في أي دردشة حتى ينتهي الحظر.'**
+  String get accountsBanHelp;
+
+  /// No description provided for @accountsBan30.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهر'**
+  String get accountsBan30;
+
+  /// No description provided for @accountsUnbanConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'يعود {name} للعب والدردشة فوراً.'**
+  String accountsUnbanConfirm(String name);
+
+  /// No description provided for @accountsCannotBanOwner.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن حظر المالك'**
+  String get accountsCannotBanOwner;
+
+  /// No description provided for @accountsCannotBanSelf.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكنك حظر نفسك'**
+  String get accountsCannotBanSelf;
+
+  /// No description provided for @accountsClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق'**
+  String get accountsClose;
 }
 
 class _AppLocalizationsDelegate

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quiz_rooms/backend/backend.dart';
 import 'package:quiz_rooms/models/models.dart';
 
 import 'rooms_test.dart' show enterWaitingRoom;
@@ -45,6 +46,22 @@ void main() {
     backend.publicSays('u3', 'نورة', 'أهلين');
     await tester.pumpAndSettle();
     expect(find.text('أهلين'), findsOneWidget);
+  });
+
+  testWidgets('a banned player is told until when and why', (tester) async {
+    final backend = FakeBackend()
+      ..guest = false
+      ..publicChatFailure = const BackendFailure(
+        'account_banned',
+        code: '22023',
+        details: '{"reason": "سب", "until": null}',
+      );
+    await openPublicChat(tester, backend);
+    await tester.enterText(find.byType(TextField), 'مرحبا');
+    await tester.tap(find.byTooltip('إرسال'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('حسابك محظور بشكل دائم'), findsOneWidget);
+    expect(find.textContaining('السبب: سب'), findsOneWidget);
   });
 
   testWidgets('tap a message: report or mute; muted messages disappear', (

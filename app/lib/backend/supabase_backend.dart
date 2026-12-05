@@ -1274,7 +1274,11 @@ class SupabaseBackend implements Backend {
     try {
       return await run();
     } on PostgrestException catch (e) {
-      throw BackendFailure(e.message, code: e.code);
+      throw BackendFailure(
+        e.message,
+        code: e.code,
+        details: e.details?.toString(),
+      );
     } on AuthException catch (e) {
       throw BackendFailure(e.message, code: e.statusCode);
     } on StorageException catch (e) {

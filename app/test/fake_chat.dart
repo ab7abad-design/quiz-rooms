@@ -83,7 +83,11 @@ mixin FakeChat {
   /// A message as the server would send it, with every field.
   void publicMessage(PublicMessage m) => _public.add(PublicMessageAdded(m));
 
+  /// When set, sending in the public chat fails with this.
+  BackendFailure? publicChatFailure;
+
   Future<void> sendPublicChat(String text, {int? replyTo}) async {
+    if (publicChatFailure != null) throw publicChatFailure!;
     chatCalls.add(replyTo == null ? 'public $text' : 'public $text ↩$replyTo');
     publicSays(myId, 'أنا', text);
   }

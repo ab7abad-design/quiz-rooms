@@ -300,10 +300,13 @@ enum SignInOutcome {
 /// when there is one; [reason] is a short code from our own functions
 /// (e.g. "name_length").
 class BackendFailure implements Exception {
-  const BackendFailure(this.message, {this.code});
+  const BackendFailure(this.message, {this.code, this.details});
 
   final String message;
   final String? code;
+
+  /// Extra data the server sent with the error (e.g. a ban as JSON).
+  final String? details;
 
   bool get notAllowed => code == '42501';
   String? get reason => code == '22023' ? message : null;

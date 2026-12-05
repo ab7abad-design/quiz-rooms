@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../features/accounts/accounts_screen.dart';
 import '../features/bank/bank_tree_screen.dart';
 import '../features/bank/questions_screen.dart';
 import '../features/chat/banned_words_screen.dart';
@@ -15,6 +16,7 @@ import '../features/news/news_screen.dart';
 import '../features/settings/avatars_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/staff/audit_screen.dart';
+import '../features/stats/stats_screen.dart';
 import '../features/staff/members_screen.dart';
 import '../features/staff/roles_screen.dart';
 import '../features/texts/texts_screen.dart';
@@ -101,6 +103,22 @@ final List<AdminSection> allSections = [
     label: (l) => l.sectionTransitions,
     group: _game,
     builder: (_) => const TransitionsScreen(),
+  ),
+  AdminSection(
+    id: 'stats',
+    permissions: ['stats.view'],
+    icon: Icons.insights,
+    label: (l) => l.sectionStats,
+    group: _accounts,
+    builder: (_) => const StatsScreen(),
+  ),
+  AdminSection(
+    id: 'accounts',
+    permissions: ['accounts.manage'],
+    icon: Icons.manage_accounts,
+    label: (l) => l.sectionAccounts,
+    group: _accounts,
+    builder: (_) => const AccountsScreen(),
   ),
   AdminSection(
     id: 'tiers',

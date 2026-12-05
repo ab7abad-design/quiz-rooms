@@ -1872,4 +1872,263 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get modeCoverRemove => 'إزالة الصورة';
+
+  @override
+  String get sectionStats => 'الإحصائيات';
+
+  @override
+  String get statsSubtitle =>
+      'أرقام اللعبة من الخادم. اختر الفترة لترى الجديد فيها.';
+
+  @override
+  String get statsToday => 'آخر يوم';
+
+  @override
+  String get statsWeek => '٧ أيام';
+
+  @override
+  String get statsMonth => '٣٠ يوماً';
+
+  @override
+  String get statsAll => 'الكل';
+
+  @override
+  String get statsRefresh => 'تحديث';
+
+  @override
+  String get statsAccounts => 'الحسابات';
+
+  @override
+  String get statsRegistered => 'حسابات مسجّلة';
+
+  @override
+  String get statsGuests => 'زوّار';
+
+  @override
+  String get statsNewRegistered => 'مسجّلون جدد في الفترة';
+
+  @override
+  String get statsNewGuests => 'زوّار جدد في الفترة';
+
+  @override
+  String get statsActiveDay => 'نشطون آخر ٢٤ ساعة';
+
+  @override
+  String get statsActivePeriod => 'نشطون في الفترة';
+
+  @override
+  String get statsGold => 'مشتركون ذهبيون';
+
+  @override
+  String get statsBanned => 'حسابات محظورة';
+
+  @override
+  String get statsAdRewards => 'مكافآت إعلانات في الفترة';
+
+  @override
+  String get statsRooms => 'الغرف المنشأة حسب النمط (في الفترة)';
+
+  @override
+  String get statsRoomsTotal => 'غرفة';
+
+  @override
+  String get statsWaiting => 'تنتظر';
+
+  @override
+  String get statsPlaying => 'تلعب';
+
+  @override
+  String get statsFinished => 'انتهت';
+
+  @override
+  String get statsClosed => 'أُغلقت قبل اللعب';
+
+  @override
+  String get statsFormats => 'حسب شكل الأسئلة';
+
+  @override
+  String get statsMatches => 'المباريات';
+
+  @override
+  String get statsMatchesFinished => 'مباريات مكتملة في الفترة';
+
+  @override
+  String get statsAvgPlayers => 'متوسط اللاعبين في المباراة';
+
+  @override
+  String get statsQuestions => 'بنك الأسئلة';
+
+  @override
+  String get statsApproved => 'معتمدة';
+
+  @override
+  String get statsPending => 'بانتظار المراجعة';
+
+  @override
+  String get statsRejected => 'مرفوضة';
+
+  @override
+  String get statsDisabled => 'موقوفة';
+
+  @override
+  String get statsDaily => 'يوماً بيوم';
+
+  @override
+  String get statsDay => 'اليوم';
+
+  @override
+  String get statsDailyRooms => 'غرف';
+
+  @override
+  String get sectionAccounts => 'الحسابات';
+
+  @override
+  String get accountsSubtitle =>
+      'ابحث عن أي لاعب، اعرض تفاصيله، واحظره أو ارفع حظره. كل حظر يُسجَّل في سجل الأعمال.';
+
+  @override
+  String get accountsSearch => 'بحث بالاسم أو البريد أو رقم الحساب';
+
+  @override
+  String get accountsAll => 'الكل';
+
+  @override
+  String get accountsRegistered => 'مسجّل';
+
+  @override
+  String get accountsGuest => 'زائر';
+
+  @override
+  String get accountsGold => 'ذهبي';
+
+  @override
+  String get accountsBannedFilter => 'محظور';
+
+  @override
+  String accountsTotal(int count) {
+    return '$count حساب';
+  }
+
+  @override
+  String get accountsMore => 'عرض المزيد';
+
+  @override
+  String get accountsNoName => 'بدون اسم';
+
+  @override
+  String accountsJoined(String date) {
+    return 'سجّل $date';
+  }
+
+  @override
+  String accountsLastSeen(String date) {
+    return 'آخر ظهور $date';
+  }
+
+  @override
+  String accountsBannedUntil(String date) {
+    return 'محظور حتى $date';
+  }
+
+  @override
+  String get accountsBannedForever => 'محظور دائماً';
+
+  @override
+  String get accountsOwner => 'المالك';
+
+  @override
+  String get accountsDetails => 'تفاصيل الحساب';
+
+  @override
+  String get accountsId => 'رقم الحساب';
+
+  @override
+  String get accountsEmail => 'البريد';
+
+  @override
+  String get accountsType => 'النوع';
+
+  @override
+  String get accountsTier => 'المستوى';
+
+  @override
+  String get accountsSignIn => 'طريقة الدخول';
+
+  @override
+  String get accountsMatches => 'مباريات';
+
+  @override
+  String get accountsWins => 'فوز';
+
+  @override
+  String get accountsAnswers => 'إجابات صحيحة';
+
+  @override
+  String get accountsRoomsCreated => 'غرف أنشأها';
+
+  @override
+  String get accountsRoomsJoined => 'غرف دخلها';
+
+  @override
+  String get accountsMessages => 'رسائل في الدردشة العامة';
+
+  @override
+  String get accountsReports => 'بلاغات على رسائله';
+
+  @override
+  String get accountsChatRestriction => 'قيد الدردشة';
+
+  @override
+  String get accountsBanHistory => 'سجل الحظر';
+
+  @override
+  String get accountsNoBans => 'لم يُحظر من قبل';
+
+  @override
+  String accountsBanLine(String from, String until, String by) {
+    return '$from → $until · $by';
+  }
+
+  @override
+  String accountsLifted(String date) {
+    return 'رُفع $date';
+  }
+
+  @override
+  String get accountsRecentRooms => 'آخر الغرف';
+
+  @override
+  String get accountsHosted => 'أنشأها';
+
+  @override
+  String get accountsBan => 'حظر الحساب';
+
+  @override
+  String get accountsUnban => 'رفع الحظر';
+
+  @override
+  String accountsBanTitle(String name) {
+    return 'حظر $name';
+  }
+
+  @override
+  String get accountsBanHelp =>
+      'لن يستطيع إنشاء غرفة أو دخولها أو الإجابة أو الكتابة في أي دردشة حتى ينتهي الحظر.';
+
+  @override
+  String get accountsBan30 => 'شهر';
+
+  @override
+  String accountsUnbanConfirm(String name) {
+    return 'يعود $name للعب والدردشة فوراً.';
+  }
+
+  @override
+  String get accountsCannotBanOwner => 'لا يمكن حظر المالك';
+
+  @override
+  String get accountsCannotBanSelf => 'لا يمكنك حظر نفسك';
+
+  @override
+  String get accountsClose => 'إغلاق';
 }
