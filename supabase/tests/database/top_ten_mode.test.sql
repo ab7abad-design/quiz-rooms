@@ -80,6 +80,10 @@ begin
   perform pg_temp.root();
 end $$;
 
+-- These checks count every guess as an attempt (top_ten_mistakes.test.sql covers
+-- counting only mistakes, the default for this mode since 2026-12-12).
+update game_modes set params = params || '{"top_ten_count_wrong_only": false}' where key = 'by_format';
+
 -- --- Solo ------------------------------------------------------------------------
 select pg_temp.new_room(2);
 update rooms set status = 'playing', started_at = now() where id = pg_temp.room();

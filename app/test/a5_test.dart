@@ -232,6 +232,34 @@ void main() {
     expect(find.text('ليست ضمن العشرة · باقي 1 محاولات'), findsOneWidget);
   });
 
+  testWidgets('top ten counting mistakes: right answers cost nothing', (
+    tester,
+  ) async {
+    final game = a5Rounds()['top ten']!;
+    final rule = game['rule'] as Map<String, dynamic>;
+    final format = rule['format'] as Map<String, dynamic>;
+    final wrongOnly = {
+      ...game,
+      'rule': {
+        ...rule,
+        'format': {
+          ...format,
+          'params': {
+            ...format['params'] as Map<String, dynamic>,
+            'count_wrong_only': true,
+          },
+        },
+      },
+      // Three guesses, two of them right: one mistake used of three.
+      'me': {...game['me'] as Map<String, dynamic>, 'attempts': 3, 'wrong': 1},
+    };
+    final backend = await _start(tester, wrongOnly);
+    expect(find.text('أخطاؤك المسموحة'), findsOneWidget);
+    backend.judge = (_) => const AnswerOutcome(result: 'wrong');
+    await _send(tester, 'خيار');
+    expect(find.text('ليست ضمن العشرة · باقي 1 أخطاء'), findsOneWidget);
+  });
+
   testWidgets('top ten teams: the rule card says the shared tries', (
     tester,
   ) async {

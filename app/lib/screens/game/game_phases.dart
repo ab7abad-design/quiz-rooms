@@ -320,8 +320,16 @@ class RulePhase extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xs),
                   TintText(
                     context.tc(
-                      rule.formatKey == 'top_ten' && rule.teamAttempts != null
+                      rule.formatKey == 'top_ten' &&
+                              rule.teamAttempts != null &&
+                              rule.topTenWrongOnly
+                          ? 'game.format.top_ten.how_teams_mistakes'
+                          : rule.formatKey == 'top_ten' &&
+                                rule.teamAttempts != null
                           ? 'game.format.top_ten.how_teams'
+                          : rule.formatKey == 'top_ten' &&
+                                rule.topTenWrongOnly
+                          ? 'game.format.top_ten.how_mistakes'
                           : rule.formatKey == 'top_ten' &&
                                 rule.topTenAttempts == 1
                           ? 'game.format.top_ten.how_one'

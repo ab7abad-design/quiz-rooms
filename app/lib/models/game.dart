@@ -191,6 +191,10 @@ class GameRule {
 
   int get topTenAttempts => (formatParams['attempts'] as num? ?? 3).toInt();
 
+  /// Top ten: [topTenAttempts] counts only wrong guesses (dashboard switch
+  /// «احسب الأخطاء فقط»); right ones cost nothing.
+  bool get topTenWrongOnly => formatParams['count_wrong_only'] == true;
+
   /// Points of each top-ten rank in this mode (#1 first); team play may
   /// have its own list.
   List<int> rankPointsFor({bool teams = false}) => [

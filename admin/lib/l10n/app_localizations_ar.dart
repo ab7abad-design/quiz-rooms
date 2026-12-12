@@ -1303,7 +1303,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ttTeams => 'فرق (السؤال يمر على الفرق بالدور)';
 
   @override
-  String get ttAttempts => 'المحاولات لكل لاعب';
+  String get ttAttempts => 'المحاولات (أو الأخطاء المسموحة) لكل لاعب';
+
+  @override
+  String get ttCountWrongOnly =>
+      'احسب الأخطاء فقط: الإجابة الصحيحة لا تُنقص المحاولات';
 
   @override
   String get ttRankPoints => 'نقاط الترتيب من #1 إلى #10';

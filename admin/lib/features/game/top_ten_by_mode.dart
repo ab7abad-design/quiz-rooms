@@ -70,6 +70,7 @@ typedef _Field = (String key, ValueKind kind, String label);
 List<_Field> _soloFields(AppLocalizations l) => [
   ('read_ms', ValueKind.int, l.ttReadMs),
   ('attempts', ValueKind.int, l.ttAttempts),
+  ('count_wrong_only', ValueKind.bool, l.ttCountWrongOnly),
   ('rank_points', ValueKind.json, l.ttRankPoints),
   ('lock', ValueKind.bool, l.ttLock),
   ('live_reveal', ValueKind.bool, l.ttLiveReveal),

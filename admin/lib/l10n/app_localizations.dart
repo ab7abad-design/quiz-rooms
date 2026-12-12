@@ -2419,8 +2419,14 @@ abstract class AppLocalizations {
   /// No description provided for @ttAttempts.
   ///
   /// In ar, this message translates to:
-  /// **'المحاولات لكل لاعب'**
+  /// **'المحاولات (أو الأخطاء المسموحة) لكل لاعب'**
   String get ttAttempts;
+
+  /// No description provided for @ttCountWrongOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'احسب الأخطاء فقط: الإجابة الصحيحة لا تُنقص المحاولات'**
+  String get ttCountWrongOnly;
 
   /// No description provided for @ttRankPoints.
   ///

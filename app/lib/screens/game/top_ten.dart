@@ -42,7 +42,10 @@ class _TopTenInputState extends State<TopTenInput>
   int _triesLeft(GameState s) => math.max(
     0,
     s.turn?.attemptsLeft ??
-        (s.rule?.topTenAttempts ?? 3) - (s.me?.attempts ?? 0),
+        (s.rule?.topTenAttempts ?? 3) -
+            ((s.rule?.topTenWrongOnly ?? false)
+                ? (s.me?.wrong ?? 0)
+                : (s.me?.attempts ?? 0)),
   );
 
   Future<void> _send(String text) async {
@@ -79,7 +82,12 @@ class _TopTenInputState extends State<TopTenInput>
         if (!Motion.reduced(context)) _shake.forward(from: 0).ignore();
         gameNote(
           context,
-          context.tc('game.top_ten.not_in', {'n': math.max(0, before - 1)}),
+          context.tc(
+            (s.rule?.topTenWrongOnly ?? false)
+                ? 'game.top_ten.not_in_mistakes'
+                : 'game.top_ten.not_in',
+            {'n': math.max(0, before - 1)},
+          ),
         );
     }
   }
@@ -96,7 +104,9 @@ class _TopTenInputState extends State<TopTenInput>
     final labelKey = !myTurn
         ? 'game.top_ten.not_your_turn'
         : left == 0
-        ? 'game.top_ten.no_tries'
+        ? ((s.rule?.topTenWrongOnly ?? false)
+              ? 'game.top_ten.no_mistakes'
+              : 'game.top_ten.no_tries')
         : 'game.top_ten.hint_field';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -124,7 +134,12 @@ class _TopTenInputState extends State<TopTenInput>
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
-        _Tries(left: left, total: total, team: turn != null),
+        _Tries(
+          left: left,
+          total: total,
+          team: turn != null,
+          mistakes: s.rule?.topTenWrongOnly ?? false,
+        ),
         const SizedBox(height: AppSpacing.sm),
         SignBoard(ctx: ctx),
       ],
@@ -169,7 +184,15 @@ class _TurnLine extends StatelessWidget {
 
 /// «محاولاتك» and a dot for each try; a used one fades.
 class _Tries extends StatelessWidget {
-  const _Tries({required this.left, required this.total, required this.team});
+  const _Tries({
+    required this.left,
+    required this.total,
+    required this.team,
+    this.mistakes = false,
+  });
+
+  /// The dots are mistakes left, not tries.
+  final bool mistakes;
 
   /// More tries than this are shown as a number.
   static const _maxDots = 12;
@@ -194,7 +217,13 @@ class _Tries extends StatelessWidget {
         spacing: AppSpacing.xs + 2,
         children: [
           TintText(
-            context.tc(team ? 'game.top_ten.team_tries' : 'game.top_ten.tries'),
+            context.tc(
+              mistakes
+                  ? (team
+                        ? 'game.top_ten.team_mistakes'
+                        : 'game.top_ten.mistakes')
+                  : (team ? 'game.top_ten.team_tries' : 'game.top_ten.tries'),
+            ),
             style: style,
           ),
           if (total > _maxDots)
