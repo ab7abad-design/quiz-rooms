@@ -139,6 +139,9 @@ class BoardPhase extends StatelessWidget {
                 ],
               ),
             ),
+            // My pick is on its way: show it moves, the board is locked.
+            if (ctx.canAnswer && ctx.onPick == null)
+              const LinearProgressIndicator(minHeight: 3),
             _TurnPanel(ctx: ctx, lifelines: roomy),
           ],
         );

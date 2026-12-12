@@ -55,6 +55,11 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
   Timer? _heartbeat;
   Timer? _tick;
   bool _advanceSent = false;
+
+  /// One room-state request at a time; changes that arrive meanwhile ask
+  /// for one more afterwards.
+  bool _loading = false;
+  bool _again = false;
   bool _busy = false;
   bool _gone = false;
 
@@ -193,6 +198,11 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
   }
 
   Future<void> _refresh() async {
+    if (_loading) {
+      _again = true;
+      return;
+    }
+    _loading = true;
     try {
       final app = context.app;
       final room = await app.backend.roomState(widget.roomId);
@@ -215,6 +225,12 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
       if (room.status == RoomStatus.closed) _exit('room.closed');
     } catch (_) {
       // A missed refresh is retried by the next change signal or tick.
+    } finally {
+      _loading = false;
+      if (_again && mounted) {
+        _again = false;
+        _refresh();
+      }
     }
   }
 

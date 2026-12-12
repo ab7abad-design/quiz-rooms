@@ -77,6 +77,7 @@ class GamePlayer {
     this.avatarId,
     this.team,
     this.ready = false,
+    this.votes = true,
     this.answered = false,
   });
 
@@ -86,6 +87,7 @@ class GamePlayer {
     avatarId: j['avatar_id'] as String?,
     team: (j['team'] as num?)?.toInt(),
     ready: j['ready'] == true,
+    votes: j['votes'] != false,
     answered: j['answered'] == true,
   );
 
@@ -94,6 +96,10 @@ class GamePlayer {
   final String? avatarId;
   final int? team;
   final bool ready;
+
+  /// Whether this player's «جاهز» counts: everyone when solo, only the team
+  /// leaders with teams.
+  final bool votes;
   final bool answered;
 }
 

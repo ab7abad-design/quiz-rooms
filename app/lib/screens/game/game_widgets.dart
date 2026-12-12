@@ -321,8 +321,28 @@ class ReadyBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = ctx.state;
-    final ready = s.players.where((p) => p.ready).length;
-    final n = s.players.length;
+    // With teams only the team leaders' «جاهز» counts; the others wait.
+    final voters = s.players.where((p) => p.votes);
+    final ready = voters.where((p) => p.ready).length;
+    final n = voters.length;
+    final iVote = s.player(ctx.myId)?.votes ?? true;
+    if (!iVote) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.sm,
+          AppSpacing.lg,
+          AppSpacing.xs,
+        ),
+        child: PillButton(
+          label: context.tc('game.waiting_leaders', {'n': ready, 'm': n}),
+          icon: Icons.hourglass_top_rounded,
+          color: Colors.white.withValues(alpha: .18),
+          progress: n == 0 ? 0 : ready / n,
+          onPressed: null,
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,

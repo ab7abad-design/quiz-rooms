@@ -90,7 +90,9 @@ void main() {
     );
     // The first 300 is taken, so the one left is the second.
     await tester.tap(find.bySemanticsLabel('عواصم 300'));
-    await tester.pumpAndSettle();
+    // The board stays locked (a moving line) until the next screen comes.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(backend.gameCalls, contains('pick c1 1 #2'));
   });
 

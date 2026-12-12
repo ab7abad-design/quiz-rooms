@@ -183,9 +183,17 @@ void main() {
     );
     expect(find.text('دورك: اختر خانة من اللوحة'), findsOneWidget);
     expect(find.byIcon(Icons.remove_rounded), findsOneWidget, reason: 'empty');
+    final bars = find.byType(LinearProgressIndicator).evaluate().length;
     await tester.tap(find.text('600'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(backend.gameCalls, contains('pick c1 2 #1'));
+    // Picked: the board is locked until the next screen, so a slow server
+    // does not get a second pick.
+    expect(find.byType(LinearProgressIndicator), findsNWidgets(bars + 1));
+    await tester.tap(find.text('300').last);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(backend.gameCalls.where((c) => c.startsWith('pick')).length, 1);
   });
 
   testWidgets('board: another player\'s turn, cells and answers locked', (

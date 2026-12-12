@@ -98,6 +98,8 @@ class _RoomsTabState extends State<RoomsTab> {
 
   Future<void> _refresh() async {
     if (_modes.isEmpty) return;
+    // Covered by a room (or another page): no need to keep asking.
+    if (_rooms != null && !(ModalRoute.of(context)?.isCurrent ?? true)) return;
     final ticket = ++_load;
     try {
       final rooms = await context.app.backend.listRooms(_mode);

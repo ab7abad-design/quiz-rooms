@@ -78,7 +78,15 @@ class _GameViewState extends State<GameView> {
   bool _again = false;
   String? _advancedFor;
   DateTime? _advancedAt;
+
+  /// A nudge is on its way: no second one until it returns.
+  bool _advancing = false;
   bool _busy = false;
+
+  /// The board screen (its phase key) on which this player already chose a
+  /// tile: the board stays locked until the next screen arrives, even when
+  /// the server is slow to show it.
+  String? _pickedFor;
 
   /// Board: the lifeline chosen before the tile.
   String? _planned;
@@ -193,7 +201,10 @@ class _GameViewState extends State<GameView> {
     final deadline = s.phaseDeadline;
     if (deadline == null || s.phase == GamePhase.finished) return;
     if (_now.isBefore(deadline)) return;
-    // Due: ask once, then again every few seconds until the screen changes.
+    // Due: ask once, then again every few seconds until the screen changes,
+    // never while the last ask has not come back (a slow server would
+    // otherwise collect a queue of them).
+    if (_advancing) return;
     final last = _advancedAt;
     if (_advancedFor == s.phaseKey &&
         last != null &&
@@ -202,7 +213,12 @@ class _GameViewState extends State<GameView> {
     }
     _advancedFor = s.phaseKey;
     _advancedAt = DateTime.now();
-    _backend!.gameAdvance(widget.roomId).then((_) => _refresh()).ignore();
+    _advancing = true;
+    _backend!
+        .gameAdvance(widget.roomId)
+        .then((_) => _refresh())
+        .whenComplete(() => _advancing = false)
+        .ignore();
   }
 
   Future<void> _ready() async {
@@ -252,14 +268,24 @@ class _GameViewState extends State<GameView> {
   }
 
   Future<void> _pick(String categoryId, int level, int slot) async {
-    if (_busy) return;
+    final key = _state?.phaseKey;
+    if (_busy || (key != null && key == _pickedFor)) return;
     _busy = true;
+    setState(() => _pickedFor = key);
     try {
       await _backend!.boardPick(widget.roomId, categoryId, level, slot: slot);
       Haptics.selection();
       await _refresh();
     } catch (e) {
-      if (mounted) showRoomError(context, e);
+      final reason = e is BackendFailure ? e.reason : null;
+      if (reason == 'wrong_phase') {
+        // The game already moved on (a pick arrived or the time ran out):
+        // nothing to tell, just show where it is now.
+        await _refresh();
+      } else {
+        if (mounted) setState(() => _pickedFor = null);
+        if (mounted) showRoomError(context, e);
+      }
     } finally {
       _busy = false;
       _usePlanned();
@@ -323,7 +349,9 @@ class _GameViewState extends State<GameView> {
       mediaUrl: _backend!.mediaUrl,
       onAnswer: _answer,
       onLifeline: _lifeline,
-      onPick: _pick,
+      onPick: _state?.phaseKey != null && _state?.phaseKey == _pickedFor
+          ? null
+          : _pick,
     );
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 

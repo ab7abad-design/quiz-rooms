@@ -175,6 +175,7 @@
   "room.error.message_gone": "الرسالة لم تعد موجودة",
   "game.ready": "جاهز",
   "game.waiting_others": "بانتظار الآخرين ({n}/{m})",
+  "game.waiting_leaders": "بانتظار قادة الفرق ({n}/{m})",
   "game.round": "الجولة {current} من {total}",
   "game.seconds_left": "باقي {n} ثانية",
   "game.you": "أنت",
