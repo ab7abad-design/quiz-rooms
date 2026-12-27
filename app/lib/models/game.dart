@@ -253,10 +253,42 @@ class QuestionMedia {
   final String? emoji;
 }
 
+/// Sliding-puzzle round payload from the server.
+class PuzzleData {
+  const PuzzleData({
+    required this.imageId,
+    required this.title,
+    required this.path,
+    required this.size,
+    required this.initialBoard,
+    this.previewMs = 3000,
+  });
+
+  factory PuzzleData.fromJson(Map<String, dynamic> j) => PuzzleData(
+    imageId: j['image_id'] as String? ?? '',
+    title: _ar(j['title']),
+    path: j['path'] as String? ?? '',
+    size: (j['size'] as num? ?? 3).toInt(),
+    initialBoard: [
+      for (final x in (j['initial_board'] as List? ?? const []))
+        (x as num).toInt(),
+    ],
+    previewMs: (j['preview_ms'] as num? ?? 3000).toInt(),
+  );
+
+  final String imageId;
+  final String title;
+  final String path;
+  final int size;
+  final List<int> initialBoard;
+  final int previewMs;
+}
+
 class GameQuestion {
   const GameQuestion({
     required this.prompt,
     this.media,
+    this.puzzle,
     this.memory = false,
     this.opensAt,
     this.deadline,
@@ -267,6 +299,7 @@ class GameQuestion {
 
   factory GameQuestion.fromJson(Map<String, dynamic> j) {
     final m = j['media'] as Map?;
+    final pz = j['puzzle'] as Map?;
     return GameQuestion(
       prompt: j['prompt'] as String? ?? '',
       media: m == null
@@ -276,6 +309,9 @@ class GameQuestion {
               path: m['path'] as String?,
               emoji: m['emoji'] as String?,
             ),
+      puzzle: pz == null
+          ? null
+          : PuzzleData.fromJson(pz.cast<String, dynamic>()),
       memory: j['memory'] == true,
       opensAt: _time(j['opens_at']),
       deadline: _time(j['deadline']),
@@ -294,6 +330,7 @@ class GameQuestion {
 
   final String prompt;
   final QuestionMedia? media;
+  final PuzzleData? puzzle;
   final bool memory;
   final DateTime? opensAt;
 
@@ -371,6 +408,8 @@ class GameMe {
     this.hint,
     this.extraMs = 0,
     this.frozenUntil,
+    this.puzzleMoveCount,
+    this.puzzleSolvedMs,
     this.points,
   });
 
@@ -398,6 +437,8 @@ class GameMe {
     hint: (j['hint'] as Map?)?.cast<String, dynamic>(),
     extraMs: (j['extra_ms'] as num? ?? 0).toInt(),
     frozenUntil: _time(j['frozen_until']),
+    puzzleMoveCount: (j['puzzle_move_count'] as num?)?.toInt(),
+    puzzleSolvedMs: (j['puzzle_solved_ms'] as num?)?.toInt(),
     points: (j['points'] as num?)?.toInt(),
   );
 
@@ -420,6 +461,8 @@ class GameMe {
   final Map<String, dynamic>? hint;
   final int extraMs;
   final DateTime? frozenUntil;
+  final int? puzzleMoveCount;
+  final int? puzzleSolvedMs;
 
   /// Set once the question is over.
   final int? points;
@@ -490,6 +533,8 @@ class RevealPlayer {
     this.lifeline,
     this.lifelineName,
     this.swapped = false,
+    this.puzzleMoveCount,
+    this.puzzleSolvedMs,
   });
 
   final String userId;
@@ -506,6 +551,8 @@ class RevealPlayer {
   final String? lifeline;
   final String? lifelineName;
   final bool swapped;
+  final int? puzzleMoveCount;
+  final int? puzzleSolvedMs;
 }
 
 class GameReveal {
@@ -556,6 +603,8 @@ class GameReveal {
               ? null
               : _ar(p['lifeline_name']),
           swapped: p['swapped'] == true,
+          puzzleMoveCount: (p['puzzle_move_count'] as num?)?.toInt(),
+          puzzleSolvedMs: (p['puzzle_solved_ms'] as num?)?.toInt(),
         ),
     ],
   );
@@ -778,20 +827,40 @@ class PickAnswer extends GameAnswer {
   Map<String, Object?> toJson() => {'pick': key};
 }
 
+class PuzzleAnswer extends GameAnswer {
+  const PuzzleAnswer(this.moves);
+
+  /// Indices (`0 .. size*size - 1`) of tiles slid into the empty slot, in order.
+  final List<int> moves;
+
+  @override
+  Map<String, Object?> toJson() => {'moves': moves};
+}
+
 /// The server's verdict on one answer.
 class AnswerOutcome {
-  const AnswerOutcome({required this.result, this.position, this.answer});
+  const AnswerOutcome({
+    required this.result,
+    this.position,
+    this.answer,
+    this.moves,
+    this.solvedMs,
+  });
 
   factory AnswerOutcome.fromJson(Map<String, dynamic> j) => AnswerOutcome(
     result: j['result'] as String? ?? '',
     position: (j['position'] as num?)?.toInt(),
     answer: j['answer'] as String?,
+    moves: (j['moves'] as num?)?.toInt(),
+    solvedMs: (j['solved_ms'] as num?)?.toInt(),
   );
 
   /// correct | wrong | retry | repeat | locked | saved | write_fake
   final String result;
   final int? position;
   final String? answer;
+  final int? moves;
+  final int? solvedMs;
 }
 
 class BoardCell {

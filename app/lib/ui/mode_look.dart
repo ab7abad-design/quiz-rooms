@@ -24,6 +24,7 @@ class ModeLook {
       pattern: switch (mode.key) {
         'quick' => ModePattern.speed,
         'by_format' => ModePattern.ranks,
+        'picture_puzzle' => ModePattern.puzzle,
         _ when mode.isBoard => ModePattern.grid,
         _ => ModePattern.dots,
       },
@@ -36,7 +37,7 @@ class ModeLook {
   final ModePattern pattern;
 }
 
-enum ModePattern { speed, ranks, grid, dots }
+enum ModePattern { speed, ranks, grid, puzzle, dots }
 
 /// The faint pattern drawn behind a mode card: speed lines and bolts
 /// (quick), rank numbers and stars (top ten), a grid of point cells (board).
@@ -117,6 +118,25 @@ class ModePatternPainter extends CustomPainter {
                 rect.center - const Offset(12, 6),
                 9,
               );
+            }
+          }
+        }
+      case ModePattern.puzzle:
+        const tile = 26.0;
+        const gap = 5.0;
+        for (var r = 0; r < 3; r++) {
+          for (var c = 0; c < 3; c++) {
+            final rect = Rect.fromLTWH(
+              14 + c * (tile + gap),
+              10 + r * (tile + gap),
+              tile,
+              tile,
+            );
+            final rr = RRect.fromRectAndRadius(rect, const Radius.circular(6));
+            if (r == 2 && c == 2) {
+              canvas.drawRRect(rr, ink..strokeWidth = 2);
+            } else {
+              canvas.drawRRect(rr, Paint()..color = color);
             }
           }
         }

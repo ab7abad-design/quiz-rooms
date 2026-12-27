@@ -214,6 +214,9 @@ abstract class Backend {
   /// Public address of a question's picture or video.
   String mediaUrl(String path);
 
+  /// Public address of a sliding-puzzle image.
+  String puzzleImageUrl(String path);
+
   // --- Gold plans and rewarded ads ---------------------------------------------
 
   /// Gold plans of one store ("google" | "apple"), in order.

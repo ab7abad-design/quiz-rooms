@@ -20,6 +20,7 @@ class PhaseContext {
     required this.onAnswer,
     required this.onLifeline,
     required this.mediaUrl,
+    this.puzzleImageUrl,
     this.avatarUrls = const {},
     this.bubbleFor,
     this.outcome,
@@ -95,6 +96,7 @@ class PhaseContext {
   final Future<AnswerOutcome?> Function(GameAnswer answer) onAnswer;
   final Future<void> Function(String key, String? target) onLifeline;
   final String Function(String path) mediaUrl;
+  final String Function(String path)? puzzleImageUrl;
   final Map<String, String> avatarUrls;
   final String? Function(String userId)? bubbleFor;
   final AnswerOutcome? outcome;

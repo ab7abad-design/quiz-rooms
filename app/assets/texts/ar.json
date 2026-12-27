@@ -588,5 +588,22 @@
   "room.error.account_banned": "حسابك محظور {until}، لا يمكنك اللعب أو الكتابة في الدردشة.",
   "ban.forever": "بشكل دائم",
   "ban.until": "حتى {date}",
-  "ban.reason": "السبب: {reason}"
+  "ban.reason": "السبب: {reason}",
+  "room.error.no_puzzle_images": "لا توجد صور ألغاز مفعّلة حالياً، أضف صوراً من لوحة التحكم",
+  "game.intro.body_puzzle": "رتّب قطع الصورة المبعثرة بالانزلاق لتعود كما كانت. الكل يتسابق على نفس الصورة، والأسرع والأقل حركات يحصدان أعلى النقاط!",
+  "game.format.sliding_puzzle.how": "اضغط على أي قطعة مجاورة للخانة الفارغة لتحريكها حتى تكتمل الصورة 3×3",
+  "game.puzzle.preview_title": "تأمّل الصورة الأصلية قبل البعثرة!",
+  "game.puzzle.moves": "الحركات: {n}",
+  "game.puzzle.in_place": "{n} من {m} في مكانها",
+  "game.puzzle.preview": "معاينة",
+  "game.puzzle.back": "عودة للّغز",
+  "game.puzzle.previewing": "معاينة الصورة الأصلية",
+  "game.puzzle.numbers": "الأرقام",
+  "game.puzzle.reset": "إعادة البداية",
+  "game.puzzle.solved": "أحسنت! اكتملت الصورة",
+  "game.puzzle.verifying": "جارٍ التحقق...",
+  "game.puzzle.time_sec": "{s} ث",
+  "game.puzzle.unsolved": "لم تكتمل",
+  "game.puzzle.reveal_stats": "{moves} حركة · {time}",
+  "game.reveal.puzzle_done": "الصورة المكتملة"
 }

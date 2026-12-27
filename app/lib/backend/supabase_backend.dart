@@ -1196,6 +1196,9 @@ class SupabaseBackend implements Backend {
   @override
   String mediaUrl(String path) => _publicUrl('question-media', path);
 
+  @override
+  String puzzleImageUrl(String path) => _publicUrl('puzzle-images', path);
+
   // --- Gold plans and rewarded ads ---------------------------------------------
 
   @override

@@ -3939,6 +3939,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إغلاق'**
   String get accountsClose;
+
+  /// No description provided for @modePicturePuzzle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لغز ترتيب الصورة'**
+  String get modePicturePuzzle;
+
+  /// No description provided for @sectionPuzzleImages.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور الألغاز'**
+  String get sectionPuzzleImages;
+
+  /// No description provided for @puzzleImagesSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارفع صور لغز ترتيب الصورة (3×3) وحدّد عنوان كل صورة ومستواها. الصور المفعّلة فقط تظهر في الجولات.'**
+  String get puzzleImagesSubtitle;
+
+  /// No description provided for @puzzleAddImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة صورة لغز'**
+  String get puzzleAddImage;
+
+  /// No description provided for @puzzleEditImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل صورة اللغز'**
+  String get puzzleEditImage;
+
+  /// No description provided for @puzzleImagesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد صور ألغاز بعد'**
+  String get puzzleImagesEmpty;
+
+  /// No description provided for @puzzleImageTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان الصورة (مثال: برج المملكة)'**
+  String get puzzleImageTitle;
+
+  /// No description provided for @puzzleDifficultyEasy.
+  ///
+  /// In ar, this message translates to:
+  /// **'سهل'**
+  String get puzzleDifficultyEasy;
+
+  /// No description provided for @puzzleDifficultyMedium.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط'**
+  String get puzzleDifficultyMedium;
+
+  /// No description provided for @puzzleDifficultyHard.
+  ///
+  /// In ar, this message translates to:
+  /// **'صعب'**
+  String get puzzleDifficultyHard;
+
+  /// No description provided for @puzzleTimesUsed.
+  ///
+  /// In ar, this message translates to:
+  /// **'استُخدمت {count} مرة'**
+  String puzzleTimesUsed(int count);
+
+  /// No description provided for @puzzleDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف صورة اللغز؟'**
+  String get puzzleDeleteTitle;
+
+  /// No description provided for @puzzleDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن تظهر هذه الصورة في الجولات القادمة.'**
+  String get puzzleDeleteBody;
 }
 
 class _AppLocalizationsDelegate

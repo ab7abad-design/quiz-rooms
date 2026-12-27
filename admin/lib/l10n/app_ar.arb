@@ -738,5 +738,19 @@
   "@accountsUnbanConfirm": {"placeholders":{"name":{"type":"String"}}},
   "accountsCannotBanOwner": "لا يمكن حظر المالك",
   "accountsCannotBanSelf": "لا يمكنك حظر نفسك",
-  "accountsClose": "إغلاق"
+  "accountsClose": "إغلاق",
+  "modePicturePuzzle": "لغز ترتيب الصورة",
+  "sectionPuzzleImages": "صور الألغاز",
+  "puzzleImagesSubtitle": "ارفع صور لغز ترتيب الصورة (3×3) وحدّد عنوان كل صورة ومستواها. الصور المفعّلة فقط تظهر في الجولات.",
+  "puzzleAddImage": "إضافة صورة لغز",
+  "puzzleEditImage": "تعديل صورة اللغز",
+  "puzzleImagesEmpty": "لا توجد صور ألغاز بعد",
+  "puzzleImageTitle": "عنوان الصورة (مثال: برج المملكة)",
+  "puzzleDifficultyEasy": "سهل",
+  "puzzleDifficultyMedium": "متوسط",
+  "puzzleDifficultyHard": "صعب",
+  "puzzleTimesUsed": "استُخدمت {count} مرة",
+  "@puzzleTimesUsed": {"placeholders":{"count":{"type":"int"}}},
+  "puzzleDeleteTitle": "حذف صورة اللغز؟",
+  "puzzleDeleteBody": "لن تظهر هذه الصورة في الجولات القادمة."
 }

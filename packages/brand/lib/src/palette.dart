@@ -41,6 +41,7 @@ class GamePalette extends ThemeExtension<GamePalette> {
       'quick': (Color(0xFFD3237A), Color(0xFFFF70B1)),
       'by_format': (Color(0xFF6B3EF0), Color(0xFFA68AFF)),
       'board': (Color(0xFF12A6C8), Color(0xFF62D9F1)),
+      'picture_puzzle': (Color(0xFF0FA968), Color(0xFF56DF9E)),
     },
     tiles: [
       Color(0xFFD3237A),

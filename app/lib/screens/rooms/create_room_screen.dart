@@ -59,8 +59,9 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
   List<FormatInfo> get _formats =>
       _mode.allows('format') ? _mode.formats : const [];
 
-  Future<List<CategoryGroup>> _loadGroups() =>
-      context.app.backend.categoryTree(_mode.key);
+  Future<List<CategoryGroup>> _loadGroups() => _mode.allows('categories')
+      ? context.app.backend.categoryTree(_mode.key)
+      : Future.value(const []);
 
   @override
   void initState() {
@@ -329,38 +330,41 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                           }),
                         ),
                       ),
-                      _Section(
-                        text: context.tc('create.groups'),
-                        hint: context.tc('create.groups_hint'),
-                      ),
-                      Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.sm,
-                        children: [
-                          FilterChip(
-                            label: TintText(context.tc('create.groups_all')),
-                            selected: _allGroups,
-                            onSelected: (v) => setState(() {
-                              _allGroups = v;
-                              _groupIds.clear();
-                            }),
-                          ),
-                          for (final g in groups)
+                      if (mode.allows('categories')) ...[
+                        _Section(
+                          text: context.tc('create.groups'),
+                          hint: context.tc('create.groups_hint'),
+                        ),
+                        Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.sm,
+                          children: [
                             FilterChip(
-                              label: TintText(g.name),
-                              selected: !_allGroups && _groupIds.contains(g.id),
+                              label: TintText(context.tc('create.groups_all')),
+                              selected: _allGroups,
                               onSelected: (v) => setState(() {
-                                if (_allGroups) {
-                                  _allGroups = false;
-                                  _groupIds.clear();
-                                }
-                                v
-                                    ? _groupIds.add(g.id)
-                                    : _groupIds.remove(g.id);
+                                _allGroups = v;
+                                _groupIds.clear();
                               }),
                             ),
-                        ],
-                      ),
+                            for (final g in groups)
+                              FilterChip(
+                                label: TintText(g.name),
+                                selected:
+                                    !_allGroups && _groupIds.contains(g.id),
+                                onSelected: (v) => setState(() {
+                                  if (_allGroups) {
+                                    _allGroups = false;
+                                    _groupIds.clear();
+                                  }
+                                  v
+                                      ? _groupIds.add(g.id)
+                                      : _groupIds.remove(g.id);
+                                }),
+                              ),
+                          ],
+                        ),
+                      ],
                       const SizedBox(height: AppSpacing.lg),
                       SoftCard(
                         child: Column(

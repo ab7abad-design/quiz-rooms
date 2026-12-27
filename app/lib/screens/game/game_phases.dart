@@ -16,6 +16,7 @@ import 'board_phase.dart';
 import 'game_inputs.dart';
 import 'game_look.dart';
 import 'game_widgets.dart';
+import 'sliding_puzzle.dart';
 import 'top_ten.dart';
 import 'winner.dart';
 
@@ -103,6 +104,8 @@ class IntroPhase extends StatelessWidget {
                         ? (_passes(ctx.state)
                               ? 'game.intro.body_board_pass'
                               : 'game.intro.body_board')
+                        : ctx.modeKey == 'picture_puzzle'
+                        ? 'game.intro.body_puzzle'
                         : ctx.formatKey == 'top_ten'
                         ? 'game.intro.body_top_ten'
                         : ctx.formatKey != null
@@ -656,6 +659,54 @@ class QuestionPhase extends StatelessWidget {
       );
     }
 
+    // Sliding puzzle preview before scrambling starts.
+    if (rule.formatKey == 'sliding_puzzle' &&
+        q.puzzle != null &&
+        q.opensAt != null &&
+        now.isBefore(q.opensAt!)) {
+      final pz = q.puzzle!;
+      final (mMain, mLight) = ctx.colors(context);
+      final url = ctx.puzzleImageUrl?.call(pz.path) ?? '';
+      return ListView(
+        padding: _pad,
+        children: [
+          TintText(
+            context.tc('game.puzzle.preview_title'),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.headlineSmall,
+          ),
+          if (pz.title.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            TintText(
+              pz.title,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: context.palette.title,
+              ),
+            ),
+          ],
+          _gap,
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 360),
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  child: PuzzleFullImage(
+                    url: url,
+                    title: pz.title,
+                    accent: mMain,
+                    light: mLight,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
     final frozen = me.frozenUntil != null && now.isBefore(me.frozenUntil!);
     final answered = s.players.where((p) => p.answered).length;
     final verdictHidden =
@@ -666,6 +717,7 @@ class QuestionPhase extends StatelessWidget {
     final reading = q.opensAt != null && now.isBefore(q.opensAt!);
 
     final topTen = rule.formatKey == 'top_ten';
+    final isPuzzle = rule.formatKey == 'sliding_puzzle';
     final board = s.board;
     final answerArea = Column(
       key: const ValueKey('answer'),
@@ -683,8 +735,8 @@ class QuestionPhase extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
-        // Top ten speaks in notes, so the signs never jump.
-        if (line != null && !topTen) ...[
+        // Top ten and sliding puzzle speak through their own widgets.
+        if (line != null && !topTen && !isPuzzle) ...[
           line,
           const SizedBox(height: AppSpacing.md),
         ],
@@ -701,6 +753,7 @@ class QuestionPhase extends StatelessWidget {
             'top_ten' => TopTenInput(ctx: ctx),
             'order' => OrderInput(ctx: ctx),
             'bluff' => BluffWriteInput(ctx: ctx),
+            'sliding_puzzle' => SlidingPuzzleInput(ctx: ctx),
             _ => TypedInput(ctx: ctx),
           },
         // By turns there is no «2 من 4 أجابوا».
@@ -1087,6 +1140,7 @@ class RevealPhase extends StatelessWidget {
       'order' => context.tc('game.reveal.correct_order'),
       'bluff' => r.bluff.where((b) => b.correct).firstOrNull?.text,
       'top_ten' => null,
+      'sliding_puzzle' => context.tc('game.reveal.puzzle_done'),
       _ => r.answers.where((a) => a.correct).firstOrNull?.text,
     };
 
@@ -1173,6 +1227,30 @@ class RevealPhase extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         ...switch (format) {
+          'sliding_puzzle' => [
+            if (s.question?.puzzle != null) ...[
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 260),
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadius.card),
+                      child: PuzzleFullImage(
+                        url:
+                            ctx.puzzleImageUrl?.call(s.question!.puzzle!.path) ??
+                            '',
+                        title: s.question!.puzzle!.title,
+                        accent: ctx.colors(context).$1,
+                        light: ctx.colors(context).$2,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ],
+          ],
           'bluff' => [
             for (final (i, b) in r.bluff.indexed)
               Enter(
@@ -1306,6 +1384,13 @@ class _AnswerRow extends StatelessWidget {
         'n': x.inPlace,
         'm': items,
       }),
+      'sliding_puzzle' =>
+        x.correct && x.puzzleMoveCount != null && x.puzzleSolvedMs != null
+            ? context.tc('game.puzzle.reveal_stats', {
+                'moves': x.puzzleMoveCount,
+                'time': formatPuzzleTime(context, x.puzzleSolvedMs!),
+              })
+            : context.tc('game.puzzle.unsolved'),
       'top_ten' => null,
       _ => x.text,
     };

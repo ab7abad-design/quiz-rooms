@@ -37,6 +37,7 @@ mixin FakeGame {
   }) async => gameCalls.add('pick $categoryId $level #$slot');
 
   String mediaUrl(String path) => 'https://media.test/$path';
+  String puzzleImageUrl(String path) => 'https://puzzle.test/$path';
 }
 
 /// A game_state reply as the server builds it. [extra] overrides keys.

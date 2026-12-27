@@ -119,9 +119,10 @@ void main() {
       isOwner: true,
       tables: sampleTables(),
     );
-    await pumpApp(tester, backend, height: 1400);
+    await pumpApp(tester, backend, height: 1500);
     for (final label in [
       'الأنماط',
+      'صور الألغاز',
       'القوانين والنقاط',
       'وسائل المساعدة',
       'الشاشات الانتقالية',

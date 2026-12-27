@@ -347,6 +347,7 @@ class _GameViewState extends State<GameView> {
       finish: widget.finish,
       onPlan: (key) => setState(() => _planned = key),
       mediaUrl: _backend!.mediaUrl,
+      puzzleImageUrl: _backend!.puzzleImageUrl,
       onAnswer: _answer,
       onLifeline: _lifeline,
       onPick: _state?.phaseKey != null && _state?.phaseKey == _pickedFor

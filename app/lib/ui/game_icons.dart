@@ -17,6 +17,7 @@ abstract final class GameIcons {
     'crown': Icons.workspace_premium_rounded,
     'gem': Icons.diamond_rounded,
     'heart': Icons.favorite_rounded,
+    'puzzle': Icons.extension_rounded,
   };
 
   static IconData of(String? key) => _byKey[key] ?? fallback;

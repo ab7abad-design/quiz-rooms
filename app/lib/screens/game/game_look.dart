@@ -163,6 +163,7 @@ IconData formatIcon(String key) => switch (key) {
   'order' => Icons.sort_rounded,
   'bluff' => Icons.theater_comedy_rounded,
   'top_ten' => Icons.emoji_events_rounded,
+  'sliding_puzzle' => Icons.extension_rounded,
   _ => Icons.edit_rounded,
 };
 

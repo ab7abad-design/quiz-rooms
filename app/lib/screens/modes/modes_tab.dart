@@ -163,7 +163,7 @@ class _ModeSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: height,
+    constraints: height == null ? null : BoxConstraints(minHeight: height!),
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(AppRadius.card),

@@ -52,7 +52,7 @@ class FakeBackend
   Map<String, String> textColors = {};
 
   /// What the creator may set in the fake mode.
-  List<String> modeOptions = const [];
+  List<String> modeOptions = const ['categories'];
 
   /// More modes beside «سؤال سريع».
   List<GameModeInfo> moreModes = const [];

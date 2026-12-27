@@ -2135,4 +2135,46 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountsClose => 'إغلاق';
+
+  @override
+  String get modePicturePuzzle => 'لغز ترتيب الصورة';
+
+  @override
+  String get sectionPuzzleImages => 'صور الألغاز';
+
+  @override
+  String get puzzleImagesSubtitle =>
+      'ارفع صور لغز ترتيب الصورة (3×3) وحدّد عنوان كل صورة ومستواها. الصور المفعّلة فقط تظهر في الجولات.';
+
+  @override
+  String get puzzleAddImage => 'إضافة صورة لغز';
+
+  @override
+  String get puzzleEditImage => 'تعديل صورة اللغز';
+
+  @override
+  String get puzzleImagesEmpty => 'لا توجد صور ألغاز بعد';
+
+  @override
+  String get puzzleImageTitle => 'عنوان الصورة (مثال: برج المملكة)';
+
+  @override
+  String get puzzleDifficultyEasy => 'سهل';
+
+  @override
+  String get puzzleDifficultyMedium => 'متوسط';
+
+  @override
+  String get puzzleDifficultyHard => 'صعب';
+
+  @override
+  String puzzleTimesUsed(int count) {
+    return 'استُخدمت $count مرة';
+  }
+
+  @override
+  String get puzzleDeleteTitle => 'حذف صورة اللغز؟';
+
+  @override
+  String get puzzleDeleteBody => 'لن تظهر هذه الصورة في الجولات القادمة.';
 }

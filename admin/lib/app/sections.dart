@@ -8,6 +8,7 @@ import '../features/chat/chat_moderation_screen.dart';
 import '../features/chat/chat_presets_screen.dart';
 import '../features/game/lifelines_screen.dart';
 import '../features/game/modes_screen.dart';
+import '../features/game/puzzle_images_screen.dart';
 import '../features/game/rules_screen.dart';
 import '../features/game/transitions_screen.dart';
 import '../features/look/character_parts_screen.dart';
@@ -79,6 +80,14 @@ final List<AdminSection> allSections = [
     label: (l) => l.sectionModes,
     group: _game,
     builder: (_) => const ModesScreen(),
+  ),
+  AdminSection(
+    id: 'puzzle_images',
+    permissions: ['game.config', 'media.upload'],
+    icon: Icons.extension_rounded,
+    label: (l) => l.sectionPuzzleImages,
+    group: _game,
+    builder: (_) => const PuzzleImagesScreen(),
   ),
   AdminSection(
     id: 'rules',

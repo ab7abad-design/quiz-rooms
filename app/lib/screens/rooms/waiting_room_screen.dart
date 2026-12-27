@@ -135,7 +135,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
     if (room != null && widget.showShare && mounted) {
       _share(room).ignore();
     }
-    if (room != null) {
+    if (room != null && room.allows('categories')) {
       try {
         final tree = await backend.categoryTree(room.modeKey);
         if (mounted) {
@@ -775,38 +775,40 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen>
             ),
           ),
         ],
-        const SizedBox(height: AppSpacing.lg),
-        Row(
-          children: [
-            TintText(
-              context.tc('waiting.categories'),
-              style: theme.textTheme.titleLarge,
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: TintText(
-                (me?.ready ?? false)
-                    ? context.tc('waiting.ready_locked')
-                    : hint,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: context.palette.sub,
+        if (room.allows('categories')) ...[
+          const SizedBox(height: AppSpacing.lg),
+          Row(
+            children: [
+              TintText(
+                context.tc('waiting.categories'),
+                style: theme.textTheme.titleLarge,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: TintText(
+                  (me?.ready ?? false)
+                      ? context.tc('waiting.ready_locked')
+                      : hint,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: context.palette.sub,
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        CategorySections(
-          groups: _groups,
-          room: room,
-          me: _me,
-          canPick:
-              !_busy &&
-              iPick &&
-              !(me?.ready ?? false) &&
-              !(room.teamsEnabled && me?.team == null),
-          onToggle: (id) => _togglePick(room, id),
-        ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          CategorySections(
+            groups: _groups,
+            room: room,
+            me: _me,
+            canPick:
+                !_busy &&
+                iPick &&
+                !(me?.ready ?? false) &&
+                !(room.teamsEnabled && me?.team == null),
+            onToggle: (id) => _togglePick(room, id),
+          ),
+        ],
       ],
     );
   }
