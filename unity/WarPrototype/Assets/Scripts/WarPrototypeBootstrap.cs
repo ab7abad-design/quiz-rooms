@@ -352,15 +352,18 @@ namespace QuizRooms.WarPrototype
                     position + new Vector3(i * .72f, 9.72f, -.04f),
                     new Vector3(.48f, .34f, .18f), black);
                 var lightObject = new GameObject("Arena Floodlight");
-                lightObject.transform.position = lamp.transform.position + Vector3.down * .12f;
-                var light = lightObject.AddComponent<Light>();
-                light.type = LightType.Spot;
-                light.color = new Color(1f, .91f, .73f);
-                light.intensity = 1.15f;
-                light.range = 24f;
-                light.spotAngle = 62f;
-                light.shadows = LightShadows.None;
-                light.transform.rotation = Quaternion.Euler(48f, 0f, 0f);
+                if (i == 0)
+                {
+                    lightObject.transform.position = lamp.transform.position + Vector3.down * .12f;
+                    var light = lightObject.AddComponent<Light>();
+                    light.type = LightType.Spot;
+                    light.color = new Color(1f, .91f, .73f);
+                    light.intensity = .7f;
+                    light.range = 18f;
+                    light.spotAngle = 58f;
+                    light.shadows = LightShadows.None;
+                    light.transform.rotation = Quaternion.Euler(48f, 0f, 0f);
+                }
             }
         }
 
