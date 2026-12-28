@@ -15,8 +15,8 @@ from the app's Modes tab. It is not a separate application.
 
 ## Next technical boundary: Unity as a Library (Android)
 
-1. Open `unity/WarPrototype` with the documented Unity 6 editor.
-2. Export an Android project configured as a Unity Library module.
+1. Open `unity/WarPrototype` with the documented Unity 6 editor and install Android Build Support from Unity Hub.
+2. From the Unity menu, choose **Quiz Rooms War → Export Android Gradle Project** and select an output folder. The new editor command exports the Android Gradle project with a `unityLibrary` module.
 3. Add the generated `unityLibrary` module to the Flutter Android Gradle build.
 4. Add the native Android activity/view bridge and lifecycle forwarding required
    by the selected Unity embedding approach.
