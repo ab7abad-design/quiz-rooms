@@ -25,6 +25,11 @@ namespace QuizRooms.WarPrototype
         private int ammo = 30;
         private int reserveAmmo = 90;
         private int score = 0;
+        public int eliminationsToWin = 10;
+        public float roundDurationSeconds = 180f;
+        public bool unlimitedRound;
+        private float roundTimeRemaining;
+        private bool roundEnded;
         private float nextShot;
         private float yaw;
         private float pitch;
@@ -50,19 +55,27 @@ namespace QuizRooms.WarPrototype
             BuildTargets();
             BuildHud();
             BuildAudio();
+            roundTimeRemaining = Mathf.Max(0f, roundDurationSeconds);
         }
 
         private void Update()
         {
             if (controller == null || playerCamera == null) return;
+            if (!roundEnded && !unlimitedRound && roundDurationSeconds > 0f)
+            {
+                roundTimeRemaining = Mathf.Max(0f, roundTimeRemaining - Time.deltaTime);
+                if (roundTimeRemaining <= 0f) EndRound();
+            }
             UpdateLook();
             UpdateMovement();
             UpdateWeaponMotion();
-            if (Input.GetMouseButton(0) || firing || MobileFireControl.IsHeld) TryFire();
+            if (!roundEnded && (Input.GetMouseButton(0) || firing || MobileFireControl.IsHeld)) TryFire();
             if (Input.GetKeyDown(KeyCode.R)) Reload();
             if (Input.GetKeyDown(KeyCode.Escape)) Cursor.lockState = CursorLockMode.None;
             if (hudText != null)
-                hudText.text = $"QUIZ ROOMS WAR   |   BLUE  {score} : 0  RED\nHP {health:0}     AMMO {ammo}/{reserveAmmo}     R: RELOAD";
+                hudText.text = roundEnded
+                    ? $"ROUND COMPLETE  |  BLUE {score} : 0 RED\n{(score >= eliminationsToWin ? "ELIMINATION LIMIT REACHED" : "TIME EXPIRED") }"
+                    : $"QUIZ ROOMS WAR  |  BLUE {score} : 0 RED\n{(unlimitedRound ? "OPEN ROUND" : $"TIME {Mathf.CeilToInt(roundTimeRemaining)}s")}   TARGET {eliminationsToWin}\nHP {health:0}   AMMO {ammo}/{reserveAmmo}   R: RELOAD";
         }
 
         private void ConfigureEnvironment()
@@ -572,12 +585,44 @@ namespace QuizRooms.WarPrototype
             if(Physics.Raycast(playerCamera.transform.position,playerCamera.transform.forward,out RaycastHit hit,90f))
             {
                 var target=hit.collider.GetComponent<TrainingTarget>();
-                if(target!=null){Destroy(target.gameObject);score++;}
+                if(target!=null) RegisterElimination(target);
                 var fx=GameObject.CreatePrimitive(PrimitiveType.Sphere);
                 fx.name="Bullet Impact"; fx.transform.position=hit.point; fx.transform.localScale=Vector3.one*.12f;
                 fx.GetComponent<Renderer>().material=laneMat; Destroy(fx.GetComponent<Collider>()); Destroy(fx,1.2f);
                 SpawnImpactDust(hit.point, hit.normal);
             }
+        }
+
+        private void RegisterElimination(TrainingTarget target)
+        {
+            if (target == null || roundEnded) return;
+            score++;
+            GameObject targetObject = target.gameObject;
+            targetObject.SetActive(false);
+            if (score >= Mathf.Max(1, eliminationsToWin)) { EndRound(); return; }
+            StartCoroutine(RespawnTrainingTarget(targetObject, 2.25f));
+        }
+
+        private IEnumerator RespawnTrainingTarget(GameObject target, float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            if (!roundEnded && target != null) target.SetActive(true);
+        }
+
+        private void EndRound()
+        {
+            roundEnded = true;
+            firing = false;
+            MobileFireControl.ClearHeld();
+        }
+
+        public void ConfigureRound(int eliminationLimit, float durationSeconds, bool openEnded)
+        {
+            eliminationsToWin = Mathf.Max(1, eliminationLimit);
+            roundDurationSeconds = Mathf.Max(0f, durationSeconds);
+            unlimitedRound = openEnded;
+            roundTimeRemaining = roundDurationSeconds;
+            roundEnded = false;
         }
 
         private void SpawnImpactDust(Vector3 point, Vector3 normal)
@@ -772,6 +817,7 @@ namespace QuizRooms.WarPrototype
         public static bool IsHeld { get; private set; }
         public void OnPointerDown(PointerEventData eventData) => IsHeld = true;
         public void OnPointerUp(PointerEventData eventData) => IsHeld = false;
+        public static void ClearHeld() => IsHeld = false;
         private void OnDisable() => IsHeld = false;
     }
 }
