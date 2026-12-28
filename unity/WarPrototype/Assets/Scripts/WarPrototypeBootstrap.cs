@@ -86,6 +86,40 @@ namespace QuizRooms.WarPrototype
             red = Mat(new Color(.62f,.16f,.13f), .1f, .3f);
             laneMat = Mat(new Color(.68f,.61f,.38f), 0f, .18f);
             black = Mat(new Color(.045f,.05f,.05f), .42f, .3f);
+
+            // Small runtime tiling textures add surface breakup without external packages.
+            ApplySurfaceTexture(concrete, CreateNoiseTexture(128, 0.78f, 1.18f, 0.22f, 31), 5f);
+            ApplySurfaceTexture(darkMetal, CreateNoiseTexture(64, 0.88f, 1.08f, 0.08f, 57), 2f);
+            ApplySurfaceTexture(sand, CreateNoiseTexture(128, 0.72f, 1.22f, 0.28f, 83), 4f);
+            ApplySurfaceTexture(olive, CreateNoiseTexture(64, 0.84f, 1.12f, 0.12f, 109), 2f);
+        }
+
+        private Texture2D CreateNoiseTexture(int size, float low, float high, float grain, int seed)
+        {
+            var texture = new Texture2D(size, size, TextureFormat.RGB24, false);
+            texture.name = "Generated Surface Detail";
+            texture.wrapMode = TextureWrapMode.Repeat;
+            texture.filterMode = FilterMode.Bilinear;
+            var pixels = new Color[size * size];
+            var random = new System.Random(seed);
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float broad = Mathf.PerlinNoise(x * .055f + seed, y * .055f + seed);
+                float fine = (float)random.NextDouble();
+                float value = Mathf.Lerp(low, high, Mathf.Clamp01(broad * (1f - grain) + fine * grain));
+                pixels[y * size + x] = new Color(value, value, value, 1f);
+            }
+            texture.SetPixels(pixels);
+            texture.Apply(false, true);
+            return texture;
+        }
+
+        private void ApplySurfaceTexture(Material material, Texture2D texture, float tiling)
+        {
+            if (material == null || texture == null) return;
+            material.mainTexture = texture;
+            material.mainTextureScale = new Vector2(tiling, tiling);
         }
 
         private Material Mat(Color c, float metallic = 0f, float smoothness = .25f)
@@ -103,7 +137,9 @@ namespace QuizRooms.WarPrototype
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
             g.name = n; g.transform.position = p; g.transform.localScale = scale;
-            g.GetComponent<Renderer>().material = m; return g;
+            var renderer = g.GetComponent<Renderer>();
+            renderer.material = m;
+            return g;
         }
 
         private void BuildArena()
@@ -323,7 +359,32 @@ namespace QuizRooms.WarPrototype
                 var fx=GameObject.CreatePrimitive(PrimitiveType.Sphere);
                 fx.name="Bullet Impact"; fx.transform.position=hit.point; fx.transform.localScale=Vector3.one*.12f;
                 fx.GetComponent<Renderer>().material=laneMat; Destroy(fx.GetComponent<Collider>()); Destroy(fx,1.2f);
+                SpawnImpactDust(hit.point, hit.normal);
             }
+        }
+
+        private void SpawnImpactDust(Vector3 point, Vector3 normal)
+        {
+            var dust = new GameObject("Impact Dust");
+            dust.transform.position = point + normal * .025f;
+            var particles = dust.AddComponent<ParticleSystem>();
+            var main = particles.main;
+            main.duration = .22f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(.12f, .28f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(.35f, 1.1f);
+            main.startSize = new ParticleSystem.MinMaxCurve(.025f, .07f);
+            main.startColor = new Color(.62f,.57f,.46f,.72f);
+            main.maxParticles = 10;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var emission = particles.emission;
+            emission.rateOverTime = 0;
+            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 7) });
+            var shape = particles.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 22f;
+            shape.radius = .025f;
+            particles.Play();
+            Destroy(dust, .65f);
         }
 
         private IEnumerator Flash()
