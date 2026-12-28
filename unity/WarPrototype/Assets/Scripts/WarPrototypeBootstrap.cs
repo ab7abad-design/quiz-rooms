@@ -26,7 +26,7 @@ namespace QuizRooms.WarPrototype
         private Vector2 touchLook;
         private bool firing;
 
-        private Material concrete, darkMetal, sand, olive, blue, red, laneMat, black;
+        private Material concrete, darkMetal, sand, olive, blue, red, laneMat, black, rust, wood;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
@@ -40,6 +40,7 @@ namespace QuizRooms.WarPrototype
             ConfigureEnvironment();
             CreateMaterials();
             BuildArena();
+            BuildEnvironmentProps();
             BuildPlayer();
             BuildTargets();
             BuildHud();
@@ -86,12 +87,16 @@ namespace QuizRooms.WarPrototype
             red = Mat(new Color(.62f,.16f,.13f), .1f, .3f);
             laneMat = Mat(new Color(.68f,.61f,.38f), 0f, .18f);
             black = Mat(new Color(.045f,.05f,.05f), .42f, .3f);
+            rust = Mat(new Color(.28f,.16f,.10f), .62f, .26f);
+            wood = Mat(new Color(.34f,.25f,.15f), 0f, .16f);
 
             // Small runtime tiling textures add surface breakup without external packages.
             ApplySurfaceTexture(concrete, CreateNoiseTexture(128, 0.78f, 1.18f, 0.22f, 31), 5f);
             ApplySurfaceTexture(darkMetal, CreateNoiseTexture(64, 0.88f, 1.08f, 0.08f, 57), 2f);
             ApplySurfaceTexture(sand, CreateNoiseTexture(128, 0.72f, 1.22f, 0.28f, 83), 4f);
             ApplySurfaceTexture(olive, CreateNoiseTexture(64, 0.84f, 1.12f, 0.12f, 109), 2f);
+            ApplySurfaceTexture(rust, CreateNoiseTexture(64, 0.76f, 1.2f, 0.3f, 131), 2f);
+            ApplySurfaceTexture(wood, CreateNoiseTexture(128, 0.72f, 1.16f, 0.18f, 151), 3f);
         }
 
         private Texture2D CreateNoiseTexture(int size, float low, float high, float grain, int seed)
@@ -196,6 +201,84 @@ namespace QuizRooms.WarPrototype
             Cube("Red equipment shed", new Vector3(28,2,49), new Vector3(12,4,7), darkMetal);
             Cube("Blue team marker", new Vector3(0,2,-53), new Vector3(5,4,.5f), blue);
             Cube("Red team marker", new Vector3(0,2,53), new Vector3(5,4,.5f), red);
+        }
+
+        private void BuildEnvironmentProps()
+        {
+            // Weathered concrete barricades with visible top edge and reinforcement bands.
+            for (int side = -1; side <= 1; side += 2)
+            for (int row = 0; row < 2; row++)
+            {
+                float z = side * (18f + row * 13f);
+                float x = row == 0 ? -29f : 29f;
+                var barrier = Cube("Reinforced Concrete Barrier", new Vector3(x, .85f, z),
+                    new Vector3(7.2f, 1.7f, 1.25f), concrete);
+                barrier.transform.rotation = Quaternion.Euler(0, side * (row == 0 ? -8f : 8f), 0);
+                Cube("Barrier top cap", new Vector3(x, 1.72f, z),
+                    new Vector3(7.35f, .12f, 1.32f), sand);
+                for (int bolt = -2; bolt <= 2; bolt++)
+                    Cube("Barrier reinforcement plate", new Vector3(x + bolt * 1.25f, .82f, z - side * .64f),
+                        new Vector3(.12f, 1.15f, .035f), darkMetal);
+            }
+
+            // Military supply crates and drums are kept near the outer lanes, away from the open centre.
+            BuildSupplyCrate(new Vector3(-34f, .8f, -22f), 0f);
+            BuildSupplyCrate(new Vector3(34f, .8f, 22f), 90f);
+            BuildSupplyCrate(new Vector3(-34f, .8f, 22f), 12f);
+            BuildSupplyCrate(new Vector3(34f, .8f, -22f), -12f);
+
+            BuildDrum(new Vector3(-43f, .72f, -15f));
+            BuildDrum(new Vector3(43f, .72f, 15f));
+            BuildDrum(new Vector3(-43f, .72f, 15f));
+            BuildDrum(new Vector3(43f, .72f, -15f));
+        }
+
+        private void BuildSupplyCrate(Vector3 position, float yaw)
+        {
+            var root = new GameObject("Military Supply Crate");
+            root.transform.position = position;
+            root.transform.rotation = Quaternion.Euler(0, yaw, 0);
+            CubeChild(root.transform, "Crate body", Vector3.zero, new Vector3(2.1f, 1.6f, 1.8f), wood);
+            for (int x = -1; x <= 1; x += 2)
+            for (int y = -1; y <= 1; y += 2)
+                CubeChild(root.transform, "Metal corner bracket", new Vector3(x * .92f, y * .68f, -.92f),
+                    new Vector3(.12f, .16f, .045f), darkMetal);
+            for (int plank = -2; plank <= 2; plank++)
+                CubeChild(root.transform, "Crate lid plank", new Vector3(plank * .39f, .83f, 0),
+                    new Vector3(.36f, .06f, 1.82f), sand);
+            CubeChild(root.transform, "Crate front latch", new Vector3(0, -.05f, -.94f),
+                new Vector3(.28f, .24f, .08f), darkMetal);
+        }
+
+        private void BuildDrum(Vector3 position)
+        {
+            var drum = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            drum.name = "Ribbed Fuel Drum";
+            drum.transform.position = position;
+            drum.transform.localScale = new Vector3(1.05f, .72f, 1.05f);
+            drum.GetComponent<Renderer>().material = rust;
+            for (int band = -1; band <= 1; band++)
+            {
+                var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                ring.name = "Drum Reinforcement Ring";
+                ring.transform.position = position + new Vector3(0, band * .34f, 0);
+                ring.transform.localScale = new Vector3(1.09f, .045f, 1.09f);
+                ring.GetComponent<Renderer>().material = darkMetal;
+            }
+            var cap = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            cap.name = "Drum Top Cap";
+            cap.transform.position = position + Vector3.up * .73f;
+            cap.transform.localScale = new Vector3(.72f, .025f, .72f);
+            cap.GetComponent<Renderer>().material = darkMetal;
+        }
+
+        private void CubeChild(Transform parent, string objectName, Vector3 localPosition,
+            Vector3 scale, Material material)
+        {
+            var part = Cube(objectName, parent.position + parent.rotation * localPosition, scale, material);
+            part.transform.SetParent(parent, true);
+            part.transform.localPosition = localPosition;
+            part.transform.localRotation = Quaternion.identity;
         }
 
         private void BuildPlayer()
