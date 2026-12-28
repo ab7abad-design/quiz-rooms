@@ -78,9 +78,9 @@ class ModesTab extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('لعبة الحرب', style: theme.textTheme.titleLarge),
+                          TintText('لعبة الحرب', style: theme.textTheme.titleLarge),
                           const SizedBox(height: 4),
-                          Text(
+                          TintText(
                             'ساحة قتال ثلاثية الأبعاد',
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: context.palette.sub,
