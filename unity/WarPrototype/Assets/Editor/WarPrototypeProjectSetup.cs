@@ -3,6 +3,8 @@ using UnityEditor.SceneManagement;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using System.IO;
 
 namespace QuizRooms.WarPrototype.Editor
@@ -18,6 +20,8 @@ namespace QuizRooms.WarPrototype.Editor
             if (!AssetDatabase.IsValidFolder(SceneFolder))
                 AssetDatabase.CreateFolder("Assets", "Scenes");
 
+            EnsureMobileRenderPipeline();
+
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             scene.name = "WarPrototype";
 
@@ -32,10 +36,81 @@ namespace QuizRooms.WarPrototype.Editor
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            EditorUtility.DisplayDialog(
-                "Quiz Rooms War",
-                "Prototype scene created and added to Build Settings. Enter Play mode to generate the arena.",
-                "OK");
+            if (!Application.isBatchMode)
+            {
+                EditorUtility.DisplayDialog(
+                    "Quiz Rooms War",
+                    "Prototype scene created and added to Build Settings. Enter Play mode to generate the arena.",
+                    "OK");
+            }
+        }
+
+        private static void EnsureMobileRenderPipeline()
+        {
+            const string settingsFolder = "Assets/Settings";
+            const string rendererPath = settingsFolder + "/WarMobileRenderer.asset";
+            const string pipelinePath = settingsFolder + "/WarMobilePipeline.asset";
+
+            if (!AssetDatabase.IsValidFolder(settingsFolder))
+                AssetDatabase.CreateFolder("Assets", "Settings");
+
+            var pipelineGuids = AssetDatabase.FindAssets("t:UniversalRenderPipelineAsset");
+            UniversalRenderPipelineAsset pipeline = null;
+            if (pipelineGuids.Length > 0)
+            {
+                string existingPath = AssetDatabase.GUIDToAssetPath(pipelineGuids[0]);
+                pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(existingPath);
+            }
+
+            if (pipeline == null)
+            {
+                var renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rendererPath);
+                if (renderer == null)
+                {
+                    renderer = ScriptableObject.CreateInstance<UniversalRendererData>();
+                    renderer.name = "War Mobile Renderer";
+                    AssetDatabase.CreateAsset(renderer, rendererPath);
+                }
+
+                pipeline = UniversalRenderPipelineAsset.Create(renderer);
+                pipeline.name = "War Mobile Pipeline";
+                pipeline.renderScale = 0.9f;
+                pipeline.supportsHDR = false;
+                pipeline.msaaSampleCount = 2;
+                AssetDatabase.CreateAsset(pipeline, pipelinePath);
+            }
+
+            GraphicsSettings.defaultRenderPipeline = pipeline;
+            QualitySettings.renderPipeline = pipeline;
+            QualitySettings.antiAliasing = 2;
+            QualitySettings.shadowDistance = 35f;
+            QualitySettings.vSyncCount = 0;
+            AssetDatabase.SaveAssets();
+        }
+
+        [MenuItem("Quiz Rooms War/Prepare and Export for Flutter Android")]
+        public static void PrepareAndExportForFlutter()
+        {
+            SetupPrototypeScene();
+
+            if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android))
+                throw new System.Exception("Android Build Support is not installed in this Unity editor.");
+
+            if (!EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android))
+                throw new System.Exception("Could not switch Unity to the Android build target.");
+
+            EditorUserBuildSettings.exportAsGoogleAndroidProject = true;
+            EditorUserBuildSettings.development = false;
+            EditorUserBuildSettings.allowDebugging = false;
+            PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64;
+            PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel23;
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 });
+
+            // The Unity Embed package's batch exporter transforms the generated
+            // Gradle project into the single unityLibrary module expected by Flutter.
+            ProjectExporterBatchmode.ExportProjectAndroid();
         }
 
         [MenuItem("Quiz Rooms War/Export Android Gradle Project")]
