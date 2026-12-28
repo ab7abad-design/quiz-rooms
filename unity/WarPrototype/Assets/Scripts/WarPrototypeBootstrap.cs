@@ -94,7 +94,9 @@ namespace QuizRooms.WarPrototype
             laneMat = Mat(new Color(.68f,.61f,.38f), 0f, .18f);
             black = Mat(new Color(.045f,.05f,.05f), .42f, .3f);
             rust = Mat(new Color(.28f,.16f,.10f), .62f, .26f);
-            wood = Mat(new Color(.34f,.25f,.15f), 0f, .16f);\n            skin = Mat(new Color(.48f,.34f,.25f), 0f, .2f);\n            gear = Mat(new Color(.09f,.11f,.10f), .12f, .22f);
+            wood = Mat(new Color(.34f,.25f,.15f), 0f, .16f);
+            skin = Mat(new Color(.48f,.34f,.25f), 0f, .2f);
+            gear = Mat(new Color(.09f,.11f,.10f), .12f, .22f);
 
             // Small runtime tiling textures add surface breakup without external packages.
             ApplySurfaceTexture(concrete, CreateNoiseTexture(128, 0.78f, 1.18f, 0.22f, 31), 5f);
