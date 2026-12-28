@@ -23,8 +23,6 @@ jobs:
       SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
       GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,8 +34,8 @@ jobs:
             echo "::error::Add SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in GitHub repository Actions secrets, then run this workflow again."
             exit 1
           fi
-          if [[ -z "$UNITY_LICENSE" || -z "$UNITY_EMAIL" || -z "$UNITY_PASSWORD" ]]; then
-            echo "::error::For a Unity Personal license, add UNITY_LICENSE, UNITY_EMAIL, and UNITY_PASSWORD to GitHub Actions secrets."
+          if [[ -z "$UNITY_LICENSE" ]]; then
+            echo "::error::Add UNITY_LICENSE (Unity license file contents) in GitHub repository Actions secrets before building the embedded Unity game."
             exit 1
           fi
           python3 - <<'PY'
@@ -60,8 +58,6 @@ jobs:
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           projectPath: unity/WarPrototype
           unityVersion: 6000.3.17f1
