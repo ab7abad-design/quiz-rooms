@@ -408,6 +408,8 @@ namespace QuizRooms.WarPrototype
                 target.GetComponent<Renderer>().enabled=false;
                 target.AddComponent<TrainingTarget>();
                 BuildSoldierVisual(target.transform, red);
+                var bot = target.AddComponent<EnemyTrainingBot>();
+                bot.Initialize(this, playerCamera.transform, target.transform.position, 1.8f);
             }
         }
 
@@ -609,6 +611,13 @@ namespace QuizRooms.WarPrototype
             if (!roundEnded && target != null) target.SetActive(true);
         }
 
+        public void ApplyEnemyDamage(float amount)
+        {
+            if (roundEnded) return;
+            health = Mathf.Max(0f, health - Mathf.Max(0f, amount));
+            if (health <= 0f) EndRound();
+        }
+
         private void EndRound()
         {
             roundEnded = true;
@@ -768,6 +777,72 @@ namespace QuizRooms.WarPrototype
     }
 
     public class TrainingTarget : MonoBehaviour { }
+
+    // Lightweight lane-bound opponent for the local vertical slice.
+    // It never crosses its assigned lane or changes the arena/player movement rules.
+    public class EnemyTrainingBot : MonoBehaviour
+    {
+        private WarPrototypeBootstrap match;
+        private Transform player;
+        private Vector3 homePosition;
+        private float laneHalfWidth;
+        private float phase;
+        private float nextAttack;
+
+        public void Initialize(WarPrototypeBootstrap owner, Transform playerTransform,
+            Vector3 spawnPosition, float patrolHalfWidth)
+        {
+            match = owner;
+            player = playerTransform;
+            homePosition = spawnPosition;
+            laneHalfWidth = Mathf.Max(0f, patrolHalfWidth);
+            phase = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+            nextAttack = Time.time + UnityEngine.Random.Range(.8f, 1.8f);
+        }
+
+        private void Update()
+        {
+            if (match == null || player == null) return;
+            phase += Time.deltaTime * 0.75f;
+            Vector3 position = homePosition;
+            position.x += Mathf.Sin(phase) * laneHalfWidth;
+            transform.position = Vector3.Lerp(transform.position, position, Time.deltaTime * 2.5f);
+
+            Vector3 toPlayer = player.position - transform.position;
+            Vector3 flatDirection = Vector3.ProjectOnPlane(toPlayer, Vector3.up);
+            if (flatDirection.sqrMagnitude > .01f)
+                transform.rotation = Quaternion.Slerp(transform.rotation,
+                    Quaternion.LookRotation(flatDirection), Time.deltaTime * 4f);
+
+            if (Time.time >= nextAttack && toPlayer.magnitude <= 34f &&
+                Vector3.Dot(transform.forward, flatDirection.normalized) > .88f)
+            {
+                nextAttack = Time.time + 2.4f;
+                TryAttackPlayer();
+            }
+        }
+
+        private void TryAttackPlayer()
+        {
+            Vector3 origin = transform.position + Vector3.up * .55f;
+            Vector3 destination = player.position + Vector3.up * 1.35f;
+            Vector3 direction = destination - origin;
+            float distance = direction.magnitude;
+            if (distance <= .01f) return;
+
+            RaycastHit[] hits = Physics.RaycastAll(origin, direction.normalized, distance + .2f);
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            for (int i = 0; i < hits.Length; i++)
+            {
+                if (hits[i].transform == transform || hits[i].transform.IsChildOf(transform))
+                    continue;
+                CharacterController playerController = hits[i].collider.GetComponent<CharacterController>();
+                if (playerController != null)
+                    match.ApplyEnemyDamage(8f);
+                break;
+            }
+        }
+    }
 }
 
 namespace QuizRooms.WarPrototype
