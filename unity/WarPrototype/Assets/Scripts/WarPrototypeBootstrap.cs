@@ -31,7 +31,7 @@ namespace QuizRooms.WarPrototype
         private Vector2 touchLook;
         private bool firing;
 
-        private Material concrete, darkMetal, sand, olive, blue, red, laneMat, black, rust, wood;
+        private Material concrete, darkMetal, sand, olive, blue, red, laneMat, black, rust, wood, skin, gear;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
@@ -94,7 +94,7 @@ namespace QuizRooms.WarPrototype
             laneMat = Mat(new Color(.68f,.61f,.38f), 0f, .18f);
             black = Mat(new Color(.045f,.05f,.05f), .42f, .3f);
             rust = Mat(new Color(.28f,.16f,.10f), .62f, .26f);
-            wood = Mat(new Color(.34f,.25f,.15f), 0f, .16f);
+            wood = Mat(new Color(.34f,.25f,.15f), 0f, .16f);\n            skin = Mat(new Color(.48f,.34f,.25f), 0f, .2f);\n            gear = Mat(new Color(.09f,.11f,.10f), .12f, .22f);
 
             // Small runtime tiling textures add surface breakup without external packages.
             ApplySurfaceTexture(concrete, CreateNoiseTexture(128, 0.78f, 1.18f, 0.22f, 31), 5f);
@@ -390,9 +390,74 @@ namespace QuizRooms.WarPrototype
                 target.name="Red Training Target";
                 target.transform.position=new Vector3(i*7f,1.05f,22f);
                 target.transform.localScale=new Vector3(.85f,1.05f,.85f);
-                target.GetComponent<Renderer>().material=red;
+                target.GetComponent<Renderer>().enabled=false;
                 target.AddComponent<TrainingTarget>();
+                BuildSoldierVisual(target.transform, red);
             }
+        }
+
+
+        // Reusable modular soldier silhouette. Team identity is supplied as a material,
+        // while uniform, armor and equipment remain independently replaceable.
+        private void BuildSoldierVisual(Transform root, Material teamMaterial)
+        {
+            Part(root, "Combat Uniform Torso", new Vector3(0, -.02f, 0),
+                new Vector3(.58f, .66f, .32f), olive);
+            Part(root, "Plate Carrier", new Vector3(0, .015f, -.19f),
+                new Vector3(.48f, .54f, .12f), gear);
+            Part(root, "Team Identification Panel", new Vector3(0, .12f, -.258f),
+                new Vector3(.25f, .12f, .025f), teamMaterial);
+            Part(root, "Left Shoulder", new Vector3(-.37f, .19f, 0),
+                new Vector3(.24f, .25f, .29f), olive);
+            Part(root, "Right Shoulder", new Vector3(.37f, .19f, 0),
+                new Vector3(.24f, .25f, .29f), olive);
+            Part(root, "Left Sleeve", new Vector3(-.39f, -.02f, -.015f),
+                new Vector3(.19f, .43f, .22f), olive);
+            Part(root, "Right Sleeve", new Vector3(.39f, -.02f, -.015f),
+                new Vector3(.19f, .43f, .22f), olive);
+            Part(root, "Left Glove", new Vector3(-.39f, -.29f, -.025f),
+                new Vector3(.16f, .14f, .18f), black);
+            Part(root, "Right Glove", new Vector3(.39f, -.29f, -.025f),
+                new Vector3(.16f, .14f, .18f), black);
+
+            Part(root, "Belt", new Vector3(0, -.39f, -.015f),
+                new Vector3(.55f, .11f, .35f), gear);
+            for (int pouch = -1; pouch <= 1; pouch++)
+                Part(root, "Utility Pouch", new Vector3(pouch * .17f, -.22f, -.275f),
+                    new Vector3(.13f, .16f, .09f), sand);
+            Part(root, "Backpack", new Vector3(0, .04f, .22f),
+                new Vector3(.42f, .48f, .19f), olive);
+
+            Part(root, "Left Trouser Leg", new Vector3(-.16f, -.67f, 0),
+                new Vector3(.23f, .55f, .27f), olive);
+            Part(root, "Right Trouser Leg", new Vector3(.16f, -.67f, 0),
+                new Vector3(.23f, .55f, .27f), olive);
+            Part(root, "Left Boot", new Vector3(-.16f, -.98f, -.07f),
+                new Vector3(.25f, .16f, .38f), black);
+            Part(root, "Right Boot", new Vector3(.16f, -.98f, -.07f),
+                new Vector3(.25f, .16f, .38f), black);
+
+            var head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            head.name = "Soldier Head";
+            head.transform.SetParent(root, false);
+            head.transform.localPosition = new Vector3(0, .48f, 0);
+            head.transform.localScale = new Vector3(.27f, .31f, .25f);
+            head.GetComponent<Renderer>().material = skin;
+            Destroy(head.GetComponent<Collider>());
+
+            var helmet = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            helmet.name = "Modular Combat Helmet";
+            helmet.transform.SetParent(root, false);
+            helmet.transform.localPosition = new Vector3(0, .64f, .005f);
+            helmet.transform.localScale = new Vector3(.32f, .22f, .30f);
+            helmet.GetComponent<Renderer>().material = olive;
+            Destroy(helmet.GetComponent<Collider>());
+            Part(root, "Helmet Front Mount", new Vector3(0, .63f, -.15f),
+                new Vector3(.10f, .07f, .045f), darkMetal);
+            Part(root, "Helmet Side Rail Left", new Vector3(-.16f, .60f, 0),
+                new Vector3(.035f, .08f, .16f), darkMetal);
+            Part(root, "Helmet Side Rail Right", new Vector3(.16f, .60f, 0),
+                new Vector3(.035f, .08f, .16f), darkMetal);
         }
 
         private void BuildHud()
