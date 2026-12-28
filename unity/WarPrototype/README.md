@@ -23,4 +23,4 @@ The generated scene is intentionally empty on disk: the bootstrap creates the pl
 ## Important
 This is a playable greybox/prototype foundation, not a finished art pass. The weapon and environment are procedural placeholder geometry; no third-party asset packs or licensed audio are bundled yet. Replace these with approved optimized assets in later iterations.
 
-The existing Flutter app and room system are not modified by this Unity-only first step. Flutter/Unity Android embedding and live room synchronization are a later integration step after the Unity gameplay slice is validated.
+The existing Flutter app remains the primary application. An in-app War entry point now exists in the Modes tab, with an integration status screen at `app/lib/screens/war/war_game_screen.dart`. The Unity runtime is not yet embedded: the next step is to export this project as an Android Unity Library and connect it to the existing Flutter Android host. Room synchronization remains a subsequent milestone. See `docs/war-flutter-integration.md`.
