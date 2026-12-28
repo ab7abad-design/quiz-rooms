@@ -15,6 +15,11 @@ namespace QuizRooms.WarPrototype
         private CharacterController controller;
         private AudioSource audioSource;
         private GameObject muzzleFlash;
+        private Light muzzleLight;
+        private ParticleSystem muzzleSmoke;
+        private Transform weaponViewmodel;
+        private Vector3 weaponRestPosition;
+        private float recoilKick;
         private Text hudText;
         private float health = 100f;
         private int ammo = 30;
@@ -52,6 +57,7 @@ namespace QuizRooms.WarPrototype
             if (controller == null || playerCamera == null) return;
             UpdateLook();
             UpdateMovement();
+            UpdateWeaponMotion();
             if (Input.GetMouseButton(0) || firing || MobileFireControl.IsHeld) TryFire();
             if (Input.GetKeyDown(KeyCode.R)) Reload();
             if (Input.GetKeyDown(KeyCode.Escape)) Cursor.lockState = CursorLockMode.None;
@@ -297,8 +303,10 @@ namespace QuizRooms.WarPrototype
 
             // Procedural low-poly assault rifle placeholder, positioned low to preserve view.
             Transform weapon = new GameObject("Assault Rifle Viewmodel").transform;
+            weaponViewmodel = weapon;
             weapon.SetParent(playerCamera.transform, false);
             weapon.localPosition = new Vector3(.34f,-.30f,.62f);
+            weaponRestPosition = weapon.localPosition;
             weapon.localRotation = Quaternion.Euler(0,0,0);
             Part(weapon,"Receiver",new Vector3(0,0,0),new Vector3(.16f,.16f,.62f),olive);
             Part(weapon,"Barrel",new Vector3(0,.015f,.48f),new Vector3(.055f,.055f,.55f),darkMetal);
@@ -311,6 +319,13 @@ namespace QuizRooms.WarPrototype
             Part(weapon,"Pistol Grip",new Vector3(0,-.16f,-.12f),new Vector3(.12f,.24f,.13f),black);
             Part(weapon,"Trigger Guard",new Vector3(0,-.13f,.13f),new Vector3(.1f,.035f,.16f),darkMetal);
             Part(weapon,"Front Sight",new Vector3(0,.105f,.62f),new Vector3(.045f,.1f,.045f),darkMetal);
+            Part(weapon,"Top Picatinny Rail",new Vector3(0,.105f,.20f),new Vector3(.07f,.025f,.48f),darkMetal);
+            Part(weapon,"Left Accessory Rail",new Vector3(-.075f,.005f,.29f),new Vector3(.025f,.055f,.27f),darkMetal);
+            Part(weapon,"Right Accessory Rail",new Vector3(.075f,.005f,.29f),new Vector3(.025f,.055f,.27f),darkMetal);
+            Part(weapon,"Gas Block",new Vector3(0,.045f,.53f),new Vector3(.095f,.09f,.09f),olive);
+            Part(weapon,"Charging Handle",new Vector3(-.095f,.075f,-.02f),new Vector3(.07f,.035f,.12f),darkMetal);
+            Part(weapon,"Magazine Base Plate",new Vector3(0,-.335f,.04f),new Vector3(.13f,.045f,.18f),black);
+            Part(weapon,"Sling Mount",new Vector3(.09f,-.04f,-.31f),new Vector3(.035f,.07f,.08f),darkMetal);
             muzzleFlash = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             muzzleFlash.name = "Muzzle Flash";
             muzzleFlash.transform.SetParent(weapon,false);
@@ -319,6 +334,45 @@ namespace QuizRooms.WarPrototype
             muzzleFlash.GetComponent<Renderer>().material = Mat(new Color(1f,.55f,.12f));
             Destroy(muzzleFlash.GetComponent<Collider>());
             muzzleFlash.SetActive(false);
+
+            var lightObject = new GameObject("Muzzle Flash Light");
+            lightObject.transform.SetParent(weapon, false);
+            lightObject.transform.localPosition = new Vector3(0,.015f,.77f);
+            muzzleLight = lightObject.AddComponent<Light>();
+            muzzleLight.type = LightType.Point;
+            muzzleLight.color = new Color(1f,.55f,.2f);
+            muzzleLight.intensity = 2.2f;
+            muzzleLight.range = 3.2f;
+            muzzleLight.enabled = false;
+
+            var smokeObject = new GameObject("Muzzle Smoke");
+            smokeObject.transform.SetParent(weapon, false);
+            smokeObject.transform.localPosition = new Vector3(0,.015f,.79f);
+            muzzleSmoke = smokeObject.AddComponent<ParticleSystem>();
+            var smokeMain = muzzleSmoke.main;
+            smokeMain.duration = .45f;
+            smokeMain.loop = false;
+            smokeMain.playOnAwake = false;
+            smokeMain.startLifetime = new ParticleSystem.MinMaxCurve(.18f,.42f);
+            smokeMain.startSpeed = new ParticleSystem.MinMaxCurve(.18f,.55f);
+            smokeMain.startSize = new ParticleSystem.MinMaxCurve(.025f,.065f);
+            smokeMain.startColor = new Color(.48f,.48f,.44f,.28f);
+            smokeMain.maxParticles = 8;
+            var smokeEmission = muzzleSmoke.emission;
+            smokeEmission.rateOverTime = 0;
+            smokeEmission.SetBursts(new[] { new ParticleSystem.Burst(0f, 3) });
+            var smokeShape = muzzleSmoke.shape;
+            smokeShape.shapeType = ParticleSystemShapeType.Cone;
+            smokeShape.angle = 18f;
+            smokeShape.radius = .012f;
+        }
+
+        private void UpdateWeaponMotion()
+        {
+            if (weaponViewmodel == null) return;
+            recoilKick = Mathf.Lerp(recoilKick, 0f, Time.deltaTime * 13f);
+            weaponViewmodel.localPosition = weaponRestPosition + new Vector3(0f, recoilKick * .16f, -recoilKick);
+            weaponViewmodel.localRotation = Quaternion.Euler(-recoilKick * 115f, 0f, 0f);
         }
 
         private void Part(Transform parent,string n,Vector3 p,Vector3 s,Material m)
@@ -433,8 +487,10 @@ namespace QuizRooms.WarPrototype
         {
             if(Time.time<nextShot || ammo<=0) return;
             nextShot=Time.time+.105f; ammo--;
+            recoilKick = Mathf.Min(.095f, recoilKick + .052f);
             if(audioSource!=null) audioSource.Play();
             if(muzzleFlash!=null) StartCoroutine(Flash());
+            if(muzzleSmoke!=null) muzzleSmoke.Emit(3);
             if(Physics.Raycast(playerCamera.transform.position,playerCamera.transform.forward,out RaycastHit hit,90f))
             {
                 var target=hit.collider.GetComponent<TrainingTarget>();
@@ -472,7 +528,11 @@ namespace QuizRooms.WarPrototype
 
         private IEnumerator Flash()
         {
-            muzzleFlash.SetActive(true); yield return new WaitForSeconds(.045f); muzzleFlash.SetActive(false);
+            muzzleFlash.SetActive(true);
+            if (muzzleLight != null) muzzleLight.enabled = true;
+            yield return new WaitForSeconds(.045f);
+            muzzleFlash.SetActive(false);
+            if (muzzleLight != null) muzzleLight.enabled = false;
         }
 
         private void Reload()
