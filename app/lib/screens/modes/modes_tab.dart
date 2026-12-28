@@ -12,6 +12,7 @@ import '../../ui/tint_text.dart';
 import '../home_screen.dart';
 import '../rooms/create_room_screen.dart';
 import '../rooms/quick_join.dart';
+import '../war/war_game_screen.dart';
 
 /// Home: the title, «اختر طريقة اللعب», and the game modes as stacked
 /// cards. A card opens into a full panel with the whole explanation.
@@ -45,6 +46,56 @@ class ModesTab extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
+          // War is an app-native destination; its Unity runtime is being
+          // embedded into this same Android application.
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const WarGameScreen(),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 54,
+                      height: 54,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Icon(
+                        Icons.military_tech_rounded,
+                        color: theme.colorScheme.onPrimaryContainer,
+                        size: 30,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('لعبة الحرب', style: theme.textTheme.titleLarge),
+                          const SizedBox(height: 4),
+                          Text(
+                            'ساحة قتال ثلاثية الأبعاد',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: context.palette.sub,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_left_rounded),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
           if (modes.isEmpty)
             Padding(
               padding: const EdgeInsets.all(AppSpacing.xxl),
