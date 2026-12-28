@@ -50,7 +50,7 @@ namespace QuizRooms.WarPrototype
             if (controller == null || playerCamera == null) return;
             UpdateLook();
             UpdateMovement();
-            if (Input.GetMouseButton(0) || firing) TryFire();
+            if (Input.GetMouseButton(0) || firing || MobileFireControl.IsHeld) TryFire();
             if (Input.GetKeyDown(KeyCode.R)) Reload();
             if (Input.GetKeyDown(KeyCode.Escape)) Cursor.lockState = CursorLockMode.None;
             if (hudText != null)
@@ -192,10 +192,15 @@ namespace QuizRooms.WarPrototype
             hudText=MakeText(canvas.transform,"Status",new Vector2(.02f,.91f),new Vector2(.6f,.99f),18,Color.white);
             MakeText(canvas.transform,"Crosshair",new Vector2(.48f,.47f),new Vector2(.52f,.53f),26,Color.white).text="+";
             var fire=MakeButton(canvas.transform,"FIRE",new Vector2(.82f,.08f),new Vector2(.98f,.27f));
+            fire.gameObject.AddComponent<MobileFireControl>();
             fire.onClick.AddListener(()=>TryFire());
             var reload=MakeButton(canvas.transform,"RELOAD",new Vector2(.68f,.08f),new Vector2(.81f,.19f));
             reload.onClick.AddListener(Reload);
-            MakeText(canvas.transform,"Controls",new Vector2(.02f,.02f),new Vector2(.55f,.09f),14,Color.white).text="MOVE: WASD / LOOK: MOUSE OR SWIPE  |  MOBILE: SWIPE + FIRE";
+            var stickBase = MakeButton(canvas.transform,"",new Vector2(.035f,.08f),new Vector2(.22f,.30f));
+            stickBase.GetComponent<Image>().color = new Color(.08f,.12f,.12f,.48f);
+            var stick = stickBase.gameObject.AddComponent<MobileJoystickControl>();
+            stick.Configure(stickBase.GetComponent<RectTransform>());
+            MakeText(canvas.transform,"Controls",new Vector2(.24f,.015f),new Vector2(.66f,.075f),12,Color.white).text="WASD / LEFT STICK: MOVE     MOUSE / RIGHT SWIPE: LOOK";
         }
 
         private Text MakeText(Transform parent,string n,Vector2 min,Vector2 max,int size,Color color)
@@ -253,8 +258,9 @@ namespace QuizRooms.WarPrototype
 
         private void UpdateMovement()
         {
-            float x=Input.GetAxisRaw("Horizontal");
-            float z=Input.GetAxisRaw("Vertical");
+            float x=Input.GetAxisRaw("Horizontal") + MobileJoystickControl.Axis.x;
+            float z=Input.GetAxisRaw("Vertical") + MobileJoystickControl.Axis.y;
+            x=Mathf.Clamp(x,-1f,1f); z=Mathf.Clamp(z,-1f,1f);
             Vector3 move=controller.transform.right*x+controller.transform.forward*z;
             controller.Move((move*5.0f+Vector3.down*2f)*Time.deltaTime);
         }
@@ -289,4 +295,55 @@ namespace QuizRooms.WarPrototype
     }
 
     public class TrainingTarget : MonoBehaviour { }
+}
+
+namespace QuizRooms.WarPrototype
+{
+    public class MobileJoystickControl : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
+    {
+        public static Vector2 Axis { get; private set; }
+        private RectTransform rect;
+        private RectTransform knob;
+        private const float Radius = 62f;
+
+        public void Configure(RectTransform root)
+        {
+            rect = root;
+            var go = new GameObject("Joystick Knob");
+            go.transform.SetParent(transform, false);
+            knob = go.AddComponent<RectTransform>();
+            knob.anchorMin = knob.anchorMax = new Vector2(.5f,.5f);
+            knob.sizeDelta = new Vector2(58,58);
+            var image = go.AddComponent<Image>();
+            image.color = new Color(.72f,.76f,.72f,.62f);
+            knob.anchoredPosition = Vector2.zero;
+        }
+
+        public void OnPointerDown(PointerEventData eventData) => OnDrag(eventData);
+
+        public void OnDrag(PointerEventData eventData)
+        {
+            if (rect == null || knob == null) return;
+            Vector2 local;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(rect,eventData.position,eventData.pressEventCamera,out local);
+            Vector2 half = rect.rect.size * .5f;
+            Vector2 delta = Vector2.ClampMagnitude(local - half, Radius);
+            knob.anchoredPosition = delta;
+            Axis = delta / Radius;
+        }
+
+        public void OnPointerUp(PointerEventData eventData)
+        {
+            Axis = Vector2.zero;
+            if (knob != null) knob.anchoredPosition = Vector2.zero;
+        }
+    }
+
+    public class MobileFireControl : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
+    {
+        public static bool IsHeld { get; private set; }
+        public void OnPointerDown(PointerEventData eventData) => IsHeld = true;
+        public void OnPointerUp(PointerEventData eventData) => IsHeld = false;
+        private void OnDisable() => IsHeld = false;
+    }
 }
