@@ -165,7 +165,7 @@ namespace QuizRooms.WarPrototype
             var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
             g.name = n; g.transform.position = p; g.transform.localScale = scale;
             var renderer = g.GetComponent<Renderer>();
-            renderer.material = m;
+            renderer.sharedMaterial = m;
             return g;
         }
 
@@ -336,7 +336,7 @@ namespace QuizRooms.WarPrototype
                 bag.transform.SetParent(root.transform, false);
                 bag.transform.localPosition = local;
                 bag.transform.localScale = new Vector3(1.08f, .62f, .68f);
-                bag.GetComponent<Renderer>().material = sand;
+                bag.GetComponent<Renderer>().sharedMaterial = sand;
             }
         }
 
@@ -351,9 +351,9 @@ namespace QuizRooms.WarPrototype
                 var lamp = Cube("Floodlight Housing",
                     position + new Vector3(i * .72f, 9.72f, -.04f),
                     new Vector3(.48f, .34f, .18f), black);
-                var lightObject = new GameObject("Arena Floodlight");
                 if (i == 0)
                 {
+                    var lightObject = new GameObject("Arena Floodlight");
                     lightObject.transform.position = lamp.transform.position + Vector3.down * .12f;
                     var light = lightObject.AddComponent<Light>();
                     light.type = LightType.Spot;
@@ -398,20 +398,20 @@ namespace QuizRooms.WarPrototype
             drum.name = "Ribbed Fuel Drum";
             drum.transform.position = position;
             drum.transform.localScale = new Vector3(1.05f, .72f, 1.05f);
-            drum.GetComponent<Renderer>().material = rust;
+            drum.GetComponent<Renderer>().sharedMaterial = rust;
             for (int band = -1; band <= 1; band++)
             {
                 var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 ring.name = "Drum Reinforcement Ring";
                 ring.transform.position = position + new Vector3(0, band * .34f, 0);
                 ring.transform.localScale = new Vector3(1.09f, .045f, 1.09f);
-                ring.GetComponent<Renderer>().material = darkMetal;
+                ring.GetComponent<Renderer>().sharedMaterial = darkMetal;
             }
             var cap = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             cap.name = "Drum Top Cap";
             cap.transform.position = position + Vector3.up * .73f;
             cap.transform.localScale = new Vector3(.72f, .025f, .72f);
-            cap.GetComponent<Renderer>().material = darkMetal;
+            cap.GetComponent<Renderer>().sharedMaterial = darkMetal;
         }
 
         private void CubeChild(Transform parent, string objectName, Vector3 localPosition,
@@ -467,7 +467,7 @@ namespace QuizRooms.WarPrototype
             muzzleFlash.transform.SetParent(weapon,false);
             muzzleFlash.transform.localPosition = new Vector3(0,.015f,.78f);
             muzzleFlash.transform.localScale = Vector3.one*.13f;
-            muzzleFlash.GetComponent<Renderer>().material = Mat(new Color(1f,.55f,.12f));
+            muzzleFlash.GetComponent<Renderer>().sharedMaterial = Mat(new Color(1f,.55f,.12f));
             Destroy(muzzleFlash.GetComponent<Collider>());
             muzzleFlash.SetActive(false);
 
@@ -572,7 +572,7 @@ namespace QuizRooms.WarPrototype
             head.name = "Soldier Head";
             head.transform.SetParent(headBone, false);
             head.transform.localScale = new Vector3(.27f, .31f, .25f);
-            head.GetComponent<Renderer>().material = skin;
+            head.GetComponent<Renderer>().sharedMaterial = skin;
             Destroy(head.GetComponent<Collider>());
 
             var helmet = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -580,7 +580,7 @@ namespace QuizRooms.WarPrototype
             helmet.transform.SetParent(headBone, false);
             helmet.transform.localPosition = new Vector3(0, .16f, .005f);
             helmet.transform.localScale = new Vector3(.32f, .22f, .30f);
-            helmet.GetComponent<Renderer>().material = olive;
+            helmet.GetComponent<Renderer>().sharedMaterial = olive;
             Destroy(helmet.GetComponent<Collider>());
             Part(headBone, "Helmet Front Mount", new Vector3(0, .15f, -.15f), new Vector3(.10f, .07f, .045f), darkMetal);
             Part(headBone, "Helmet Side Rail Left", new Vector3(-.16f, .12f, 0), new Vector3(.035f, .08f, .16f), darkMetal);
