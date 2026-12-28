@@ -403,63 +403,70 @@ namespace QuizRooms.WarPrototype
         // while uniform, armor and equipment remain independently replaceable.
         private void BuildSoldierVisual(Transform root, Material teamMaterial)
         {
-            Part(root, "Combat Uniform Torso", new Vector3(0, -.02f, 0),
-                new Vector3(.58f, .66f, .32f), olive);
-            Part(root, "Plate Carrier", new Vector3(0, .015f, -.19f),
-                new Vector3(.48f, .54f, .12f), gear);
-            Part(root, "Team Identification Panel", new Vector3(0, .12f, -.258f),
-                new Vector3(.25f, .12f, .025f), teamMaterial);
-            Part(root, "Left Shoulder", new Vector3(-.37f, .19f, 0),
-                new Vector3(.24f, .25f, .29f), olive);
-            Part(root, "Right Shoulder", new Vector3(.37f, .19f, 0),
-                new Vector3(.24f, .25f, .29f), olive);
-            Part(root, "Left Sleeve", new Vector3(-.39f, -.02f, -.015f),
-                new Vector3(.19f, .43f, .22f), olive);
-            Part(root, "Right Sleeve", new Vector3(.39f, -.02f, -.015f),
-                new Vector3(.19f, .43f, .22f), olive);
-            Part(root, "Left Glove", new Vector3(-.39f, -.29f, -.025f),
-                new Vector3(.16f, .14f, .18f), black);
-            Part(root, "Right Glove", new Vector3(.39f, -.29f, -.025f),
-                new Vector3(.16f, .14f, .18f), black);
-
-            Part(root, "Belt", new Vector3(0, -.39f, -.015f),
-                new Vector3(.55f, .11f, .35f), gear);
+            // Pivot hierarchy is intentionally separate from the visible meshes so
+            // animation clips or a future Humanoid rig can replace the prototype motion.
+            Transform torso = Bone(root, "Spine", new Vector3(0, -.02f, 0));
+            Part(torso, "Combat Uniform Torso", Vector3.zero, new Vector3(.58f, .66f, .32f), olive);
+            Part(torso, "Plate Carrier", new Vector3(0, .035f, -.19f), new Vector3(.48f, .54f, .12f), gear);
+            Part(torso, "Team Identification Panel", new Vector3(0, .14f, -.258f), new Vector3(.25f, .12f, .025f), teamMaterial);
+            Part(torso, "Belt", new Vector3(0, -.37f, -.015f), new Vector3(.55f, .11f, .35f), gear);
             for (int pouch = -1; pouch <= 1; pouch++)
-                Part(root, "Utility Pouch", new Vector3(pouch * .17f, -.22f, -.275f),
-                    new Vector3(.13f, .16f, .09f), sand);
-            Part(root, "Backpack", new Vector3(0, .04f, .22f),
-                new Vector3(.42f, .48f, .19f), olive);
+                Part(torso, "Utility Pouch", new Vector3(pouch * .17f, -.20f, -.275f), new Vector3(.13f, .16f, .09f), sand);
+            Part(torso, "Backpack", new Vector3(0, .06f, .22f), new Vector3(.42f, .48f, .19f), olive);
 
-            Part(root, "Left Trouser Leg", new Vector3(-.16f, -.67f, 0),
-                new Vector3(.23f, .55f, .27f), olive);
-            Part(root, "Right Trouser Leg", new Vector3(.16f, -.67f, 0),
-                new Vector3(.23f, .55f, .27f), olive);
-            Part(root, "Left Boot", new Vector3(-.16f, -.98f, -.07f),
-                new Vector3(.25f, .16f, .38f), black);
-            Part(root, "Right Boot", new Vector3(.16f, -.98f, -.07f),
-                new Vector3(.25f, .16f, .38f), black);
+            Transform leftArm = Bone(torso, "UpperArm_L", new Vector3(-.37f, .19f, 0));
+            Part(leftArm, "Left Shoulder", Vector3.zero, new Vector3(.24f, .25f, .29f), olive);
+            Part(leftArm, "Left Sleeve", new Vector3(-.02f, -.22f, -.015f), new Vector3(.19f, .43f, .22f), olive);
+            Part(leftArm, "Left Glove", new Vector3(-.02f, -.48f, -.025f), new Vector3(.16f, .14f, .18f), black);
 
+            Transform rightArm = Bone(torso, "UpperArm_R", new Vector3(.37f, .19f, 0));
+            Part(rightArm, "Right Shoulder", Vector3.zero, new Vector3(.24f, .25f, .29f), olive);
+            Part(rightArm, "Right Sleeve", new Vector3(.02f, -.22f, -.015f), new Vector3(.19f, .43f, .22f), olive);
+            Part(rightArm, "Right Glove", new Vector3(.02f, -.48f, -.025f), new Vector3(.16f, .14f, .18f), black);
+
+            Transform leftLeg = Bone(root, "UpperLeg_L", new Vector3(-.16f, -.39f, 0));
+            Part(leftLeg, "Left Trouser Leg", new Vector3(0, -.28f, 0), new Vector3(.23f, .55f, .27f), olive);
+            Part(leftLeg, "Left Boot", new Vector3(0, -.59f, -.07f), new Vector3(.25f, .16f, .38f), black);
+            Transform rightLeg = Bone(root, "UpperLeg_R", new Vector3(.16f, -.39f, 0));
+            Part(rightLeg, "Right Trouser Leg", new Vector3(0, -.28f, 0), new Vector3(.23f, .55f, .27f), olive);
+            Part(rightLeg, "Right Boot", new Vector3(0, -.59f, -.07f), new Vector3(.25f, .16f, .38f), black);
+
+            Transform headBone = Bone(torso, "Head", new Vector3(0, .50f, 0));
             var head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             head.name = "Soldier Head";
-            head.transform.SetParent(root, false);
-            head.transform.localPosition = new Vector3(0, .48f, 0);
+            head.transform.SetParent(headBone, false);
             head.transform.localScale = new Vector3(.27f, .31f, .25f);
             head.GetComponent<Renderer>().material = skin;
             Destroy(head.GetComponent<Collider>());
 
             var helmet = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             helmet.name = "Modular Combat Helmet";
-            helmet.transform.SetParent(root, false);
-            helmet.transform.localPosition = new Vector3(0, .64f, .005f);
+            helmet.transform.SetParent(headBone, false);
+            helmet.transform.localPosition = new Vector3(0, .16f, .005f);
             helmet.transform.localScale = new Vector3(.32f, .22f, .30f);
             helmet.GetComponent<Renderer>().material = olive;
             Destroy(helmet.GetComponent<Collider>());
-            Part(root, "Helmet Front Mount", new Vector3(0, .63f, -.15f),
-                new Vector3(.10f, .07f, .045f), darkMetal);
-            Part(root, "Helmet Side Rail Left", new Vector3(-.16f, .60f, 0),
-                new Vector3(.035f, .08f, .16f), darkMetal);
-            Part(root, "Helmet Side Rail Right", new Vector3(.16f, .60f, 0),
-                new Vector3(.035f, .08f, .16f), darkMetal);
+            Part(headBone, "Helmet Front Mount", new Vector3(0, .15f, -.15f), new Vector3(.10f, .07f, .045f), darkMetal);
+            Part(headBone, "Helmet Side Rail Left", new Vector3(-.16f, .12f, 0), new Vector3(.035f, .08f, .16f), darkMetal);
+            Part(headBone, "Helmet Side Rail Right", new Vector3(.16f, .12f, 0), new Vector3(.035f, .08f, .16f), darkMetal);
+
+            Transform weaponSocket = Bone(rightArm, "WeaponSocket_R", new Vector3(.02f, -.48f, -.12f));
+            Transform backSocket = Bone(torso, "BackEquipmentSocket", new Vector3(0, .05f, .34f));
+            Transform helmetSocket = Bone(headBone, "HelmetAccessorySocket", new Vector3(0, .18f, -.17f));
+            Transform chestSocket = Bone(torso, "ChestAccessorySocket", new Vector3(0, .12f, -.30f));
+
+            var rig = root.gameObject.AddComponent<SoldierAttachmentRig>();
+            rig.Initialize(torso, leftArm, rightArm, leftLeg, rightLeg, headBone,
+                weaponSocket, backSocket, helmetSocket, chestSocket);
+        }
+
+        private Transform Bone(Transform parent, string boneName, Vector3 localPosition)
+        {
+            var bone = new GameObject(boneName).transform;
+            bone.SetParent(parent, false);
+            bone.localPosition = localPosition;
+            bone.localRotation = Quaternion.identity;
+            return bone;
         }
 
         private void BuildHud()
@@ -607,6 +614,48 @@ namespace QuizRooms.WarPrototype
             if(ammo>=30 || reserveAmmo<=0) return;
             int needed=30-ammo; int load=Mathf.Min(needed,reserveAmmo);
             ammo+=load; reserveAmmo-=load;
+        }
+    }
+
+    public class SoldierAttachmentRig : MonoBehaviour
+    {
+        public Transform Spine { get; private set; }
+        public Transform UpperArmLeft { get; private set; }
+        public Transform UpperArmRight { get; private set; }
+        public Transform UpperLegLeft { get; private set; }
+        public Transform UpperLegRight { get; private set; }
+        public Transform Head { get; private set; }
+        public Transform WeaponSocket { get; private set; }
+        public Transform BackSocket { get; private set; }
+        public Transform HelmetSocket { get; private set; }
+        public Transform ChestSocket { get; private set; }
+
+        public void Initialize(Transform spine, Transform armLeft, Transform armRight,
+            Transform legLeft, Transform legRight, Transform head, Transform weapon,
+            Transform back, Transform helmet, Transform chest)
+        {
+            Spine = spine; UpperArmLeft = armLeft; UpperArmRight = armRight;
+            UpperLegLeft = legLeft; UpperLegRight = legRight; Head = head;
+            WeaponSocket = weapon; BackSocket = back; HelmetSocket = helmet; ChestSocket = chest;
+        }
+
+        // Attach instantiated cosmetic/equipment prefabs by stable slot name.
+        public bool AttachToSlot(string slot, Transform item)
+        {
+            if (item == null) return false;
+            Transform socket = null;
+            switch (slot)
+            {
+                case "weapon": socket = WeaponSocket; break;
+                case "back": socket = BackSocket; break;
+                case "helmet": socket = HelmetSocket; break;
+                case "chest": socket = ChestSocket; break;
+            }
+            if (socket == null) return false;
+            item.SetParent(socket, false);
+            item.localPosition = Vector3.zero;
+            item.localRotation = Quaternion.identity;
+            return true;
         }
     }
 
