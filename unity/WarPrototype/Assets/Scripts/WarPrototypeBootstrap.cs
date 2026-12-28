@@ -51,6 +51,7 @@ namespace QuizRooms.WarPrototype
             CreateMaterials();
             BuildArena();
             BuildEnvironmentProps();
+            BuildArenaDetails();
             BuildPlayer();
             BuildTargets();
             BuildHud();
@@ -252,6 +253,123 @@ namespace QuizRooms.WarPrototype
             BuildDrum(new Vector3(43f, .72f, 15f));
             BuildDrum(new Vector3(-43f, .72f, 15f));
             BuildDrum(new Vector3(43f, .72f, -15f));
+        }
+
+        private void BuildArenaDetails()
+        {
+            // Low perimeter control barriers define the playable footprint without
+            // closing the arena or interrupting the three open progression lanes.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                for (int segment = -5; segment <= 5; segment++)
+                {
+                    if (segment == 0) continue; // leave a wide visual gate on each side
+                    float z = segment * 10.2f;
+                    Cube("Perimeter Jersey Barrier", new Vector3(side * 57.2f, .62f, z),
+                        new Vector3(1.1f, 1.24f, 8.4f), concrete);
+                    Cube("Perimeter Barrier Cap", new Vector3(side * 57.2f, 1.25f, z),
+                        new Vector3(1.18f, .08f, 8.45f), sand);
+                }
+                for (int segment = -5; segment <= 5; segment++)
+                {
+                    if (segment == 0) continue;
+                    float x = segment * 10.2f;
+                    Cube("Perimeter Jersey Barrier", new Vector3(x, .62f, side * 57.2f),
+                        new Vector3(8.4f, 1.24f, 1.1f), concrete);
+                    Cube("Perimeter Barrier Cap", new Vector3(x, 1.25f, side * 57.2f),
+                        new Vector3(8.45f, .08f, 1.18f), sand);
+                }
+            }
+
+            // Broken asphalt service strips lead from the rear team areas toward
+            // the central engagement zone, while the centre remains unobstructed.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Cube("Team Service Road", new Vector3(0f, .012f, side * 39f),
+                    new Vector3(22f, .035f, 5.2f), darkMetal);
+                for (int dash = 0; dash < 5; dash++)
+                    Cube("Road Centre Dash", new Vector3(0f, .038f, side * (31f + dash * 3.2f)),
+                        new Vector3(.16f, .018f, 1.35f), laneMat);
+            }
+
+            // Small concrete firing positions sit outside the open centre line.
+            BuildSandbagPosition(new Vector3(-39f, 0f, -5f), 0f);
+            BuildSandbagPosition(new Vector3(39f, 0f, 5f), 180f);
+            BuildSandbagPosition(new Vector3(-39f, 0f, 31f), 90f);
+            BuildSandbagPosition(new Vector3(39f, 0f, -31f), -90f);
+
+            // Four perimeter floodlights make the watchtower silhouettes legible.
+            BuildFloodlight(new Vector3(-53f, 0f, 0f));
+            BuildFloodlight(new Vector3(53f, 0f, 0f));
+            BuildFloodlight(new Vector3(0f, 0f, -53f));
+            BuildFloodlight(new Vector3(0f, 0f, 53f));
+
+            // Ground service plates and drainage channels add scale cues to the
+            // otherwise broad concrete surface without cluttering player sightlines.
+            for (int side = -1; side <= 1; side += 2)
+            for (int x = -2; x <= 2; x++)
+            {
+                float px = x * 8.5f;
+                float pz = side * 13.5f;
+                Cube("Ground Service Plate", new Vector3(px, .018f, pz),
+                    new Vector3(1.15f, .035f, .72f), darkMetal);
+                Cube("Drainage Channel", new Vector3(px + 2.1f, .012f, pz),
+                    new Vector3(.16f, .025f, 2.8f), black);
+            }
+
+            // Team-zone pennants are visual orientation markers only.
+            BuildTeamPennant(new Vector3(-12f, 0f, -48f), blue, "Blue Zone Pennant");
+            BuildTeamPennant(new Vector3(12f, 0f, 48f), red, "Red Zone Pennant");
+        }
+
+        private void BuildSandbagPosition(Vector3 position, float yaw)
+        {
+            var root = new GameObject("Low Sandbag Firing Position");
+            root.transform.position = position;
+            root.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            for (int row = 0; row < 2; row++)
+            for (int i = -2; i <= 2; i++)
+            {
+                Vector3 local = new Vector3(i * 1.05f, .38f + row * .38f, row * .62f);
+                var bag = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                bag.name = "Sandbag";
+                bag.transform.SetParent(root.transform, false);
+                bag.transform.localPosition = local;
+                bag.transform.localScale = new Vector3(1.08f, .62f, .68f);
+                bag.GetComponent<Renderer>().material = sand;
+            }
+        }
+
+        private void BuildFloodlight(Vector3 position)
+        {
+            Cube("Floodlight Mast", position + Vector3.up * 5f,
+                new Vector3(.22f, 10f, .22f), darkMetal);
+            Cube("Floodlight Crossbar", position + Vector3.up * 10.05f,
+                new Vector3(2.2f, .16f, .24f), darkMetal);
+            for (int i = -1; i <= 1; i++)
+            {
+                var lamp = Cube("Floodlight Housing",
+                    position + new Vector3(i * .72f, 9.72f, -.04f),
+                    new Vector3(.48f, .34f, .18f), black);
+                var lightObject = new GameObject("Arena Floodlight");
+                lightObject.transform.position = lamp.transform.position + Vector3.down * .12f;
+                var light = lightObject.AddComponent<Light>();
+                light.type = LightType.Spot;
+                light.color = new Color(1f, .91f, .73f);
+                light.intensity = 1.15f;
+                light.range = 24f;
+                light.spotAngle = 62f;
+                light.shadows = LightShadows.None;
+                light.transform.rotation = Quaternion.Euler(48f, 0f, 0f);
+            }
+        }
+
+        private void BuildTeamPennant(Vector3 position, Material teamMaterial, string label)
+        {
+            Cube(label + " Pole", position + Vector3.up * 2.4f,
+                new Vector3(.10f, 4.8f, .10f), darkMetal);
+            Cube(label, position + new Vector3(.62f, 3.9f, 0f),
+                new Vector3(1.2f, .72f, .06f), teamMaterial);
         }
 
         private void BuildSupplyCrate(Vector3 position, float yaw)
