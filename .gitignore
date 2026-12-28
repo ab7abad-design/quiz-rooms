@@ -27,3 +27,16 @@ pubspec_overrides.yaml
 Thumbs.db
 admin/config/*.json
 !admin/config/*.example.json
+
+# Unity generated files
+unity/**/Library/
+unity/**/Temp/
+unity/**/Obj/
+unity/**/Build/
+unity/**/Builds/
+unity/**/Logs/
+unity/**/UserSettings/
+unity/**/MemoryCaptures/
+unity/**/.vs/
+unity/**/*.csproj
+unity/**/*.sln
