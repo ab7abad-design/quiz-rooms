@@ -37,6 +37,7 @@ namespace QuizRooms.WarPrototype
 
         private void Start()
         {
+            ConfigureEnvironment();
             CreateMaterials();
             BuildArena();
             BuildPlayer();
@@ -57,23 +58,45 @@ namespace QuizRooms.WarPrototype
                 hudText.text = $"QUIZ ROOMS WAR   |   BLUE  {score} : 0  RED\nHP {health:0}     AMMO {ammo}/{reserveAmmo}     R: RELOAD";
         }
 
-        private void CreateMaterials()
+        private void ConfigureEnvironment()
         {
-            concrete = Mat(new Color(.38f,.40f,.39f));
-            darkMetal = Mat(new Color(.12f,.15f,.16f));
-            sand = Mat(new Color(.48f,.43f,.32f));
-            olive = Mat(new Color(.22f,.27f,.20f));
-            blue = Mat(new Color(.10f,.34f,.62f));
-            red = Mat(new Color(.62f,.16f,.13f));
-            laneMat = Mat(new Color(.68f,.61f,.38f));
-            black = Mat(new Color(.045f,.05f,.05f));
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(.34f,.39f,.43f);
+            RenderSettings.ambientEquatorColor = new Color(.24f,.25f,.23f);
+            RenderSettings.ambientGroundColor = new Color(.12f,.12f,.11f);
+            RenderSettings.fog = true;
+            RenderSettings.fogColor = new Color(.48f,.51f,.52f);
+            RenderSettings.fogMode = FogMode.Exponential;
+            RenderSettings.fogDensity = .0022f;
+            var sun = new GameObject("Prototype Sun").AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.intensity = 1.15f;
+            sun.color = new Color(1f,.94f,.82f);
+            sun.transform.rotation = Quaternion.Euler(48f,-32f,0f);
+            sun.shadows = LightShadows.Soft;
         }
 
-        private Material Mat(Color c)
+        private void CreateMaterials()
         {
-            Shader s = Shader.Find("Universal Render Pipeline/Lit");
-            if (s == null) s = Shader.Find("Standard");
-            var m = new Material(s); m.color = c; return m;
+            concrete = Mat(new Color(.38f,.40f,.39f), .08f, .22f);
+            darkMetal = Mat(new Color(.12f,.15f,.16f), .72f, .34f);
+            sand = Mat(new Color(.48f,.43f,.32f), 0f, .12f);
+            olive = Mat(new Color(.22f,.27f,.20f), .18f, .28f);
+            blue = Mat(new Color(.10f,.34f,.62f), .12f, .3f);
+            red = Mat(new Color(.62f,.16f,.13f), .1f, .3f);
+            laneMat = Mat(new Color(.68f,.61f,.38f), 0f, .18f);
+            black = Mat(new Color(.045f,.05f,.05f), .42f, .3f);
+        }
+
+        private Material Mat(Color c, float metallic = 0f, float smoothness = .25f)
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            var material = new Material(shader);
+            material.color = c;
+            if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
+            if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
+            return material;
         }
 
         private GameObject Cube(string n, Vector3 p, Vector3 scale, Material m)
@@ -109,14 +132,28 @@ namespace QuizRooms.WarPrototype
             for (int sz = -1; sz <= 1; sz += 2)
             {
                 Vector3 b = new Vector3(sx*46f,0,sz*46f);
-                Cube("Watchtower legs", b + new Vector3(0,5.5f,0), new Vector3(2.2f,11f,2.2f), darkMetal);
-                Cube("Watchtower platform", b + new Vector3(0,11.2f,0), new Vector3(6f,.5f,6f), olive);
-                Cube("Watchtower roof", b + new Vector3(0,13.4f,0), new Vector3(6.4f,.35f,6.4f), darkMetal);
+                // Four structural legs with diagonal bracing replace the single blockout column.
+                for (int lx=-1; lx<=1; lx+=2)
+                for (int lz=-1; lz<=1; lz+=2)
+                {
+                    Vector3 leg = new Vector3(lx*2.35f,5.5f,lz*2.35f);
+                    Cube("Tower steel leg", b+leg, new Vector3(.28f,11f,.28f), darkMetal);
+                }
+                Cube("Watchtower platform", b + new Vector3(0,11.2f,0), new Vector3(6.2f,.5f,6.2f), olive);
+                Cube("Watchtower roof", b + new Vector3(0,13.65f,0), new Vector3(6.6f,.3f,6.6f), darkMetal);
                 for (int r=-1; r<=1; r+=2)
                 {
-                    Cube("Tower rail", b+new Vector3(r*2.7f,12.1f,0), new Vector3(.15f,1.4f,6f), darkMetal);
-                    Cube("Tower rail", b+new Vector3(0,12.1f,r*2.7f), new Vector3(6f,1.4f,.15f), darkMetal);
+                    Cube("Tower upper rail", b+new Vector3(r*2.75f,12.1f,0), new Vector3(.14f,1.35f,6f), darkMetal);
+                    Cube("Tower upper rail", b+new Vector3(0,12.1f,r*2.75f), new Vector3(6f,1.35f,.14f), darkMetal);
+                    Cube("Tower mid brace", b+new Vector3(r*1.55f,5.6f,0), new Vector3(.16f,8.5f,.16f), darkMetal);
+                    Cube("Tower mid brace", b+new Vector3(0,5.6f,r*1.55f), new Vector3(.16f,8.5f,.16f), darkMetal);
                 }
+                // Fixed access ladder on the inward-facing side.
+                float inward = -sz;
+                Cube("Tower ladder left rail", b+new Vector3(-.65f,5.5f,inward*1.25f), new Vector3(.12f,10.8f,.12f), darkMetal);
+                Cube("Tower ladder right rail", b+new Vector3(.65f,5.5f,inward*1.25f), new Vector3(.12f,10.8f,.12f), darkMetal);
+                for (int rung=0;rung<18;rung++)
+                    Cube("Tower ladder rung", b+new Vector3(0,.55f+rung*.58f,inward*1.25f), new Vector3(1.3f,.09f,.12f), darkMetal);
             }
             // Small storage sheds at the back of each team zone.
             Cube("Blue equipment shed", new Vector3(-28,2,-49), new Vector3(12,4,7), darkMetal);
@@ -149,7 +186,12 @@ namespace QuizRooms.WarPrototype
             Part(weapon,"Handguard",new Vector3(0,0,.28f),new Vector3(.13f,.13f,.36f),black);
             Part(weapon,"Stock",new Vector3(0,-.015f,-.42f),new Vector3(.13f,.12f,.28f),olive);
             Part(weapon,"Magazine",new Vector3(0,-.19f,.04f),new Vector3(.11f,.27f,.16f),darkMetal);
-            Part(weapon,"Sight",new Vector3(0,.13f,.02f),new Vector3(.08f,.08f,.16f),black);
+            Part(weapon,"Sight Base",new Vector3(0,.105f,.02f),new Vector3(.09f,.035f,.2f),darkMetal);
+            Part(weapon,"Optic Housing",new Vector3(0,.18f,.02f),new Vector3(.12f,.12f,.16f),black);
+            Part(weapon,"Optic Lens",new Vector3(0,.18f,.105f),new Vector3(.085f,.085f,.012f),blue);
+            Part(weapon,"Pistol Grip",new Vector3(0,-.16f,-.12f),new Vector3(.12f,.24f,.13f),black);
+            Part(weapon,"Trigger Guard",new Vector3(0,-.13f,.13f),new Vector3(.1f,.035f,.16f),darkMetal);
+            Part(weapon,"Front Sight",new Vector3(0,.105f,.62f),new Vector3(.045f,.1f,.045f),darkMetal);
             muzzleFlash = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             muzzleFlash.name = "Muzzle Flash";
             muzzleFlash.transform.SetParent(weapon,false);
@@ -207,7 +249,10 @@ namespace QuizRooms.WarPrototype
         {
             var go=new GameObject(n); go.transform.SetParent(parent,false);
             var rt=go.AddComponent<RectTransform>(); rt.anchorMin=min; rt.anchorMax=max; rt.offsetMin=Vector2.zero; rt.offsetMax=Vector2.zero;
-            var t=go.AddComponent<Text>(); t.font=Resources.GetBuiltinResource<Font>("Arial.ttf"); t.fontSize=size; t.color=color; t.alignment=TextAnchor.MiddleCenter; return t;
+            var t=go.AddComponent<Text>();
+            t.font=Resources.GetBuiltinResource<Font>("Arial.ttf");
+            if (t.font == null) t.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            t.fontSize=size; t.color=color; t.alignment=TextAnchor.MiddleCenter; return t;
         }
 
         private Button MakeButton(Transform parent,string label,Vector2 min,Vector2 max)
