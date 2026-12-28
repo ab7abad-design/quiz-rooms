@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using System.Collections;
 
 namespace QuizRooms.WarPrototype
@@ -185,6 +186,9 @@ namespace QuizRooms.WarPrototype
             var canvas=canvasObject.AddComponent<Canvas>(); canvas.renderMode=RenderMode.ScreenSpaceOverlay;
             canvasObject.AddComponent<CanvasScaler>().uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
             canvasObject.AddComponent<GraphicRaycaster>();
+            var eventSystem = new GameObject("EventSystem");
+            eventSystem.AddComponent<EventSystem>();
+            eventSystem.AddComponent<StandaloneInputModule>();
             hudText=MakeText(canvas.transform,"Status",new Vector2(.02f,.91f),new Vector2(.6f,.99f),18,Color.white);
             MakeText(canvas.transform,"Crosshair",new Vector2(.48f,.47f),new Vector2(.52f,.53f),26,Color.white).text="+";
             var fire=MakeButton(canvas.transform,"FIRE",new Vector2(.82f,.08f),new Vector2(.98f,.27f));
