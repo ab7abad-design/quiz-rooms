@@ -96,8 +96,14 @@ namespace QuizRooms.WarPrototype.Editor
             if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android))
                 throw new System.Exception("Android Build Support is not installed in this Unity editor.");
 
-            if (!EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android))
-                throw new System.Exception("Could not switch Unity to the Android build target.");
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
+            {
+                if (!EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android))
+                    throw new System.Exception("Could not switch Unity to the Android build target.");
+                if (Application.isBatchMode)
+                    throw new System.Exception("Unity switched to Android. Run the export workflow again so the Android platform is active.");
+                return;
+            }
 
             EditorUserBuildSettings.exportAsGoogleAndroidProject = true;
             EditorUserBuildSettings.development = false;
@@ -108,9 +114,16 @@ namespace QuizRooms.WarPrototype.Editor
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel23;
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 });
 
-            // The Unity Embed package's batch exporter transforms the generated
-            // Gradle project into the single unityLibrary module expected by Flutter.
-            ProjectExporterBatchmode.ExportProjectAndroid();
+            if (Application.isBatchMode)
+            {
+                // The Unity Embed package's batch exporter transforms the generated
+                // Gradle project into the single unityLibrary module expected by Flutter.
+                ProjectExporterBatchmode.ExportProjectAndroid();
+            }
+            else
+            {
+                EditorApplication.ExecuteMenuItem("Flutter Embed/Export project to flutter app (Android)");
+            }
         }
 
         [MenuItem("Quiz Rooms War/Export Android Gradle Project")]
