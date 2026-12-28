@@ -454,10 +454,14 @@ namespace QuizRooms.WarPrototype
             Transform backSocket = Bone(torso, "BackEquipmentSocket", new Vector3(0, .05f, .34f));
             Transform helmetSocket = Bone(headBone, "HelmetAccessorySocket", new Vector3(0, .18f, -.17f));
             Transform chestSocket = Bone(torso, "ChestAccessorySocket", new Vector3(0, .12f, -.30f));
+            Transform leftShoulderSocket = Bone(leftArm, "LeftShoulderAccessorySocket", new Vector3(-.03f, .02f, -.14f));
+            Transform rightShoulderSocket = Bone(rightArm, "RightShoulderAccessorySocket", new Vector3(.03f, .02f, -.14f));
+            Transform beltSocket = Bone(torso, "BeltAccessorySocket", new Vector3(0, -.39f, -.20f));
 
             var rig = root.gameObject.AddComponent<SoldierAttachmentRig>();
             rig.Initialize(torso, leftArm, rightArm, leftLeg, rightLeg, headBone,
-                weaponSocket, backSocket, helmetSocket, chestSocket);
+                weaponSocket, backSocket, helmetSocket, chestSocket,
+                leftShoulderSocket, rightShoulderSocket, beltSocket);
         }
 
         private Transform Bone(Transform parent, string boneName, Vector3 localPosition)
@@ -629,14 +633,70 @@ namespace QuizRooms.WarPrototype
         public Transform BackSocket { get; private set; }
         public Transform HelmetSocket { get; private set; }
         public Transform ChestSocket { get; private set; }
+        public Transform LeftShoulderSocket { get; private set; }
+        public Transform RightShoulderSocket { get; private set; }
+        public Transform BeltSocket { get; private set; }
+
+        private Quaternion leftArmRest, rightArmRest, leftLegRest, rightLegRest, spineRest, headRest;
+        private bool poseReady;
 
         public void Initialize(Transform spine, Transform armLeft, Transform armRight,
             Transform legLeft, Transform legRight, Transform head, Transform weapon,
-            Transform back, Transform helmet, Transform chest)
+            Transform back, Transform helmet, Transform chest,
+            Transform shoulderLeft, Transform shoulderRight, Transform belt)
         {
             Spine = spine; UpperArmLeft = armLeft; UpperArmRight = armRight;
             UpperLegLeft = legLeft; UpperLegRight = legRight; Head = head;
             WeaponSocket = weapon; BackSocket = back; HelmetSocket = helmet; ChestSocket = chest;
+            LeftShoulderSocket = shoulderLeft; RightShoulderSocket = shoulderRight; BeltSocket = belt;
+            CacheRestPose();
+        }
+
+        private void CacheRestPose()
+        {
+            if (Spine == null) return;
+            leftArmRest = UpperArmLeft.localRotation;
+            rightArmRest = UpperArmRight.localRotation;
+            leftLegRest = UpperLegLeft.localRotation;
+            rightLegRest = UpperLegRight.localRotation;
+            spineRest = Spine.localRotation;
+            headRest = Head.localRotation;
+            poseReady = true;
+        }
+
+        // Visual-only pose controls. They do not change the player's movement or hit logic.
+        public void SetWeaponReadyPose(float blend)
+        {
+            if (!poseReady) return;
+            blend = Mathf.Clamp01(blend);
+            UpperArmRight.localRotation = Quaternion.Slerp(rightArmRest,
+                rightArmRest * Quaternion.Euler(-48f, 0f, 8f), blend);
+            UpperArmLeft.localRotation = Quaternion.Slerp(leftArmRest,
+                leftArmRest * Quaternion.Euler(-38f, 0f, -10f), blend);
+            Spine.localRotation = Quaternion.Slerp(spineRest,
+                spineRest * Quaternion.Euler(-5f, 0f, 0f), blend);
+        }
+
+        public void SetLocomotionPose(float cycle, float amount)
+        {
+            if (!poseReady) return;
+            float swing = Mathf.Sin(cycle * Mathf.PI * 2f) * Mathf.Clamp01(amount);
+            UpperArmLeft.localRotation = leftArmRest * Quaternion.Euler(swing * 28f, 0f, 0f);
+            UpperArmRight.localRotation = rightArmRest * Quaternion.Euler(-swing * 28f, 0f, 0f);
+            UpperLegLeft.localRotation = leftLegRest * Quaternion.Euler(-swing * 34f, 0f, 0f);
+            UpperLegRight.localRotation = rightLegRest * Quaternion.Euler(swing * 34f, 0f, 0f);
+            Spine.localRotation = spineRest * Quaternion.Euler(0f, 0f, Mathf.Abs(swing) * 2f);
+        }
+
+        public void ResetPose()
+        {
+            if (!poseReady) return;
+            UpperArmLeft.localRotation = leftArmRest;
+            UpperArmRight.localRotation = rightArmRest;
+            UpperLegLeft.localRotation = leftLegRest;
+            UpperLegRight.localRotation = rightLegRest;
+            Spine.localRotation = spineRest;
+            Head.localRotation = headRest;
         }
 
         // Attach instantiated cosmetic/equipment prefabs by stable slot name.
@@ -650,6 +710,9 @@ namespace QuizRooms.WarPrototype
                 case "back": socket = BackSocket; break;
                 case "helmet": socket = HelmetSocket; break;
                 case "chest": socket = ChestSocket; break;
+                case "shoulder_left": socket = LeftShoulderSocket; break;
+                case "shoulder_right": socket = RightShoulderSocket; break;
+                case "belt": socket = BeltSocket; break;
             }
             if (socket == null) return false;
             item.SetParent(socket, false);
