@@ -9,7 +9,7 @@ class WarGameScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const TintText('Quiz Rooms War'),
+        title: TintText('Quiz Rooms War'),
       ),
       body: SafeArea(
         child: EmbedUnity(
