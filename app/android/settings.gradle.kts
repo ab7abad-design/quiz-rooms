@@ -25,4 +25,6 @@ plugins {
 
 include(":app")
 include(":unityLibrary")
-project(":unityLibrary").projectDir = file("unityLibrary")
+// Keep the generated Unity module outside android/ so Flutter's Gradle migration
+// cannot remove or rewrite the exported module before Gradle configures it.
+project(":unityLibrary").projectDir = file("../unityLibrary-export")
