@@ -52,6 +52,7 @@ namespace QuizRooms.WarPrototype
             BuildArena();
             BuildEnvironmentProps();
             BuildArenaDetails();
+            BuildSunVisual();
             BuildPlayer();
             BuildTargets();
             BuildHud();
@@ -71,6 +72,12 @@ namespace QuizRooms.WarPrototype
             UpdateMovement();
             UpdateWeaponMotion();
             if (!roundEnded && (Input.GetMouseButton(0) || firing || MobileFireControl.IsHeld)) TryFire();
+            // A tap anywhere on the mobile play area fires one shot; swipes remain look input.
+            if (!roundEnded && Input.touchCount > 0)
+            {
+                for (int i = 0; i < Input.touchCount; i++)
+                    if (Input.GetTouch(i).phase == TouchPhase.Began) TryFire();
+            }
             if (Input.GetKeyDown(KeyCode.R)) Reload();
             if (Input.GetKeyDown(KeyCode.Escape)) Cursor.lockState = CursorLockMode.None;
             if (hudText != null)
@@ -88,7 +95,7 @@ namespace QuizRooms.WarPrototype
             RenderSettings.fog = true;
             RenderSettings.fogColor = new Color(.48f,.51f,.52f);
             RenderSettings.fogMode = FogMode.Exponential;
-            RenderSettings.fogDensity = .0022f;
+            RenderSettings.fogDensity = .0008f;
             var sun = new GameObject("Prototype Sun").AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.intensity = 1.15f;
@@ -429,6 +436,18 @@ namespace QuizRooms.WarPrototype
             part.transform.localRotation = Quaternion.identity;
         }
 
+
+        private void BuildSunVisual()
+        {
+            // Visible low-poly sun disc complements the directional light.
+            var sunDisc = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            sunDisc.name = "Visible Sun Disc";
+            sunDisc.transform.position = new Vector3(38f, 62f, 92f);
+            sunDisc.transform.localScale = Vector3.one * 8f;
+            sunDisc.GetComponent<Renderer>().sharedMaterial = Mat(new Color(1f, .78f, .42f), 0f, .12f);
+            Destroy(sunDisc.GetComponent<Collider>());
+        }
+
         private void BuildPlayer()
         {
             var player = new GameObject("First Person Player");
@@ -439,6 +458,8 @@ namespace QuizRooms.WarPrototype
             playerCamera.transform.SetParent(player.transform);
             playerCamera.transform.localPosition = new Vector3(0,1.45f,0);
             playerCamera.fieldOfView = 82f;
+            playerCamera.clearFlags = CameraClearFlags.SolidColor;
+            playerCamera.backgroundColor = new Color(.34f, .58f, .78f, 1f);
             playerCamera.gameObject.AddComponent<AudioListener>();
             yaw = 0;
             Cursor.lockState = CursorLockMode.Locked;
@@ -526,11 +547,13 @@ namespace QuizRooms.WarPrototype
 
         private void BuildTargets()
         {
-            for(int i=-1;i<=1;i++)
+            // Two visible rows bring opponents into the player's initial sightline.
+            for (int row = 0; row < 2; row++)
+            for (int i = -1; i <= 1; i++)
             {
                 var target=GameObject.CreatePrimitive(PrimitiveType.Capsule);
-                target.name="Red Training Target";
-                target.transform.position=new Vector3(i*7f,1.05f,22f);
+                target.name="Red Training Soldier";
+                target.transform.position=new Vector3(i*10f,1.05f,8f + row*14f);
                 target.transform.localScale=new Vector3(.85f,1.05f,.85f);
                 target.GetComponent<Renderer>().enabled=false;
                 target.AddComponent<TrainingTarget>();
@@ -680,13 +703,14 @@ namespace QuizRooms.WarPrototype
                 yaw += Input.GetAxis("Mouse X")*2.2f;
                 pitch -= Input.GetAxis("Mouse Y")*2.0f;
             }
-            if(Input.touchCount>0)
+            // Right-side swipes control the camera; the left side is reserved for movement.
+            for (int i = 0; i < Input.touchCount; i++)
             {
-                Touch t=Input.GetTouch(0);
-                if(t.phase==TouchPhase.Moved && t.position.x<Screen.width*.72f)
+                Touch t = Input.GetTouch(i);
+                if (t.position.x > Screen.width * .30f && t.phase == TouchPhase.Moved)
                 {
-                    yaw += t.deltaPosition.x*.12f;
-                    pitch -= t.deltaPosition.y*.12f;
+                    yaw += t.deltaPosition.x * .12f;
+                    pitch -= t.deltaPosition.y * .12f;
                 }
             }
             pitch=Mathf.Clamp(pitch,-65,65);
@@ -1001,10 +1025,10 @@ namespace QuizRooms.WarPrototype
             if (rect == null || knob == null) return;
             Vector2 local;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(rect,eventData.position,eventData.pressEventCamera,out local);
-            Vector2 half = rect.rect.size * .5f;
-            Vector2 delta = Vector2.ClampMagnitude(local - half, Radius);
+            float radius = Mathf.Min(rect.rect.width, rect.rect.height) * .42f;
+            Vector2 delta = Vector2.ClampMagnitude(local, radius);
             knob.anchoredPosition = delta;
-            Axis = delta / Radius;
+            Axis = radius > 0f ? delta / radius : Vector2.zero;
         }
 
         public void OnPointerUp(PointerEventData eventData)
