@@ -1,3 +1,4 @@
+# Android build follows the Unity library's minimum SDK compatibility.
 # Build the combined Flutter and Unity Android application.
 name: Quiz Rooms Android APK with embedded War and admin web
 
