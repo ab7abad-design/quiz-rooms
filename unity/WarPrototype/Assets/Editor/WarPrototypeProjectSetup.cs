@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using QuizRooms.WarPrototype;
 using System.IO;
 
 namespace QuizRooms.WarPrototype.Editor
@@ -25,8 +26,12 @@ namespace QuizRooms.WarPrototype.Editor
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             scene.name = "WarPrototype";
 
-            // WarPrototypeBootstrap is created automatically after scene load.
-            // Keeping this scene intentionally empty avoids serializing generated runtime objects.
+            // Keep an explicit scene reference to the bootstrap component.
+            // This prevents Unity's managed-code stripping from removing the
+            // runtime-generated arena entry point in release/IL2CPP builds.
+            var bootstrapObject = new GameObject("WarPrototypeBootstrap");
+            bootstrapObject.AddComponent<WarPrototypeBootstrap>();
+
             EditorSceneManager.SaveScene(scene, ScenePath);
 
             EditorBuildSettings.scenes = new[]
