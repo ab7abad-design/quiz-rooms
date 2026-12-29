@@ -67,8 +67,20 @@ jobs:
           projectPath: unity/WarPrototype
           unityVersion: 6000.3.17f1
           targetPlatform: Android
+          buildPath: app/android/unityLibrary
           buildMethod: QuizRooms.WarPrototype.Editor.WarPrototypeProjectSetup.PrepareAndExportForFlutter
           customParameters: -exportPath /github/workspace/app/android/unityLibrary
+
+      - name: Verify Unity Android library export
+        shell: bash
+        run: |
+          if [[ ! -f app/android/unityLibrary/build.gradle || ! -f app/android/unityLibrary/src/main/AndroidManifest.xml ]]; then
+            echo "::error::Unity export did not persist the Flutter unityLibrary module at app/android/unityLibrary."
+            echo "Unity export directory contents:"
+            find app/android -maxdepth 4 -print 2>/dev/null | head -200 || true
+            exit 1
+          fi
+          echo "Unity Android library is present and ready for Gradle."
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
