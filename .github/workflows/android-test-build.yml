@@ -98,6 +98,54 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Install and select a complete Android NDK for Unity IL2CPP
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$SDKMANAGER" ]]; then
+            SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager -perm -u+x | sort | tail -1)"
+          fi
+          if [[ -z "$SDKMANAGER" || ! -x "$SDKMANAGER" ]]; then
+            echo "::error::Android sdkmanager was not found under $SDK_ROOT."
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "ndk;28.2.13676358"
+          NDK_DIR="$SDK_ROOT/ndk/28.2.13676358"
+          if [[ ! -f "$NDK_DIR/source.properties" ]]; then
+            echo "::error::The installed NDK is incomplete: $NDK_DIR/source.properties is missing."
+            exit 1
+          fi
+          export UNITY_NDK_DIR="$NDK_DIR"
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          ndk = os.environ["UNITY_NDK_DIR"]
+          gradle = Path("app/unityLibrary-export/build.gradle")
+          source = gradle.read_text(encoding="utf-8")
+          pattern = r'(?m)^(\\s*)ndkPath\\s+["\\'][^"\\']+["\\']'
+          source, count = re.subn(pattern, lambda m: m.group(1) + 'ndkPath "' + ndk + '"', source)
+          if count == 0:
+              source, count = re.subn(r'(?m)^android\\s*\\{', 'android {\\n    ndkPath "' + ndk + '"', source, count=1)
+          if count == 0:
+              raise SystemExit("Could not locate or insert Unity ndkPath in unityLibrary/build.gradle")
+          gradle.write_text(source, encoding="utf-8")
+          properties = Path("app/unityLibrary-export/gradle.properties")
+          if properties.exists():
+              lines = properties.read_text(encoding="utf-8").splitlines()
+              values = {
+                  "unity.androidNdkPath": ndk,
+                  "unity.androidNdkVersion": "28.2.13676358",
+              }
+              for key, value in values.items():
+                  prefix = key + "="
+                  lines = [line for line in lines if not line.startswith(prefix)]
+                  lines.append(prefix + value)
+              properties.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+          print("Unity IL2CPP will use complete NDK:", ndk)
+          PY
+
       - name: Test and build Android APK with embedded Unity
         working-directory: app
         run: |
