@@ -14,6 +14,8 @@ namespace QuizRooms.WarPrototype.Editor
     {
         private const string SceneFolder = "Assets/Scenes";
         private const string ScenePath = SceneFolder + "/WarPrototype.unity";
+        private const string RuntimeMaterialFolder = "Assets/Resources/WarPrototype";
+        private const string RuntimeMaterialPath = RuntimeMaterialFolder + "/RuntimeLit.mat";
 
         [MenuItem("Quiz Rooms War/Setup or Rebuild Prototype Scene")]
         public static void SetupPrototypeScene()
@@ -22,6 +24,7 @@ namespace QuizRooms.WarPrototype.Editor
                 AssetDatabase.CreateFolder("Assets", "Scenes");
 
             EnsureMobileRenderPipeline();
+            EnsureRuntimeMaterialTemplate();
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             scene.name = "WarPrototype";
@@ -48,6 +51,35 @@ namespace QuizRooms.WarPrototype.Editor
                     "Prototype scene created and added to Build Settings. Enter Play mode to generate the arena.",
                     "OK");
             }
+        }
+
+        private static void EnsureRuntimeMaterialTemplate()
+        {
+            // A material asset keeps a serialized shader reference in the player
+            // build. Runtime-only Shader.Find calls can be stripped by IL2CPP.
+            if (!AssetDatabase.IsValidFolder("Assets/Resources"))
+                AssetDatabase.CreateFolder("Assets", "Resources");
+            if (!AssetDatabase.IsValidFolder(RuntimeMaterialFolder))
+                AssetDatabase.CreateFolder("Assets/Resources", "WarPrototype");
+
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null)
+                throw new System.InvalidOperationException(
+                    "Universal Render Pipeline/Lit shader was not found while preparing the War prototype.");
+
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(RuntimeMaterialPath);
+            if (material == null)
+            {
+                material = new Material(shader);
+                material.name = "WarPrototype Runtime Lit";
+                AssetDatabase.CreateAsset(material, RuntimeMaterialPath);
+            }
+            else if (material.shader != shader)
+            {
+                material.shader = shader;
+                EditorUtility.SetDirty(material);
+            }
+            AssetDatabase.SaveAssets();
         }
 
         private static void EnsureMobileRenderPipeline()
