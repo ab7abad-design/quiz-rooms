@@ -84,11 +84,12 @@ jobs:
       - name: Preserve Unity library outside Android build directory
         shell: bash
         run: |
+          rm -rf app/unityLibrary-export
           mkdir -p app/unityLibrary-export
           cp -a app/android/unityLibrary/. app/unityLibrary-export/
           test -f app/unityLibrary-export/build.gradle
           test -f app/unityLibrary-export/src/main/AndroidManifest.xml
-          echo "Unity library staged outside the Gradle project."
+          echo "Unity library staged at app/unityLibrary-export for direct Gradle inclusion."
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -102,14 +103,9 @@ jobs:
           flutter --version
           flutter pub get
           flutter test
-          if [[ ! -f android/unityLibrary/build.gradle ]]; then
-            echo "Unity library missing after Flutter setup; restoring staged export."
-            mkdir -p android/unityLibrary
-            cp -a unityLibrary-export/. android/unityLibrary/
-          fi
-          test -f android/unityLibrary/build.gradle
-          test -f android/unityLibrary/src/main/AndroidManifest.xml
-          echo "Unity library is present immediately before Gradle build."
+          test -f unityLibrary-export/build.gradle
+          test -f unityLibrary-export/src/main/AndroidManifest.xml
+          echo "Gradle will include Unity from the staged app/unityLibrary-export directory."
           flutter build apk --release --target-platform android-arm,android-arm64 --build-number=${{ github.run_number }} --dart-define-from-file=config/build.json
 
       - name: Upload Android APK
