@@ -10,6 +10,8 @@ on:
     paths:
       - '.github/workflows/android-test-build.yml'
       - 'app/**'
+      - 'admin/**'
+      - 'packages/**'
       - 'unity/**'
       - 'docs/war-flutter-integration.md'
 
