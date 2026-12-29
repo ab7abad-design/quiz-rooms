@@ -67,7 +67,6 @@ jobs:
           projectPath: unity/WarPrototype
           unityVersion: 6000.3.17f1
           targetPlatform: Android
-          buildPath: app/android/unityLibrary
           buildMethod: QuizRooms.WarPrototype.Editor.WarPrototypeProjectSetup.PrepareAndExportForFlutter
           customParameters: -exportPath /github/workspace/app/android/unityLibrary
 
@@ -82,6 +81,15 @@ jobs:
           fi
           echo "Unity Android library is present and ready for Gradle."
 
+      - name: Preserve Unity library outside Android build directory
+        shell: bash
+        run: |
+          mkdir -p app/unityLibrary-export
+          cp -a app/android/unityLibrary/. app/unityLibrary-export/
+          test -f app/unityLibrary-export/build.gradle
+          test -f app/unityLibrary-export/src/main/AndroidManifest.xml
+          echo "Unity library staged outside the Gradle project."
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -94,6 +102,14 @@ jobs:
           flutter --version
           flutter pub get
           flutter test
+          if [[ ! -f android/unityLibrary/build.gradle ]]; then
+            echo "Unity library missing after Flutter setup; restoring staged export."
+            mkdir -p android/unityLibrary
+            cp -a unityLibrary-export/. android/unityLibrary/
+          fi
+          test -f android/unityLibrary/build.gradle
+          test -f android/unityLibrary/src/main/AndroidManifest.xml
+          echo "Unity library is present immediately before Gradle build."
           flutter build apk --release --target-platform android-arm,android-arm64 --build-number=${{ github.run_number }} --dart-define-from-file=config/build.json
 
       - name: Upload Android APK
