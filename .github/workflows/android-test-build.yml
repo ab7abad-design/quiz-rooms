@@ -110,7 +110,9 @@ jobs:
             echo "::error::Android sdkmanager was not found under $SDK_ROOT."
             exit 1
           fi
+          set +o pipefail
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null
+          set -o pipefail
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" "ndk;28.2.13676358"
           NDK_DIR="$SDK_ROOT/ndk/28.2.13676358"
           if [[ ! -f "$NDK_DIR/source.properties" ]]; then
