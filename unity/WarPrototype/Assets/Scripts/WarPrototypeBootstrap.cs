@@ -151,9 +151,15 @@ namespace QuizRooms.WarPrototype
 
         private Material Mat(Color c, float metallic = 0f, float smoothness = .25f)
         {
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-            if (shader == null) shader = Shader.Find("Standard");
-            var material = new Material(shader);
+            // Load a serialized material asset so Unity retains its shader in
+            // Android/IL2CPP builds instead of stripping a Shader.Find-only reference.
+            Material template = Resources.Load<Material>("WarPrototype/RuntimeLit");
+            if (template == null || template.shader == null)
+                throw new System.InvalidOperationException(
+                    "WarPrototype runtime material template is missing. " +
+                    "Run Quiz Rooms War/Setup or Rebuild Prototype Scene before exporting.");
+
+            var material = new Material(template);
             material.color = c;
             if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
             if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
