@@ -75,6 +75,16 @@ class _Problem extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyLarge,
                 ),
+                if (context.app.error != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  SelectableText(
+                    context.app.error.toString(),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.xl),
                 FilledButton.icon(
                   onPressed: onRetry,
