@@ -185,7 +185,15 @@ namespace QuizRooms.WarPrototype
 
         private void BuildArena()
         {
+            // Keep the visual floor and the gameplay collision surface separate.
+            // An explicit BoxCollider avoids relying on a generated primitive's
+            // renderer/collider lifecycle during Android runtime scene startup.
             Cube("Arena Ground", new Vector3(0,-.35f,0), new Vector3(120,.7f,120), concrete);
+            var collisionFloor = new GameObject("Arena Collision Floor");
+            collisionFloor.transform.position = new Vector3(0,-.10f,0);
+            var floorCollider = collisionFloor.AddComponent<BoxCollider>();
+            floorCollider.size = new Vector3(120f,.2f,120f);
+            floorCollider.isTrigger = false;
             // Three visible progression lanes per side. They are markings, not walls.
             for (int side = 0; side < 2; side++)
             {
@@ -731,6 +739,21 @@ namespace QuizRooms.WarPrototype
 
         private void UpdateMovement()
         {
+            // Last-resort recovery for devices/builds where the initial physics
+            // contact is missed: never allow the local player to fall endlessly
+            // below the arena. Re-enable the controller around the teleport.
+            if (controller.transform.position.y < -2f)
+            {
+                Vector3 safePosition = new Vector3(
+                    Mathf.Clamp(controller.transform.position.x, -54f, 54f),
+                    1.0f,
+                    Mathf.Clamp(controller.transform.position.z, -54f, 54f));
+                controller.enabled = false;
+                controller.transform.position = safePosition;
+                controller.enabled = true;
+                verticalVelocity = -2f;
+            }
+
             float x = Input.GetAxisRaw("Horizontal") + MobileJoystickControl.Axis.x;
             float z = Input.GetAxisRaw("Vertical") + MobileJoystickControl.Axis.y;
             x = Mathf.Clamp(x, -1f, 1f);
