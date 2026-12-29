@@ -124,10 +124,10 @@ jobs:
           ndk = os.environ["UNITY_NDK_DIR"]
           gradle = Path("app/unityLibrary-export/build.gradle")
           source = gradle.read_text(encoding="utf-8")
-          pattern = r'(?m)^(\\s*)ndkPath\\s+["\\'][^"\\']+["\\']'
+          pattern = r'(?m)^(\s*)ndkPath\s+["\'][^"\']+["\']'
           source, count = re.subn(pattern, lambda m: m.group(1) + 'ndkPath "' + ndk + '"', source)
           if count == 0:
-              source, count = re.subn(r'(?m)^android\\s*\\{', 'android {\\n    ndkPath "' + ndk + '"', source, count=1)
+              source, count = re.subn(r'(?m)^android\s*\{', 'android {\n    ndkPath "' + ndk + '"', source, count=1)
           if count == 0:
               raise SystemExit("Could not locate or insert Unity ndkPath in unityLibrary/build.gradle")
           gradle.write_text(source, encoding="utf-8")
@@ -142,7 +142,7 @@ jobs:
                   prefix = key + "="
                   lines = [line for line in lines if not line.startswith(prefix)]
                   lines.append(prefix + value)
-              properties.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+              properties.write_text("\n".join(lines) + "\n", encoding="utf-8")
           print("Unity IL2CPP will use complete NDK:", ndk)
           PY
 
