@@ -34,6 +34,7 @@ namespace QuizRooms.WarPrototype
         private float yaw;
         private float pitch;
         private Vector2 touchLook;
+        private float verticalVelocity;
         private bool firing;
 
         private Material concrete, darkMetal, sand, olive, blue, red, laneMat, black, rust, wood, skin, gear;
@@ -451,9 +452,19 @@ namespace QuizRooms.WarPrototype
         private void BuildPlayer()
         {
             var player = new GameObject("First Person Player");
-            player.transform.position = new Vector3(0,1,-43);
+            // The arena floor top is Y=0. Keep the CharacterController's
+            // capsule bottom just above it so the first movement frame starts grounded.
+            player.transform.position = new Vector3(0,.06f,-43);
             controller = player.AddComponent<CharacterController>();
-            controller.height = 1.8f; controller.radius = .35f; controller.center = new Vector3(0,.9f,0);
+            controller.height = 1.8f;
+            controller.radius = .35f;
+            controller.center = new Vector3(0,.9f,0);
+            controller.skinWidth = .08f;
+            controller.minMoveDistance = 0f;
+            controller.stepOffset = .3f;
+            controller.slopeLimit = 45f;
+            controller.detectCollisions = true;
+            verticalVelocity = -2f;
             playerCamera = new GameObject("FPS Camera").AddComponent<Camera>();
             playerCamera.transform.SetParent(player.transform);
             playerCamera.transform.localPosition = new Vector3(0,1.45f,0);
@@ -720,11 +731,27 @@ namespace QuizRooms.WarPrototype
 
         private void UpdateMovement()
         {
-            float x=Input.GetAxisRaw("Horizontal") + MobileJoystickControl.Axis.x;
-            float z=Input.GetAxisRaw("Vertical") + MobileJoystickControl.Axis.y;
-            x=Mathf.Clamp(x,-1f,1f); z=Mathf.Clamp(z,-1f,1f);
-            Vector3 move=controller.transform.right*x+controller.transform.forward*z;
-            controller.Move((move*5.0f+Vector3.down*2f)*Time.deltaTime);
+            float x = Input.GetAxisRaw("Horizontal") + MobileJoystickControl.Axis.x;
+            float z = Input.GetAxisRaw("Vertical") + MobileJoystickControl.Axis.y;
+            x = Mathf.Clamp(x, -1f, 1f);
+            z = Mathf.Clamp(z, -1f, 1f);
+
+            Vector3 horizontal = controller.transform.right * x +
+                controller.transform.forward * z;
+            horizontal = Vector3.ClampMagnitude(horizontal, 1f) * 5f;
+
+            // Use accumulated gravity and a small grounded downward bias instead
+            // of a fixed per-frame displacement. This keeps the capsule settled
+            // against the runtime-generated arena collider on mobile devices.
+            if (controller.isGrounded && verticalVelocity < 0f)
+                verticalVelocity = -2f;
+            else
+                verticalVelocity -= 20f * Time.deltaTime;
+
+            Vector3 velocity = horizontal + Vector3.up * verticalVelocity;
+            CollisionFlags flags = controller.Move(velocity * Time.deltaTime);
+            if ((flags & CollisionFlags.Below) != 0 && verticalVelocity < 0f)
+                verticalVelocity = -2f;
         }
 
         private void TryFire()
