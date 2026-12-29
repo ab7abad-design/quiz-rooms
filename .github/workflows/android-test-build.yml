@@ -40,7 +40,7 @@ jobs:
             echo "::error::Add SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in GitHub repository Actions secrets, then run this workflow again."
             exit 1
           fi
-          if [[ ! "$SUPABASE_URL" =~ ^https://[a-zA-Z0-9-]+\\.supabase\\.co/?$ ]]; then
+          if [[ ! "$SUPABASE_URL" =~ ^https://[a-zA-Z0-9-]+[.]supabase[.]co/?$ ]]; then
             echo "::error::SUPABASE_URL must be the full project URL, e.g. https://YOUR_PROJECT_REF.supabase.co (not just the project ref)."
             exit 1
           fi
