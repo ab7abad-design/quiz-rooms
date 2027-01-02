@@ -39,14 +39,10 @@ class _TopTenInputState extends State<TopTenInput>
     super.dispose();
   }
 
-  int _triesLeft(GameState s) => math.max(
-    0,
-    s.turn?.attemptsLeft ??
-        (s.rule?.topTenAttempts ?? 3) -
-            ((s.rule?.topTenWrongOnly ?? false)
-                ? (s.me?.wrong ?? 0)
-                : (s.me?.attempts ?? 0)),
-  );
+  int _triesLeft(GameState s) {
+    if (s.turn != null) return math.max(0, s.turn!.attemptsLeft);
+    return math.max(0, 10 - (s.me?.attempts ?? 0));
+  }
 
   Future<void> _send(String text) async {
     final before = _triesLeft(widget.ctx.state);
@@ -100,13 +96,13 @@ class _TopTenInputState extends State<TopTenInput>
     final turn = s.turn;
     final myTurn = turn == null || turn.team == s.player(ctx.myId)?.team;
     final left = _triesLeft(s);
-    final total = turn?.attempts ?? s.rule?.topTenAttempts ?? 3;
+    final total = turn?.attempts ?? 10;
     final labelKey = !myTurn
         ? 'game.top_ten.not_your_turn'
         : left == 0
-        ? ((s.rule?.topTenWrongOnly ?? false)
-              ? 'game.top_ten.no_mistakes'
-              : 'game.top_ten.no_tries')
+        ? 'game.top_ten.no_tries'
+        : (turn == null && me.wrong >= 3)
+        ? 'game.top_ten.no_mistakes'
         : 'game.top_ten.hint_field';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -134,12 +130,28 @@ class _TopTenInputState extends State<TopTenInput>
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
-        _Tries(
-          left: left,
-          total: total,
-          team: turn != null,
-          mistakes: s.rule?.topTenWrongOnly ?? false,
-        ),
+        if (turn != null)
+          _Tries(
+            left: left,
+            total: total,
+            team: true,
+            mistakes: s.rule?.topTenWrongOnly ?? false,
+          )
+        else
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.xs,
+            children: [
+              _Tries(left: left, total: 10, team: false),
+              _Tries(
+                left: math.max(0, 3 - me.wrong),
+                total: 3,
+                team: false,
+                mistakes: true,
+              ),
+            ],
+          ),
         const SizedBox(height: AppSpacing.sm),
         SignBoard(ctx: ctx),
       ],
