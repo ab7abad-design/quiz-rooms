@@ -45,7 +45,9 @@ class _TopTenInputState extends State<TopTenInput>
   }
 
   Future<void> _send(String text) async {
-    final before = _triesLeft(widget.ctx.state);
+    final before = widget.ctx.state.turn != null
+        ? _triesLeft(widget.ctx.state)
+        : math.max(0, 3 - (widget.ctx.state.me?.wrong ?? 0));
     final out = await widget.ctx.onAnswer(TextAnswer(text));
     if (out == null || !mounted) return;
     final s = widget.ctx.state;
@@ -79,7 +81,7 @@ class _TopTenInputState extends State<TopTenInput>
         gameNote(
           context,
           context.tc(
-            (s.rule?.topTenWrongOnly ?? false)
+            (s.turn == null || (s.rule?.topTenWrongOnly ?? false))
                 ? 'game.top_ten.not_in_mistakes'
                 : 'game.top_ten.not_in',
             {'n': math.max(0, before - 1)},
@@ -99,10 +101,10 @@ class _TopTenInputState extends State<TopTenInput>
     final total = turn?.attempts ?? 10;
     final labelKey = !myTurn
         ? 'game.top_ten.not_your_turn'
-        : left == 0
-        ? 'game.top_ten.no_tries'
         : (turn == null && me.wrong >= 3)
         ? 'game.top_ten.no_mistakes'
+        : left == 0
+        ? 'game.top_ten.no_tries'
         : 'game.top_ten.hint_field';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
