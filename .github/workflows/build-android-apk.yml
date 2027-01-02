@@ -1,0 +1,66 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - fix/top-ten-10-answers-3-mistakes
+    paths:
+      - "app/**"
+      - "packages/**"
+      - ".github/workflows/build-android-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Validate build configuration
+        env:
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
+          BACKEND_PUBLIC_KEY: ${{ secrets.BACKEND_PUBLIC_KEY }}
+        run: |
+          test -n "$BACKEND_URL" || (echo "::error::Missing GitHub Actions secret BACKEND_URL" && exit 1)
+          test -n "$BACKEND_PUBLIC_KEY" || (echo "::error::Missing GitHub Actions secret BACKEND_PUBLIC_KEY" && exit 1)
+
+      - name: Install Flutter dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Build release APK
+        working-directory: app
+        env:
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
+          BACKEND_PUBLIC_KEY: ${{ secrets.BACKEND_PUBLIC_KEY }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+        run: |
+          flutter build apk --release \
+            --dart-define=BACKEND_PROVIDER=supabase \
+            --dart-define=BACKEND_URL="$BACKEND_URL" \
+            --dart-define=BACKEND_PUBLIC_KEY="$BACKEND_PUBLIC_KEY" \
+            --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: quiz-rooms-android-release
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
