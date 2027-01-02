@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(9);
+select plan(11);
 
 insert into auth.users (id, aud, role, email, is_anonymous, instance_id) values
   ('00000000-0000-0000-0000-00000000e101', 'authenticated', 'authenticated', 'ma@test.local', false, '00000000-0000-0000-0000-000000000000'),
@@ -105,6 +105,28 @@ select is((game_state(pg_temp.room()) -> 'me' ->> 'finished')::boolean, true, 't
 select pg_temp.root();
 select is((select cardinality(found) from room_answers where room_id = pg_temp.room()
             and user_id = '00000000-0000-0000-0000-00000000e101'), 4, 'four answers found');
+
+-- --- Solo: ten total answers is the independent upper bound -------------------------------
+select pg_temp.new_room(1);
+update rooms set status = 'playing', started_at = now() where id = pg_temp.room();
+select pg_temp.ready_all(); select pg_temp.ready_all(); select pg_temp.ready_all();
+update room_rounds set opens_at = now() where room_id = pg_temp.room();
+select pg_temp.a();
+select game_answer(pg_temp.room(), '{"text": "تفاح"}');
+select game_answer(pg_temp.room(), '{"text": "موز"}');
+select game_answer(pg_temp.room(), '{"text": "برتقال"}');
+select game_answer(pg_temp.room(), '{"text": "عنب"}');
+select game_answer(pg_temp.room(), '{"text": "مانجو"}');
+select game_answer(pg_temp.room(), '{"text": "فراولة"}');
+select game_answer(pg_temp.room(), '{"text": "بطيخ"}');
+select game_answer(pg_temp.room(), '{"text": "رمان"}');
+select game_answer(pg_temp.room(), '{"text": "تين"}');
+select game_answer(pg_temp.room(), '{"text": "سيارة"}');
+select is((game_state(pg_temp.room()) -> 'me' ->> 'finished')::boolean, true,
+          'the tenth total answer ends the player even with fewer than three mistakes');
+select is((game_state(pg_temp.room()) -> 'me' ->> 'attempts')::int, 10,
+          'the independent answer limit is ten');
+select pg_temp.root();
 
 -- --- Teams: only mistakes use the shared tries ------------------------------------------------
 select pg_temp.new_room(1);
